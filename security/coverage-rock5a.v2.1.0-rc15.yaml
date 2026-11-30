@@ -212,7 +212,7 @@ manifest:
         text: "the development image no longer exempts tmpfs and ramfs from appraisal of execution and every appraise rule requires a signature (#308, measurements/ima-imasig-board-20261109.md). The release image appraises nothing, which is ima-measure-only-production"
       - id: agent-envelope-not-atomic
         text: "the agent writes each file of an envelope to a .part file, syncs it and renames it into place, then writes the .tag last and syncs the directory (tactiq-attest d2f6efc, #251); measured on the reference device with a power cut during a run (measurements/agent-envelope-rename-20261014.md)"
-  generated_utc: "<iso8601>"   # set when mk-release.sh is run for the tag
+  generated_utc: "2026-11-30T11:08:20Z"
 
 reference_frameworks:
   - "SPARTA v3.2 (Aerospace Corp)"
