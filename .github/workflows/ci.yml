@@ -121,7 +121,12 @@ jobs:
           echo "no hidden command-line override: OK"
 
       - name: Release command-line check tests
-        run: python3 tests/cmdline/test_check_release_cmdline.py
+        run: |
+          python3 tests/cmdline/test_check_release_cmdline.py
+          # The pin in security/cmdline-*.json against the recipe that
+          # writes /chosen bootargs; before this, a mismatch surfaced only
+          # when mk-release.sh refused the artefact (#337).
+          python3 -I tests/cmdline/test_cmdline_pin_source.py
 
       - name: Every development addition has a release check
         run: |
