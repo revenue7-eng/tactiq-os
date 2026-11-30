@@ -1,0 +1,12 @@
+{
+  "components": {
+    "slots": {
+      "A": {
+        "cmdline": "dm-mod.create=\"rootfs,,,ro,0 595144 verity 1 /dev/mmcblk0p2 /dev/mmcblk0p2 4096 4096 74393 74393 sha256 3007a7f35171c55d9e2b225f4166ca67c81e705ae2ac62f69d196a5653933fc9 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks\" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=A"
+      },
+      "B": {
+        "cmdline": "dm-mod.create=\"rootfs,,,ro,0 595144 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 74393 74393 sha256 3007a7f35171c55d9e2b225f4166ca67c81e705ae2ac62f69d196a5653933fc9 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks\" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B"
+      }
+    }
+  }
+}

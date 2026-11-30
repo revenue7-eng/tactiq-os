@@ -22,6 +22,9 @@
     "console=tty1",
     "console=ttyS2,1500000n8",
     "systemd.machine_id=firmware",
+    "lockdown=confidentiality",
+    "module.sig_enforce=1",
+    "sysctl.kernel.io_uring_disabled=2",
     "rauc.slot={slot}"
   ]
 }
