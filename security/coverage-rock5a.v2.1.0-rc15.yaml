@@ -1,0 +1,489 @@
+# coverage-rock5a.v2.1.0-rc15.yaml: TactiQ OS threat-coverage manifest (PINNED)
+# ---------------------------------------------------------------------------
+# Generated instance for v2.1.0-rc15. Values verified against the release
+# artifact set of build 20261127121502 and the repository tree at the tagged
+# commit. Rows not re-examined for rc15 say so.
+#
+# Integration: place this file into the release artifact set BEFORE generating
+# SHA256SUMS. Its sha256 lands in SHA256SUMS -> covered by the existing cosign
+# workflow signature and Rekor entry. No separate signature required.
+#
+# Honesty rule: `covered` only with confirmed evidence. Where docs say PARTIAL
+# / do not confirm -> partial/planned, tagged INFERENCE/ASSUMPTION.
+#
+# rc15 moves IMA into the release image and adds a rollback floor. The
+# release image measures with IMA under a policy signed by the release IMA
+# signer, and does not appraise. The kernel trusts only two builtin
+# certificates, the release module signing key and a new Release IMA CA, with
+# no secondary keyring; the IMA signer is accepted into .ima under that CA.
+# U-Boot refuses a kernel FIT whose signed rollback index is below a floor
+# held in the TPM; the first release with the floor carries index 2. The
+# kernel runs with lockdown=confidentiality and enforced module signatures,
+# without user namespaces, and with io_uring refused. The tool path
+# (agentgateway, tactiq-stop) is no longer in the release image. The release
+# image and the release loader ran on the reference device before the tag,
+# this time in slot A (measurements/rel15-board-20261130.md), and the quotes of
+# two cold starts match the slot A composite of this release's RIM.
+# ---------------------------------------------------------------------------
+
+schema_version: "0.3"
+
+manifest:
+  os_release: "v2.1.0-rc15"
+  source_commit: "58e7ef36d4076a4f41f66cb9599101453bc25a55"   # the commit the image was built from (#334, the image carries its release-rev.inc); the tag sits on or after the commit that adds this file
+  distro_version: "2.1.0"          # unchanged since rc6
+  build_id: "20261127121502"
+  platform: "Radxa Rock 5A (RK3588S)"
+  toolchain: "Yocto wrynose (6.0), openembedded-core 2285da0, kernel 6.18.54+git"
+  sbom:
+    format: "SPDX-3.0.1"
+    artifact: "sbom-rock5a.spdx.json"
+  cve:
+    tool: "sbom-cve-check + improve_kernel_cve_report.py; posture by scripts/cve-posture.py; status gate by scripts/check-cve-status.py (since rc15)"
+    artifact: "cve-rock5a.enriched.json"
+    vulns_snapshot: "linux-vulns @ 4a11f4442e3d378d001584be433e3ef897276ab9 (committed 2026-11-26), new for rc15 because the kernel changed; the revision is also recorded inside cve-rock5a.enriched.json (provenance.vulns_snapshot)"
+    posture: >-
+      28 image-scoped, CVSS v3 base >=7.0, status Unpatched (22 kernel,
+      6 userspace), down from 81 (42 kernel, 39 userspace) in rc14. 287
+      installed packages map to 74 recipes with no unmapped package;
+      tactiq-agent maps through pkg:cargo. Nothing excluded as not
+      installed. By detail: version-in-range 26, no-version-ranges 2. By
+      recipe: linux-yocto 22, busybox 3, and one each in acl, attr and zlib.
+      Honest disclosure, not a patched count; drive-to-zero is a GA gate.
+    posture_definition: >-
+      Unchanged from rc11. Reproduce from the release alone, without a build
+      tree, with `scripts/cve-posture.py <release-dir>`: installed packages
+      from manifest-rock5a.txt, mapped to recipes through software_packageUrl
+      of the install-purpose software_Package entries in sbom-rock5a.spdx.json
+      (pkg:yocto middle segment; pkg:cargo maps to the recipe of the same
+      name), then issues in cve-rock5a.enriched.json with status "Unpatched"
+      and scorev3 >= 7.0, keeping only recipes in the mapped set. The raw
+      sbom-cve-check.yocto.json gives a larger number over a wider scope and
+      must not be quoted as the posture.
+    status_gate: >-
+      New in rc15. The SBOM keeps the statuses of fixed issues and the reason
+      for a match that does not apply (#314). An issue marked "not built"
+      fails the image build once the code it names is compiled (#317,
+      measured in #318), and the "not built" statuses are checked against the
+      current upstream kernel record (#320). mk-release.sh runs the status
+      check on the SBOM it publishes (#319) and refuses a linux-vulns checkout
+      older than seven days (#323).
+    regression_cause: >-
+      The userspace drop comes from the image, not from the databases: the
+      raw sbom-cve-check pass used the same userspace databases as rc14,
+      pinned by openembedded-core 2285da0 (cvelist
+      9b9889cfd98306bf29b91df076c5118aae80b63f and NVD 82336c26ab85706ae56efaa36ef5851ab92dd32c,
+      both committed 2026-09-11). curl and libssh, 14 of the rc14 issues, are
+      no longer installed (network clients dropped, #261; tpm2-tools built
+      without curl, #265). glibc, expat, libpcre2, the SELinux libraries,
+      policycoreutils, systemd, tpm2-tools and util-linux are still
+      installed and no longer counted, by the recipe versions of
+      openembedded-core 2285da0 (#312) or by the statuses the SBOM now
+      records (#314); the two causes were not separated issue by issue. The
+      kernel count falls with the kernel bump from 6.18.52+git to
+      6.18.54+git and the new linux-vulns snapshot together; unlike rc14,
+      the effect of the build and of the snapshot were not separated.
+      Userspace issues published after 2026-09-11 are not counted.
+    scope_limit_rust: >-
+      tactiq-agent enters the count as a recipe; the Rust crates compiled
+      into it are not checked and no RustSec check was run. agentgateway is
+      no longer in the release image (techniques EX-0009).
+    triage: "SUPPLY_CHAIN.md"
+  release_root:
+    subject: "O = TactiQ, CN = TactiQ Release Root CA"
+    generation: "r2"
+    sha256_fingerprint: "8E:10:04:1E:BB:FC:CB:A0:36:62:1B:2E:45:36:87:D2:9A:50:D7:15:65:F2:99:CB:41:28:B4:CE:B9:65:FF:E8"
+    not_after: "2036-09-21"
+    certificate: "attached to the release as release-root-r2.pem, outside SHA256SUMS; a verifier pins it by the fingerprint above, obtained through a channel other than this release. rim-rock5a.json carries the SHA-256 of the root's public key and its subject (keys.release_root), not the certificate"
+    note: >-
+      Unchanged from rc14 for the root. New for rc15, outside this
+      hierarchy: the TactiQ OS Release IMA CA (pathlen 0, SHA-256 fingerprint
+      74:91:90:77:E5:34:49:AB:2F:5D:01:72:6F:F7:A5:73:90:A6:EF:88:F3:7F:55:F1:A2:85:94:D0:8F:8E:4E:4B),
+      created offline on 2026-11-27 (key log KL-017). The release IMA signer
+      was reissued under it with its key unchanged. The kernel holds the IMA
+      CA and the release module signing key as its only builtin certificates
+      (#330), and mk-release.sh pins the IMA CA by that fingerprint (#333).
+      The FIT signing key and the kernel module key remain self-signed and
+      unchanged. Confirm the fingerprints above through a second channel
+      before pinning them.
+  attestation:
+    artifact_integrity: "SHA256SUMS"
+    signature: "SHA256SUMS.workflow.{pem,sig} and SHA256SUMS.sigstore.json (cosign keyless, workflow OIDC)"
+    signature_bundle: >-
+      Unchanged from rc14. SHA256SUMS.sigstore.json is a Sigstore bundle
+      holding the signing certificate, the signature, the Rekor inclusion
+      proof and its timestamp; offline verification of the bundle runs in
+      the release workflow and fails the release when it does not verify.
+      verify-release.sh verifies the bundle, and a missing bundle fails from
+      rc12 on (#253).
+    rekor_lookup: >-
+      The Rekor entry covering this release is found by searching for the
+      sha256 of SHA256SUMS at https://search.sigstore.dev. No index is
+      recorded in this file: it is hashed into SHA256SUMS before the entry
+      exists. The index is pinned in the release notes after signing.
+    l3_evidence: >-
+      Not shipped for rc15. The envelopes of this release from two cold
+      starts on the reference device, slot A, carry a pcrDigest equal to the
+      slot A composite of pcr-reference-rock5a.json
+      (measurements/rel15-board-20261130.md). Their AK signatures and the
+      check against the signed RIM were not run, and no evidence archive
+      signed by the Evidence Signer was made. rc14 shipped one
+      (l3-evidence-rc14.tar.gz); this release has less evidence of that kind
+      than rc14. From rc15 the repository carries the generic verify-l3.sh
+      (#271, #273).
+    slsa_provenance: "attest.yml: SLSA build-provenance over the source archive"
+    slsa_scope: >-
+      Unchanged from rc11: attest.yml builds the archive with git archive
+      over the whole tracked tree at HEAD.
+    boot_measurements: >-
+      pcr-reference-rock5a.json: expected SHA-256 PCR values of the boot
+      chain on the bootm path the rc15 loader takes (boot_ab from the
+      environment compiled into u-boot.itb, one FIT configuration per slot,
+      each slot's command line in /chosen of its devicetree), computed by
+      mk-pcr-reference.py from the published fitImage and u-boot.itb, with
+      idbloader.img checked for the same U-Boot version. The inputs and the
+      script are in the release set. Unchanged in method from rc14.
+    reference_integrity_manifest: >-
+      Unchanged from rc14. rim-rock5a.json binds the expected boot values to
+      the release: the PCR selection the agent quotes, the RAUC keyring and
+      the IMA certificate read from the release rootfs, the platform
+      disclosures of security/rim-disclosures-rock5a.txt, and the tagged
+      commit. rim-rock5a.json.p7s is its CMS signature by the TactiQ OS
+      Release RIM Signer, whose only extended key usage is the RIM purpose.
+  reproducibility:
+    status: "cross-host verified (rc7, 2026-08-05); not re-measured for rc11 to rc15"
+    detail: >-
+      rootfs.tar.gz bit-identical across two independent cold builds on
+      different CPU-generation cloud machines, sha256
+      1516d31e68f84ca756c1080d492e5f06b00f90687ec30c3881a9353542d73a43.
+      That measurement describes the rc7 tree. It is carried here as the last
+      reproducibility result on record, not as a property of this build.
+      New in rc15: the same rootfs tree gives the same ext4 image and the
+      same verity root hash (#322); this is a property of the image step,
+      not a cross-host rebuild.
+    scope_limit: >-
+      Unchanged from rc14: the release carries check-layers-rc15.txt, the
+      output of `scripts/check-layers.sh --check` over the layer directory
+      the build used, run on the build host after the build. It is not a
+      hermetic build.
+  known_issues:
+    previous: "v2.1.0-rc14"
+    deferred:
+      - id: spl-unmeasured-otp
+        text: "SPL is the unmeasured root of the measurement chain and RK3588 OTP is not fused, so the BootROM does not authenticate SPL; a replaced SPL could extend the expected values. The reference describes the chain from SPL on, not from the BootROM"
+      - id: pcr-computed-not-observed
+        text: "the PCR values of slot B are computed, not observed, for this release. For slot A the release image and loader produced, over two cold starts, quotes whose PCR 0 to 9 digest equals the slot A composite of this release's reference (measurements/rel15-board-20261130.md). rc14 was observed in slot B and not in slot A; no release has yet been observed in both slots. Values after a warm reboot with the release loader have not been observed, and the production image has no console by design"
+      - id: tpm-reset-line
+        text: "SPL pulses the TPM reset line before measuring, so a warm reboot starts the TPM like a power cycle; observed with the development loader on a warm reboot, and with the rc14 and rc15 release loaders at a cold start (measurements/rel14-coldboot-20261012.md, measurements/rel15-board-20261130.md). A warm reboot with a release loader has not been observed. The line is a GPIO the running system can also drive, so a TPM reset is not by itself evidence of a reboot (disclosed in the RIM)"
+      - id: agent-quote-pcr-0-9
+        text: "tactiq-agent quotes PCR 0 to 9 only (TACTIQ_PCR_SPEC, the selection of the RIM). Since #300 the agent keeps the boot event log beside its envelopes, but no IMA log, so runtime measurements in PCR 10 and above, which the release image now takes (ima-measure-only-production), are not part of the evidence the agent produces"
+      - id: rootfs-not-verity
+        text: "the root filesystem is mounted through dm-verity on the FIT path with the root hash carried in the signed slot device tree (#217). Booting the root through verity was observed with the release images of rc14 and rc15, root hash as built (measurements/rel15-board-20261130.md); the refusal of a modified root block has not been recorded"
+      - id: cve-db-date-rust
+        text: "Rust crate dependencies of tactiq-agent not checked (see cve.scope_limit_rust). The userspace CVE databases are the revisions pinned by openembedded-core, committed 2026-09-11, the same as in rc14 (cve.regression_cause), so userspace issues published after that date are not counted"
+      - id: no-rtc
+        text: "no RTC on the board. The clock starts at the release date (2026-11-27 for this release, observed on the reference device) with version limits from release-rev.inc (#237). Still open: a bundle whose signer certificate is newer than the clock floor"
+      - id: independent-rebuild
+        text: "no third party has rebuilt a release and compared it with the published artifacts; signed artifacts cannot be rebuilt byte for byte by anyone without the keys, and no procedure yet names which unsigned artifacts a rebuild is compared on"
+      - id: agent-evidence-unbounded
+        text: "tactiq-attest adds an epoch counter and a bounded audit directory (DDR-006, #233); the bound over the device's service life is not yet stated in ATTESTATION.md. The epoch counter advanced by one across the two release boots of measurements/rel15-board-20261130.md"
+      - id: ak-registration-bench-only
+        text: "AK registration against the EK certificate (DDR-005) exists for the reference device only, made by TactiQ. A key held in the TPM and certified by the registered AK was shown on the development image (#331); a release device has no registration path of its own"
+      - id: attestation-docs-stale
+        text: "ATTESTATION.md still describes a verifier-initiated mTLS protocol with Ed25519 keys that is not implemented, and THREAT_MODEL.md still names the agent a stub in its section on mitigations; the implemented agent writes signed envelope files under a restricted ECDSA P-256 AK"
+      - id: tpm-owner-auth-empty
+        text: "on the reference TPM the owner and lockout authorizations are set since 2026-11-26 and a process without them is refused eviction of the AK and SRK, deletion of the counters, NV definition and moving the TPM clock (measurements/tpm-owner-closed-dev-20261126.md); the counters no longer use owner authorization (tactiq-attest #29, #296). The endorsement authorization is still empty. The values were set on the reference device by hand; this release has no step that sets them, so on any other device the owner and lockout authorizations stay empty"
+      - id: netperm-dev-permission
+        text: "in rc14 the release image refused the site network permission left in /data by development work, signed with the development netperm key, as it pins TACTIQ_NETPERM_PUBKEY. In the rc15 run the data partition held no permission file, and the agent ran without network (measurements/rel15-board-20261130.md). A permission signed with the release key has not been tested on a release"
+      - id: ima-measure-only-production
+        text: "the release image measures with IMA and does not appraise: only its IMA policy is signed (by the release IMA signer) and nothing else in the rootfs carries an IMA signature (#315, #325). An unsigned program on a writable filesystem runs in the release image, with its measurement in the IMA log and PCR 10. IMA appraisal, and the rule that measures reads of Edge cartridges into PCR 11 as appraisal requires, are exercised on the development image"
+      - id: kernel-cert-check-config-only
+        text: "mk-release.sh checks the builtin kernel certificates through the kernel configuration and the files it names, not through the vmlinux that is published, so a kernel taken from an older shared-state object would pass. For this build the certificates in the published vmlinux were read with extract-sys-certs.pl and compared by fingerprint by hand: exactly the release module signing key and the Release IMA CA"
+      - id: no-blacklist-keyring
+        text: "the kernel has no system blacklist keyring (CONFIG_SYSTEM_BLACKLIST_KEYRING), so a builtin key that leaks can be withdrawn only by a new kernel"
+      - id: ima-ca-verifies-modules
+        text: "the kernel does not check key usage on its builtin certificates, so the Release IMA CA verifies kernel module signatures as the release module key does, and a module signed by the release IMA signer loads. Measured on the development image (2026-11-25); key log KL-017. The IMA signer key is held offline with the module key, so this widens which offline key can sign a module, not who can"
+      - id: kernel-test-features
+        text: "the distro keeps ptest in DISTRO_FEATURES from the openembedded-core defaults, and with it the kernel recipe turns on test features in the release kernel: scsi-debug, nft_test, gpio mockup and sim, team and l2tp"
+    resolved:
+      - id: ima-off-production
+        text: "the release image measures with IMA since #315 under a policy signed by the release IMA signer (#325); on the reference device the kernel loaded the signer into .ima under the Release IMA CA and loaded the policy at boot (measurements/rel15-board-20261130.md). The remaining limit, no appraisal in production, is carried as ima-measure-only-production"
+      - id: ima-tmpfs-unappraised
+        text: "the development image no longer exempts tmpfs and ramfs from appraisal of execution and every appraise rule requires a signature (#308, measurements/ima-imasig-board-20261109.md). The release image appraises nothing, which is ima-measure-only-production"
+      - id: agent-envelope-not-atomic
+        text: "the agent writes each file of an envelope to a .part file, syncs it and renames it into place, then writes the .tag last and syncs the directory (tactiq-attest d2f6efc, #251); measured on the reference device with a power cut during a run (measurements/agent-envelope-rename-20261014.md)"
+  generated_utc: "<iso8601>"   # set when mk-release.sh is run for the tag
+
+reference_frameworks:
+  - "SPARTA v3.2 (Aerospace Corp)"
+  - "ESA SPACE-SHIELD"
+  - "NIST 800-53 r5 (mapping indicative, verify via SPARTA Control Mapper)"
+
+# ---------------------------------------------------------------------------
+# coverage: covered | partial | planned
+# ---------------------------------------------------------------------------
+techniques:
+
+  - id: "IA-0001"
+    xref: ["T1195"]
+    name: "Supply Chain Compromise (Software + Hardware)"
+    tactic: "Initial Access"
+    coverage: partial
+    coverage_detail:
+      integrity_binding: covered
+      provenance_binding_binaries: planned
+    mechanism: ["SBOM (SPDX 3.0.1)", "cosign keyless over SHA256SUMS", "Rekor", "SLSA provenance over the source archive (whole tracked tree)"]
+    evidence:
+      - { type: "sbom", ref: "sbom-rock5a.spdx.json" }
+      - { type: "rekor_entry", ref: "found by sha256 of SHA256SUMS" }
+      - { type: "signature", ref: "SHA256SUMS.workflow.sig, SHA256SUMS.sigstore.json" }
+      - { type: "slsa_provenance", ref: "attest.yml" }
+    note: >-
+      Unchanged in substance from rc14. Covered: artifacts cannot be altered
+      after publication without detection, the publisher is the
+      release-sign workflow on this tag, and the event is in a public
+      append-only transparency log, with the Sigstore bundle verifying from
+      the release assets after the certificate has expired. NOT covered: any
+      binding between the published binaries and commit
+      58e7ef36d4076a4f41f66cb9599101453bc25a55. The image is built on one
+      offline host and SLSA provenance covers the source archive, not the
+      binaries. A compromise of the build host would still yield artifacts
+      that pass every consumer-side check. Reproducibility was last measured
+      across hosts on rc7 and is not claimed for this build.
+    nist: ["SR-3", "SR-4", "SP 800-161", "SSDF"]
+    sentinel: { signal: "sbom_runtime_drift", meaning: "runtime component != SBOM" }
+    provenance: FACT
+
+  - id: "EX-0009"
+    name: "Exploit Code Flaws (OS / Known Vuln COTS-FOSS)"
+    tactic: "Execution"
+    coverage: partial
+    mechanism: ["SBOM", "sbom-cve-check", "kernel-CVE enrichment", "CVE status gate on the published SBOM (since rc15)", "VEX (pending)"]
+    evidence:
+      - { type: "cve_scan", ref: "cve-rock5a.enriched.json" }
+      - { type: "tool", ref: "scripts/cve-posture.py, scripts/check-cve-status.py" }
+      - { type: "triage", ref: "SUPPLY_CHAIN.md" }
+    note: >-
+      28 image-scoped high-severity Unpatched (22 kernel, 6 userspace), down
+      from 81 in rc14. Userspace is counted against the same databases as
+      rc14, pinned at 2026-09-11; curl and libssh left the image, and the
+      other userspace recipes of rc14 are no longer counted
+      (manifest.cve.regression_cause). New in rc15: statuses that say an issue
+      does not apply are checked, a "not built" status fails the build once
+      the code is compiled, and mk-release.sh refuses a stale linux-vulns
+      checkout (manifest.cve.status_gate). agentgateway is no longer in the
+      release image, so its crates leave the release scope; tactiq-agent is
+      counted as a recipe and its crates are not
+      (manifest.cve.scope_limit_rust). VEX still pending. CVE->0 is a GA
+      gate, not an rc.
+    nist: ["SR-3", "RA-5"]
+    sentinel: { signal: "known_vuln_component_present", meaning: "SBOM component with open CVE is active" }
+    provenance: FACT
+
+  - id: "EX-0010"
+    name: "Malicious Code (Wiper / Rootkit / Bootkit)"
+    tactic: "Execution"
+    coverage: partial
+    mechanism: ["SELinux enforcing", "kernel lockdown (confidentiality)", "enforced kernel module signatures", "IMA measurement (no appraisal in production)", "no user namespaces, io_uring refused"]
+    evidence:
+      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: rc15 production image, enforcing, no AVC denial in the journal of the second release boot; kernel command line with lockdown=confidentiality, module.sig_enforce=1, kernel.io_uring_disabled=2; IMA policy loaded" }
+      - { type: "measurement", ref: "measurements/rel14-coldboot-20261012.md: rc14 production image, enforcing, no AVC denial" }
+      - { type: "doc", ref: "BOOT_CHAIN.md (described as built since #321)" }
+    note: >-
+      rc15 hardens the kernel of the release image: lockdown in
+      confidentiality mode, enforced module signatures, no user namespaces
+      and io_uring refused (#310), and IMA measures in production under a
+      signed policy (#315, #325). Correction to rc14, whose mechanism list
+      had no IMA because the production image had none; IMA still
+      contributes measurement only, not appraisal
+      (ima-measure-only-production). On the reference device the rc15
+      release image booted twice from cold to the login prompt, enforcing,
+      with no AVC denial in the journal of the second boot, read from the
+      data partition exported after the run. Stays partial: no appraisal in
+      production, and the bootkit side depends on measured boot (EX-0004).
+    nist: ["SI-7", "SI-3"]
+    sentinel: { signal: "unexpected_ima_entry", meaning: "execution outside expected IMA set" }
+    provenance: FACT
+
+  - id: "EX-0004"
+    xref: ["T1542", "T2041"]
+    name: "Compromise Boot Memory / Pre-OS Boot"
+    tactic: "Execution / Defense Evasion"
+    coverage: partial
+    mechanism: ["measured boot into a discrete SPI TPM 2.0 (SPL: PCR 0, 4, 6; U-Boot v2026.10: PCR 0, 1, 8, 9)", "FIT kernel image signed with the release key and verified by U-Boot", "rollback floor for the kernel FIT held in the TPM (since rc15)", "published boot PCR reference", "RAUC A/B with U-Boot boot-count rollback"]
+    evidence:
+      - { type: "reference", ref: "pcr-reference-rock5a.json + inputs + mk-pcr-reference.py in the release set" }
+      - { type: "doc", ref: "BOOT_CHAIN.md" }
+      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: rc15 release loader, two cold starts in slot A; SPL TPM reset and measurement of the u-boot.itb images; FIT accepted with release-fit; 'Rollback index 2, floor 2 ... OK'; TPM platform hierarchy disabled; quotes of both boots match the slot A composite of the reference" }
+      - { type: "measurement", ref: "measurements/rollback-floor-dev-20261108.md, measurements/rollback-seen-dev-20261109.md: the floor refuses an image below it and is raised only for an image the slot has booted and the OS has confirmed (development loader)" }
+    note: >-
+      New in rc15: U-Boot refuses a kernel FIT configuration whose signed
+      rollback-index is below a floor kept in a TPM NV bit field under the
+      platform hierarchy (#307). The floor goes only up, is written only by
+      U-Boot before the platform hierarchy is locked, and is raised only to
+      the index of an image this slot has booted before and the OS has
+      confirmed. This release carries index 2, equal to the floor of the
+      reference device, so its boots raised nothing. On the reference device
+      the rc15 release loader booted slot A twice from cold: SPL pulsed the
+      TPM reset line and measured the images of u-boot.itb, U-Boot accepted
+      the FIT with release-fit and the rollback index, and disabled the TPM
+      platform hierarchy before the kernel; the agent's quotes of both boots
+      match the slot A composite of this release's reference. Stays
+      partial: SPL is the unmeasured root and RK3588 OTP is not fused, so
+      the BootROM does not authenticate SPL, and slot B has not been
+      observed with this release (pcr-computed-not-observed).
+    nist: ["SI-7", "SP 800-193"]
+    sentinel: { signal: "boot_measurement_mismatch", meaning: "boot-chain != expected" }
+    provenance: FACT
+
+  - id: "DE-0007/DE-0008"
+    name: "Evasion via Rootkit / Bootkit"
+    tactic: "Defense Evasion"
+    coverage: partial
+    mechanism: ["TPM quote over PCR 0 to 9 under a registered AK, checked against the signed RIM of the release"]
+    evidence:
+      - { type: "reference", ref: "rim-rock5a.json + rim-rock5a.json.p7s: signed Reference Integrity Manifest, RIM Signer -> Release Signing CA -> Release Root CA (r2)" }
+      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: pcrDigest of the last envelope of each of two release boots equals the slot A composite" }
+    note: >-
+      Partial since rc14. For rc15 the envelopes of the release image, taken
+      from the reference device after two cold starts in slot A, carry a
+      pcrDigest equal to the slot A composite of this release's reference;
+      the agent ran on the TPM with owner and lockout authorization set, and
+      its epoch counter advanced by one between the two boots. Their AK
+      signatures and the check against the signed RIM were not run, and no
+      L3 evidence ships with this release (manifest.attestation.l3_evidence).
+      Stays partial: the AK was
+      registered by TactiQ on its own bench and a release device has no
+      registration path of its own (ak-registration-bench-only); the quotes
+      are not fresh, their qualifying data is the agent's own record; slot B
+      has not been observed (pcr-computed-not-observed).
+    nist: ["SI-7", "CM-6"]
+    sentinel: { signal: "attestation_quote_divergence", meaning: "quote != PCR profile" }
+    provenance: INFERENCE
+
+  - id: "EX-0005"
+    name: "Exploit Hardware/Firmware Corruption"
+    tactic: "Execution"
+    coverage: partial
+    mechanism: ["dm-verity over the RAUC update bundle", "CMS signature verified before mount", "dm-verity over the root filesystem, root hash in the signed slot device tree"]
+    evidence:
+      - { type: "policy", ref: "tactiq_rauc.te: dedicated fs type, mount/read confined to the update domain" }
+      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: bundle of build 20261127121502, development-signed for the run, installed by RAUC into slot A of the reference device; root mounted through dm-verity with the root hash of this build" }
+      - { type: "verification", ref: "bundle-rock5a.raucb of build 20261127121502, re-signed by scripts/resign-bundle.sh (sha256 45ea453571df2aad06daeda5a59b6cc7e1545eab8ec04c6154340f0d42ea1352): verifies against the Release Root CA (r2) with the image's system.conf, signer 'TactiQ Release Signer - Andrey', and is refused against the development root; verity format" }
+    note: >-
+      dm-verity protects the update bundle, verified at every read, with the
+      CMS signature checked before mount, and the root filesystem, whose
+      root hash is carried in the signed slot device tree. New in rc15: the
+      same rootfs tree gives the same ext4 image and verity root hash (#322).
+      Booting through verity was observed with the release images of rc14
+      and rc15; the refusal of a modified root block has not been recorded
+      (rootfs-not-verity), so rootfs_hash_mismatch is not claimed as
+      detected. IPE is not in use. The published boot reference covers the
+      chain up to the kernel and its command line, which carries the root
+      hash.
+    nist: ["SI-7"]
+    sentinel: { signal: "rootfs_hash_mismatch", meaning: "rootfs hash != expected" }
+    provenance: INFERENCE
+
+  - id: "PER-0004/PER-0002"
+    xref: ["T2014"]
+    name: "Replace Cryptographic Keys / Backdoor Installation"
+    tactic: "Persistence"
+    coverage: partial
+    mechanism: ["release signing hierarchy (Release Root CA -> Release Signing CA -> leaf keys), CA keys in a separate container used only in a live-USB session without network", "Release IMA CA as the only CA among the kernel's builtin certificates, no secondary keyring (since rc15)", "TACTIQ_KEYRING build gate", "U-Boot FIT key check", "mk-release.sh pins of the RAUC keyring, the RIM root, the module signing key and the IMA CA"]
+    evidence:
+      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: release kernel on hardware loads exactly two builtin certificates, 'TactiQ OS release module signing key' and 'TactiQ OS Release IMA CA', and the 'TactiQ OS Release IMA Signer' (69a552a6...76d8) into .ima" }
+      - { type: "verification", ref: "rc15 build host: the certificates in the built vmlinux read with extract-sys-certs.pl, exactly the module key and the IMA CA with fingerprint 74:91:90:77...8E:4E:4B" }
+      - { type: "measurement", ref: "release loader on hardware: kernel FIT accepted with release-fit (rc11, rc14, rc15)" }
+    note: >-
+      rc15 narrows the kernel's trust: the builtin keyring holds only the
+      release module key and the Release IMA CA, with no secondary keyring
+      (#330), and mk-release.sh pins the IMA CA by fingerprint (#333). The IMA
+      CA was created offline on 2026-11-27 (KL-017) and its key kept in the
+      CA container, apart from the build container. The rc14 kernel loaded
+      the Release Root CA, the Signing CA and the IMA signer into builtin;
+      the rc15 kernel does not. mk-release.sh checks the builtin
+      certificates through the kernel configuration and not through the
+      published vmlinux (kernel-cert-check-config-only), so this build was
+      also checked by hand. Why not covered (unchanged from rc12): there is
+      no hardware token for any key, and without fused OTP there is no secure
+      boot, so a party able to write the eMMC can replace the loader and with
+      it the key the loader trusts.
+    nist: ["IA-5", "SC-12"]
+    sentinel: { signal: "key_or_signer_change", meaning: "signer/key != pinned" }
+    provenance: FACT
+
+  - id: "DE-0010"
+    xref: ["T1070"]
+    name: "Overflow Audit Log / Indicator Removal"
+    tactic: "Defense Evasion"
+    coverage: planned
+    mechanism: ["(append-only audit log: not confirmed in the tree)"]
+    evidence: []
+    note: >-
+      Still planned. Since #301 the image keeps a persistent audit log on the
+      data partition (auditd, with rules for the events UR E27 item 13
+      names), and it survives a cold start (#302). It is not an append-only
+      chain: root can rewrite it, so audit_chain_break is not detected.
+    nist: ["AU-9"]
+    sentinel: { signal: "audit_chain_break", meaning: "break in the append-only chain" }
+    provenance: ASSUMPTION
+
+  - id: "T1611/T2017"
+    name: "Escape to Host / Partition-Hypervisor Compromise"
+    tactic: "Privilege Escalation / Lateral Movement"
+    coverage: planned
+    mechanism: ["(isolation layer: outside rc15)"]
+    evidence: []
+    nist: ["SC-39", "SC-7"]
+    sentinel: { signal: "cross_partition_access", meaning: "access across isolation boundary, off-policy" }
+    provenance: ASSUMPTION
+
+  - id: "EX-0012.13"
+    xref: ["DE-0003.12"]
+    name: "Poison AI/ML Training Data"
+    tactic: "Execution / Defense Evasion"
+    coverage: planned
+    mechanism: ["(air-gap topology + training-data provenance: ahead)"]
+    evidence: []
+    note: >-
+      Implementation ahead. Boundary worth stating in a file that claims
+      reproducibility: what this release demonstrates is reproducibility of
+      the OS image. Model weights are not covered by any measurement here.
+    nist: ["SI-7", "SR-3"]
+    sentinel: { signal: "training_data_provenance_gap", meaning: "training set without verifiable provenance" }
+    provenance: ASSUMPTION
+
+# ---------------------------------------------------------------------------
+# rc15 summary (honest):
+#   covered : none. IA-0001 is split, and only its integrity_binding half is
+#             covered.
+#   partial : IA-0001 (integrity binding only), EX-0009 (28 high Unpatched,
+#             from 81; status gate on the published SBOM),
+#             EX-0010 (SELinux enforcing, lockdown and module signatures,
+#             IMA measurement; no appraisal in production),
+#             EX-0004 (measured boot with a published reference and a
+#             rollback floor; SPL root unauthenticated, slot A observed,
+#             slot B not),
+#             EX-0005 (bundle and root dm-verity; refusal not recorded),
+#             PER-0004/PER-0002 (IMA CA as the only builtin CA; no hardware
+#             token, no fused OTP),
+#             DE-0007/DE-0008 (slot A quotes of this release match its
+#             reference; AK registered on the TactiQ bench only)
+#   planned : DE-0010, T1611/T2017, EX-0012.13
+#
+# Change vs rc14. No row changes coverage. New: IMA measurement in the
+# release image with a signed policy, Release IMA CA as the only builtin CA,
+# rollback floor in the TPM, kernel lockdown and enforced module signatures,
+# CVE status gate, tool path removed from the release image, release
+# observed in slot A. Correction to rc14 text in EX-0010 (IMA). Known issues
+# against rc14: 13 carried (pcr-computed-not-observed, tpm-reset-line,
+# agent-quote-pcr-0-9, rootfs-not-verity, no-rtc, ak-registration-bench-only
+# and tpm-owner-auth-empty reworded), 3 resolved (ima-off-production,
+# ima-tmpfs-unappraised, agent-envelope-not-atomic), 5 new
+# (ima-measure-only-production, kernel-cert-check-config-only,
+# no-blacklist-keyring, ima-ca-verifies-modules, kernel-test-features).
+# Less evidence than rc14 in one respect: no L3 evidence archive ships.
+#
+# OPEN ISSUE: rekor_index self-reference, unchanged since rc5: the index is
+# pinned in the release notes after signing.
