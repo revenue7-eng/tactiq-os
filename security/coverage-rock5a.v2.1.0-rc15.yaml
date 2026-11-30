@@ -122,15 +122,19 @@ manifest:
       recorded in this file: it is hashed into SHA256SUMS before the entry
       exists. The index is pinned in the release notes after signing.
     l3_evidence: >-
-      Not shipped for rc15. The envelopes of this release from two cold
-      starts on the reference device, slot A, carry a pcrDigest equal to the
-      slot A composite of pcr-reference-rock5a.json
-      (measurements/rel15-board-20261130.md). Their AK signatures and the
-      check against the signed RIM were not run, and no evidence archive
-      signed by the Evidence Signer was made. rc14 shipped one
-      (l3-evidence-rc14.tar.gz); this release has less evidence of that kind
-      than rc14. From rc15 the repository carries the generic verify-l3.sh
-      (#271, #273).
+      l3-evidence-rc15.tar.gz holds 44 quotes and envelopes taken from the
+      reference device running this release, two cold starts in slot A
+      (counters 138042933248 to 138042933268 and 138059710464 to
+      138059710486), with the AK, the EK certificate and its issuers, and the
+      AK registration record and its signature. The AK is the one registered
+      for rc14, so the record is the rc14 record (format 2, chain checked
+      2026-10-12). Its own SHA256SUMS is signed by the TactiQ OS Release
+      Evidence Signer (SHA256SUMS.p7s). The archive, VERIFY-L3-rc15.md and
+      verify-l3.sh are listed in this release's SHA256SUMS. Before the tag,
+      verify-l3.sh --tag v2.1.0-rc15 ran on a trial assembly of this release:
+      169 checks passed, none failed, 12 not established. From rc15 the
+      release carries the generic verify-l3.sh (#271, #273) instead of a
+      per-release script.
     slsa_provenance: "attest.yml: SLSA build-provenance over the source archive"
     slsa_scope: >-
       Unchanged from rc11: attest.yml builds the archive with git archive
@@ -212,7 +216,7 @@ manifest:
         text: "the development image no longer exempts tmpfs and ramfs from appraisal of execution and every appraise rule requires a signature (#308, measurements/ima-imasig-board-20261109.md). The release image appraises nothing, which is ima-measure-only-production"
       - id: agent-envelope-not-atomic
         text: "the agent writes each file of an envelope to a .part file, syncs it and renames it into place, then writes the .tag last and syncs the directory (tactiq-attest d2f6efc, #251); measured on the reference device with a power cut during a run (measurements/agent-envelope-rename-20261014.md)"
-  generated_utc: "2026-11-30T11:08:20Z"
+  generated_utc: "2026-11-30T12:10:37Z"
 
 reference_frameworks:
   - "SPARTA v3.2 (Aerospace Corp)"
@@ -343,16 +347,18 @@ techniques:
     mechanism: ["TPM quote over PCR 0 to 9 under a registered AK, checked against the signed RIM of the release"]
     evidence:
       - { type: "reference", ref: "rim-rock5a.json + rim-rock5a.json.p7s: signed Reference Integrity Manifest, RIM Signer -> Release Signing CA -> Release Root CA (r2)" }
-      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: pcrDigest of the last envelope of each of two release boots equals the slot A composite" }
+      - { type: "measurement", ref: "measurements/rel15-board-20261130.md: release image on the reference device, two cold starts in slot A" }
+      - { type: "verification", ref: "l3-evidence-rc15.tar.gz + VERIFY-L3-rc15.md + verify-l3.sh: 44 quotes under the registered AK, pcrDigest equal to the slot A composite of the signed RIM" }
     note: >-
       Partial since rc14. For rc15 the envelopes of the release image, taken
       from the reference device after two cold starts in slot A, carry a
       pcrDigest equal to the slot A composite of this release's reference;
       the agent ran on the TPM with owner and lockout authorization set, and
-      its epoch counter advanced by one between the two boots. Their AK
-      signatures and the check against the signed RIM were not run, and no
-      L3 evidence ships with this release (manifest.attestation.l3_evidence).
-      Stays partial: the AK was
+      its epoch counter advanced by one between the two boots. All 44 quotes
+      of the two boots verify under the registered AK and match the slot A
+      composite of the signed RIM by the published procedure, run before the
+      tag on a trial assembly of this release (l3-evidence-rc15.tar.gz,
+      VERIFY-L3-rc15.md). Stays partial: the AK was
       registered by TactiQ on its own bench and a release device has no
       registration path of its own (ak-registration-bench-only); the quotes
       are not fresh, their qualifying data is the agent's own record; slot B
@@ -468,8 +474,8 @@ techniques:
 #             EX-0005 (bundle and root dm-verity; refusal not recorded),
 #             PER-0004/PER-0002 (IMA CA as the only builtin CA; no hardware
 #             token, no fused OTP),
-#             DE-0007/DE-0008 (slot A quotes of this release match its
-#             reference; AK registered on the TactiQ bench only)
+#             DE-0007/DE-0008 (44 slot A quotes of this release verify
+#             against its signed RIM; AK registered on the TactiQ bench only)
 #   planned : DE-0010, T1611/T2017, EX-0012.13
 #
 # Change vs rc14. No row changes coverage. New: IMA measurement in the
@@ -483,7 +489,6 @@ techniques:
 # ima-tmpfs-unappraised, agent-envelope-not-atomic), 5 new
 # (ima-measure-only-production, kernel-cert-check-config-only,
 # no-blacklist-keyring, ima-ca-verifies-modules, kernel-test-features).
-# Less evidence than rc14 in one respect: no L3 evidence archive ships.
 #
 # OPEN ISSUE: rekor_index self-reference, unchanged since rc5: the index is
 # pinned in the release notes after signing.

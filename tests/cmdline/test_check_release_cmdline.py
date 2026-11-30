@@ -24,10 +24,12 @@ with open(os.path.join(ROOT, 'security', 'cmdline-rock5a.json')) as f:
     REF = json.load(f)
 with open(os.path.join(HERE, 'pcr-slots-v2.1.0-rc14.json')) as f:
     RC14 = json.load(f)
+with open(os.path.join(HERE, 'pcr-slots-v2.1.0-rc15.json')) as f:
+    RC15 = json.load(f)
 
 
 def edited(fn, slots=('A', 'B')):
-    p = copy.deepcopy(RC14)
+    p = copy.deepcopy(RC15)
     for s in slots:
         c = p['components']['slots'][s]
         c['cmdline'] = fn(c['cmdline'])
@@ -42,8 +44,13 @@ class CheckReleaseCmdline(unittest.TestCase):
         self.assertTrue(any(needle in p for p in problems),
                         'no problem mentions %r: %s' % (needle, problems))
 
-    def test_rc14_release_matches(self):
-        self.assertEqual(crc.check(REF, RC14), [])
+    def test_rc15_release_matches(self):
+        self.assertEqual(crc.check(REF, RC15), [])
+
+    def test_rc14_release_refused(self):
+        # rc14 booted without the lockdown, module signature and io_uring
+        # arguments that #310 put into the signed slot bootargs.
+        self.refused(RC14, 'missing: lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2')
 
     def test_rc10_case_ima_appraise_appended(self):
         # What the dev-policy axis did to rc10: arguments appended at the end.
@@ -71,7 +78,9 @@ class CheckReleaseCmdline(unittest.TestCase):
                      'expected /dev/mmcblk0p4')
 
     def test_root_hash_differs_between_slots(self):
-        self.refused(edited(lambda c: c.replace('02a7d9be', '12a7d9be'), slots=('B',)),
+        h = RC15['components']['slots']['B']['cmdline'].split(' sha256 ')[1][:8]
+        g = ('1' if h[0] != '1' else '2') + h[1:]
+        self.refused(edited(lambda c: c.replace(h, g), slots=('B',)),
                      'differ between slots')
 
     def test_no_verity(self):
@@ -87,7 +96,7 @@ class CheckReleaseCmdline(unittest.TestCase):
         self.refused(edited(lambda c: c.replace(' 1 ignore_zero_blocks"', ' 0"')), 'options')
 
     def test_missing_slot(self):
-        p = copy.deepcopy(RC14)
+        p = copy.deepcopy(RC15)
         del p['components']['slots']['B']
         self.refused(p, 'slots are')
 
