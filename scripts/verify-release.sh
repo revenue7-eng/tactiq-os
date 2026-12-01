@@ -63,7 +63,7 @@ fi
 pass=0 fail=0 authd=1
 ok()   { echo "  [PASS] $*"; pass=$((pass + 1)); }
 bad()  { echo "  [FAIL] $*" >&2; fail=$((fail + 1)); }
-need() { command -v "$1" >/dev/null 2>&1 || { echo "::error:: required tool not found: $1" >&2; exit 1; }; }
+need() { command -v "$1" >/dev/null 2>&1 || { echo "::error:: required tool not found: $1; no check was performed" >&2; exit 3; }; }
 
 need jq; need sha256sum
 

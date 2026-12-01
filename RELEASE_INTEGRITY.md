@@ -816,6 +816,17 @@ itself match their lines in `SHA256SUMS`. It does not check the
 Sigstore signature over `SHA256SUMS`; `scripts/verify-release.sh`
 does, and the L3 script says so in a NOT ESTABLISHED line.
 
+`verify-l3.sh` prints PASS, FAIL or NOT ESTABLISHED for each check and
+exits 0 when nothing failed and the boot state matched the reference,
+1 when at least one check failed, 2 when nothing failed but the boot
+state was not established, 3 when no check was performed or the run
+stopped because a tool it needs could not run or the release files
+could not be downloaded, and 64 when the options are wrong. Exit 3
+says nothing about the evidence: install the missing tool, or fetch the
+files and pass them with `--dir`, and run it again.
+`scripts/verify-release.sh` exits 3 when a tool it needs is missing
+and 1 when a check fails or an input is missing.
+
 **Keys outside the hierarchy.** The site network permission key,
 which signs `/data/site/network-allow` for `tactiq-netperm`, is a bare
 ECDSA P-256 key pair outside every hierarchy on purpose: its public
