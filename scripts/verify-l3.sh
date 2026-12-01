@@ -9,7 +9,11 @@
 #
 # Exit codes: 0 nothing failed and the boot state matched the reference;
 #             1 at least one check failed;
-#             2 nothing failed, but the boot state was not established.
+#             2 nothing failed, but the boot state was not established;
+#             3 no check was performed or the run stopped: a tool the
+#               script needs could not run, or the release files could
+#               not be downloaded; this says nothing about the evidence;
+#             64 the options are wrong (--help exits 0).
 #
 # This is verify-l3-rc14-v2.sh with its constants turned into options. The
 # checks and their wording are those of v2; what was fixed to our release is
@@ -54,7 +58,8 @@
 # values.
 #
 # Needs: bash, curl, OpenSSL 3.x, Python 3 (standard library), sha256sum,
-# tpm2-tools (tpm2_checkquote, tpm2_print). No TPM is needed.
+# tar, tpm2-tools (tpm2_checkquote, tpm2_print). No TPM is needed. A tool
+# that cannot run stops the script with exit 3, at start-up or at the call.
 set -u
 
 TAG=v2.1.0-rc14
@@ -69,8 +74,8 @@ SRC=""
 INFINEON_ROOT_FP="89:9E:35:47:4C:98:07:EB:4C:7F:2F:7A:12:DA:00:28:FB:25:0C:D0:21:54:D0:00:9F:CA:7D:9C:66:57:4F:3B"
 INFINEON_FW_MIN=0x0007005700000000
 
-usage() { sed -n '/^#   --tag/,/^#   --dir/p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-need() { [ -n "${2:-}" ] || { echo "$1 needs a value" >&2; exit 2; }; }
+usage() { sed -n '/^#   --tag/,/^#   --dir/p' "$0" | sed 's/^# \{0,1\}//' >&2; exit "${1:-64}"; }
+need() { [ -n "${2:-}" ] || { echo "$1 needs a value" >&2; exit 64; }; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --tag) need "$1" "${2:-}"; TAG="$2"; shift 2 ;;
@@ -84,18 +89,18 @@ while [ $# -gt 0 ]; do
     --ek-root-fp) need "$1" "${2:-}"; EKROOT_FP=$(echo "$2" | tr 'a-f' 'A-F'); shift 2 ;;
     --tpm-fw-min) need "$1" "${2:-}"; TPM_FW_MIN="$2"; shift 2 ;;
     --dir) need "$1" "${2:-}"; SRC="$2"; shift 2 ;;
-    -h|--help) usage ;;
+    -h|--help) usage 0 ;;
     -*) echo "unknown option: $1" >&2; usage ;;
     *) [ -z "$SRC" ] || usage; SRC="$1"; shift ;;
   esac
 done
-case "$BOARD" in *[!A-Za-z0-9._-]*|"") echo "--board: letters, digits, dot, dash, underscore only" >&2; exit 2 ;; esac
-case "$ROOTF" in */*|"") echo "--root-file: a file name, not a path" >&2; exit 2 ;; esac
+case "$BOARD" in *[!A-Za-z0-9._-]*|"") echo "--board: letters, digits, dot, dash, underscore only" >&2; exit 64 ;; esac
+case "$ROOTF" in */*|"") echo "--root-file: a file name, not a path" >&2; exit 64 ;; esac
 [ -n "$ARCH" ] || ARCH="l3-evidence-${TAG##*-}"
-case "$ARCH" in */*) echo "--archive: a name, not a path" >&2; exit 2 ;; esac
+case "$ARCH" in */*) echo "--archive: a name, not a path" >&2; exit 64 ;; esac
 if [ -n "$EKROOT" ] || [ -n "$EKINT" ]; then
-  [ -n "$EKROOT" ] && [ -n "$EKINT" ] || { echo "--ek-root and --ek-intermediate go together" >&2; exit 2; }
-  [ -r "$EKROOT" ] && [ -r "$EKINT" ] || { echo "cannot read --ek-root or --ek-intermediate" >&2; exit 2; }
+  [ -n "$EKROOT" ] && [ -n "$EKINT" ] || { echo "--ek-root and --ek-intermediate go together" >&2; exit 64; }
+  [ -r "$EKROOT" ] && [ -r "$EKINT" ] || { echo "cannot read --ek-root or --ek-intermediate" >&2; exit 64; }
   EKROOT=$(cd "$(dirname "$EKROOT")" && pwd)/$(basename "$EKROOT")
   EKINT=$(cd "$(dirname "$EKINT")" && pwd)/$(basename "$EKINT")
   INFINEON=0
@@ -104,14 +109,14 @@ else
   [ -n "$TPM_FW_MIN" ] || TPM_FW_MIN=$INFINEON_FW_MIN
 fi
 RIM="rim-$BOARD.json"
-if [ -n "$SRC" ]; then SRC=$(cd "$SRC" 2>/dev/null && pwd) || { echo "no such directory: $SRC"; exit 1; }; fi
+if [ -n "$SRC" ]; then SRC=$(cd "$SRC" 2>/dev/null && pwd) || { echo "no such directory: $SRC" >&2; exit 64; }; fi
 SELF=$(sha256sum "$0" 2>/dev/null | cut -d' ' -f1)
 REL=https://github.com/$REPO/releases/download/$TAG
 EV_EKU="X509v3ExtendedKeyUsage:critical2.25.303991386130890852620485224389791976682"
 REG_EKU="X509v3ExtendedKeyUsage:critical2.25.205994972697553183157730487844756597568"
 RIM_EKU="X509v3ExtendedKeyUsage:critical2.25.209288284150790823604684143005475146259"
-W=$(mktemp -d) || exit 1
-cd "$W" || exit 1
+W=$(mktemp -d) || exit 3
+cd "$W" || exit 3
 echo "working directory: $W"
 echo "run (UTC):         $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "script sha256:     $SELF"
@@ -122,6 +127,15 @@ else echo "EK root:           $EKROOT, issuing CA $EKINT"; fi
 echo "openssl:           $(openssl version 2>&1)"
 echo "tpm2-tools:        $(tpm2_checkquote --version 2>&1 | head -n 1)"
 echo "python:            $(python3 --version 2>&1)"
+# A tool that cannot run, or a download that fails, is not a failed check:
+# the run stops here with exit 3 and says so.
+notrun() { echo "NOT ESTABLISHED  $1"; echo; echo "CHECK NOT PERFORMED: a tool or a download failed, not the evidence. This is neither a pass nor a failure."; exit 3; }
+pre=""
+for t in "openssl version" "tpm2_checkquote --version" "tpm2_print --version" "python3 --version" "sha256sum --version" "tar --version"; do
+  $t >/dev/null 2>&1 || pre="$pre ${t%% *}"
+done
+if [ -z "$SRC" ]; then curl --version >/dev/null 2>&1 || pre="$pre curl"; fi
+[ -z "$pre" ] || notrun "could not run:$pre; no check was performed"
 fails=0; passes=0; nest=0; boot_ne=0; ek_local=0; rootok=0
 ok()  { echo "PASS             $1"; passes=$((passes+1)); }
 bad() { echo "FAIL             $1"; fails=$((fails+1)); }
@@ -141,7 +155,7 @@ if [ -n "$SRC" ]; then
   [ "$got" -eq 1 ] && ok "files copied from $SRC" || { bad "files copy from $SRC"; exit 1; }
 else
   got=1; for f in $FILES; do curl -sSfL -m 120 -o "$f" "$REL/$f" || got=0; done
-  [ "$got" -eq 1 ] && ok "files downloaded from the $TAG release" || { bad "download from $REL"; exit 1; }
+  [ "$got" -eq 1 ] && ok "files downloaded from the $TAG release" || notrun "the release files could not be downloaded from $REL"
 fi
 for f in "$ARCH.tar.gz" "$RIM" "$RIM.p7s"; do
   l=$(listed SHA256SUMS "$f")
@@ -295,12 +309,14 @@ echo "== step 6: quotes"
 for q in $QUOTES; do
   out=$(tpm2_checkquote -u ak.pub -m $q.attest -s $q.sig -g sha256 -q "$(sha256sum $q.msg | cut -d' ' -f1)" 2>&1); rc=$?
   if [ "$rc" -eq 0 ]; then ok "quote $q"
+  elif [ "$rc" -eq 126 ] || [ "$rc" -eq 127 ]; then notrun "tpm2_checkquote could not run (exit $rc) at quote $q"
   else bad "quote $q (tpm2_checkquote exit $rc: $(why "$out"))"; fi
 done
 cp "$LASTQ.msg" bad.msg
 off=$(( $(stat -c %s bad.msg) / 2 )); c=$(dd if=bad.msg bs=1 skip=$off count=1 2>/dev/null); [ "$c" = "X" ] && c=Y || c=X
 printf '%s' "$c" | dd of=bad.msg bs=1 seek=$off conv=notrunc 2>/dev/null
 out=$(tpm2_checkquote -u ak.pub -m "$LASTQ.attest" -s "$LASTQ.sig" -g sha256 -q "$(sha256sum bad.msg | cut -d' ' -f1)" 2>&1); rc=$?
+case "$rc" in 126|127) notrun "tpm2_checkquote could not run (exit $rc) on the tampered record";; esac
 if [ "$rc" -ne 0 ] && case "$out" in *"Error validating nonce"*) true;; *) false;; esac; then ok "tampered record rejected"
 else bad "tampered record not rejected for the expected reason (tpm2_checkquote exit $rc: $(why "$out"))"; fi
 if [ "$BOARD" = rock5a ]; then
@@ -369,7 +385,9 @@ if [ -z "$refs" ]; then bad "RIM reference: no composite could be computed from 
 else echo "INFO             reference composites from the RIM: $(echo "$refs" | wc -l) ($(echo "$refs" | awk '{print $1}' | sort -u | tr '\n' ' ')slots)"; fi
 for q in $QUOTES; do
   if [ "$rimok" -ne 1 ]; then ne "boot state of quote $q: the reference did not verify, so there is nothing to compare against"; boot_ne=1; continue; fi
-  pd=$(tpm2_print -t TPMS_ATTEST $q.attest 2>/dev/null | sed -n 's/.*pcrDigest: //p')
+  pt=$(tpm2_print -t TPMS_ATTEST $q.attest 2>/dev/null); rc=$?
+  case "$rc" in 126|127) notrun "tpm2_print could not run (exit $rc) at quote $q";; esac
+  pd=$(printf '%s\n' "$pt" | sed -n 's/.*pcrDigest: //p')
   slot=$(echo "$refs" | awk -v d="$pd" '$2==d {print $1; exit}')
   if [ -z "$pd" ]; then bad "boot state of quote $q: pcrDigest could not be read (tpm2_print)"
   elif [ -n "$slot" ]; then ok "pcrDigest $q matches the RIM (slot $slot)"
@@ -427,6 +445,8 @@ echo "PASS: $passes   FAIL: $fails   NOT ESTABLISHED: $nest"
 # exit 0: nothing failed and the boot state matched the reference
 # exit 1: at least one check failed
 # exit 2: nothing failed, but the boot state was not established
+# exit 3: no check was performed or the run stopped (notrun): a tool or a download failed
+# exit 64: the options are wrong
 if [ "$fails" -ne 0 ]; then echo "FAILED CHECKS: $fails"; exit 1
 elif [ "$boot_ne" -ne 0 ]; then echo "BOOT STATE NOT ESTABLISHED. This is not a pass."; exit 2
 else echo "NO CHECK FAILED. Read the NOT ESTABLISHED lines: they are not passes."; exit 0; fi
