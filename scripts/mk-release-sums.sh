@@ -67,7 +67,7 @@ else
     openssl cms -verify -binary -inform DER -in "$E/SHA256SUMS.p7s" -content "$E/SHA256SUMS" \
         -CAfile "$VERIFY_ROOT_CA" -certfile "$E/signing-ca.pem" -purpose any -signer "$W/ev.pem" -out /dev/null 2>/dev/null \
         || { echo "::error:: $ARCH: SHA256SUMS.p7s does not verify to VERIFY_ROOT_CA" >&2; exit 1; }
-    openssl x509 -in "$W/ev.pem" -noout -ext extendedKeyUsage | grep -qx "[[:space:]]*${EV_EKU}" \
+    grep -qx "[[:space:]]*${EV_EKU}" <<< "$(openssl x509 -in "$W/ev.pem" -noout -ext extendedKeyUsage)" \
         || { echo "::error:: $ARCH: the evidence list is not signed by an Evidence Signer leaf" >&2; exit 1; }
     echo "    = $ARCH: list verifies to the release root, Evidence Signer purpose"
 fi

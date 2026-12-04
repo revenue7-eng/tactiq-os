@@ -887,7 +887,7 @@ if [[ -n "${RIM_SIGNER_CERT:-}" ]]; then
     for v in RIM_SIGNER_KEY RIM_SIGNING_CA; do
         [[ -n "${!v:-}" && -r "${!v}" ]] || { echo "::error:: RIM_SIGNER_CERT is set but ${v} is not, or is unreadable." >&2; exit 1; }
     done
-    if ! openssl x509 -in "$RIM_SIGNER_CERT" -noout -ext extendedKeyUsage 2>/dev/null | grep -qx "[[:space:]]*${RIM_EKU}"; then
+    if ! grep -qx "[[:space:]]*${RIM_EKU}" <<< "$(openssl x509 -in "$RIM_SIGNER_CERT" -noout -ext extendedKeyUsage 2>/dev/null)"; then
         echo "::error:: ${RIM_SIGNER_CERT} is not a RIM leaf: its only EKU must be ${RIM_EKU}." >&2
         exit 1
     fi
