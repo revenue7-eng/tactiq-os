@@ -99,7 +99,7 @@ REPO_COPIED=( "mk-pcr-reference.py" "coverage-${BOARD}.${TAG}.yaml" )
 # the exclusion exists to prevent: older sets predate mk-pcr-reference.py.
 EXCLUDED_ARGS=()
 for entry in "${REPO_COPIED[@]}"; do
-    if awk '{print $2}' "${DIR_A}/SHA256SUMS" | grep -Fxq -- "$entry"; then
+    if grep -Fxq -- "$entry" < <(awk '{print $2}' "${DIR_A}/SHA256SUMS"); then
         EXCLUDED_ARGS+=( --artifact-excluded \
             "${entry}=copied from the repo tree into both release sets by mk-release.sh, identical by construction" )
     fi

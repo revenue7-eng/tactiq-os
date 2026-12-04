@@ -31,7 +31,7 @@ EV_EKU="2.25.303991386130890852620485224389791976682"
 for v in EVIDENCE_SIGNER_CERT EVIDENCE_SIGNER_KEY EVIDENCE_SIGNING_CA EVIDENCE_ROOT_CA; do
     [[ -n "${!v:-}" && -r "${!v}" ]] || { echo "::error:: ${v} is not set, or is unreadable." >&2; exit 1; }
 done
-if ! openssl x509 -in "$EVIDENCE_SIGNER_CERT" -noout -ext extendedKeyUsage 2>/dev/null | grep -qx "[[:space:]]*${EV_EKU}"; then
+if ! grep -qx "[[:space:]]*${EV_EKU}" <<< "$(openssl x509 -in "$EVIDENCE_SIGNER_CERT" -noout -ext extendedKeyUsage 2>/dev/null)"; then
     echo "::error:: ${EVIDENCE_SIGNER_CERT} is not an Evidence Signer leaf: its only EKU must be ${EV_EKU}." >&2
     exit 1
 fi
