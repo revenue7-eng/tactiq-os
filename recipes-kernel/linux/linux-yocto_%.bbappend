@@ -155,9 +155,13 @@ do_configure:append() {
 #   - 0004-...add-ramoops.patch : reserves the pstore/ram area that
 #     CONFIG_PSTORE_RAM needs. Board-specific: the address is chosen
 #     against this board's memory map and U-Boot load addresses.
+#   - 0006-...hog-tpm-reset.patch : holds the TPM reset line (GPIO1_B5)
+#     as a gpio-hog driven high, so a process in the running system
+#     cannot request it and pulse the TPM reset (SF-006).
 SRC_URI:append:tactiq-rock5a = " file://0002-arm64-dts-rk3588s-rock-5a-add-tpm-on-spi4.patch"
 SRC_URI:append:tactiq-rock5a = " file://0004-arm64-dts-rk3588s-rock-5a-add-ramoops.patch"
 SRC_URI:append:tactiq-rock5a = " file://0005-arm64-dts-rk3588s-rock-5a-expose-tpm-event-log.patch"
+SRC_URI:append:tactiq-rock5a = " file://0006-arm64-dts-rk3588s-rock-5a-hog-tpm-reset.patch"
 
 # =============================================================================
 # 7. Kernel driver fixes (machine-neutral)
