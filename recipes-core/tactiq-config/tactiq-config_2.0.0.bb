@@ -10,6 +10,7 @@ SRC_URI = "file://agent.yaml \
            file://10-tactiq-printk.conf \
            file://10-tactiq-hardening.conf \
            file://20-tactiq-journal.conf \
+           file://10-tactiq-journal-bind.conf \
            file://tactiq-log-setup.service \
            file://tactiq-log-setup.sh \
            file://var-volatile-log-journal.mount \
@@ -36,6 +37,10 @@ do_install() {
     install -m 0644 ${UNPACKDIR}/tactiq-log-setup.service ${D}${systemd_system_unitdir}/tactiq-log-setup.service
     install -m 0644 ${UNPACKDIR}/var-volatile-log-journal.mount ${D}${systemd_system_unitdir}/var-volatile-log-journal.mount
     install -m 0644 ${UNPACKDIR}/var-volatile-log-audit.mount ${D}${systemd_system_unitdir}/var-volatile-log-audit.mount
+    # The flush unit gives the journal back to /run before the bind is
+    # unmounted (see the file for why)
+    install -d ${D}${systemd_system_unitdir}/systemd-journal-flush.service.d
+    install -m 0644 ${UNPACKDIR}/10-tactiq-journal-bind.conf ${D}${systemd_system_unitdir}/systemd-journal-flush.service.d/10-tactiq-journal-bind.conf
     install -d ${D}${systemd_unitdir}/system.conf.d
     install -m 0644 ${UNPACKDIR}/10-tactiq-watchdog.conf ${D}${systemd_unitdir}/system.conf.d/10-tactiq-watchdog.conf
 
@@ -63,6 +68,7 @@ FILES:${PN} = " \
     ${systemd_system_unitdir}/tactiq-log-setup.service \
     ${systemd_system_unitdir}/var-volatile-log-journal.mount \
     ${systemd_system_unitdir}/var-volatile-log-audit.mount \
+    ${systemd_system_unitdir}/systemd-journal-flush.service.d/10-tactiq-journal-bind.conf \
     ${systemd_unitdir}/journald.conf.d/20-tactiq-journal.conf \
     ${sbindir}/tactiq-log-setup \
     ${systemd_unitdir}/system.conf.d/10-tactiq-watchdog.conf \
