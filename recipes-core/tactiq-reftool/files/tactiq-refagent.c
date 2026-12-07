@@ -8,13 +8,19 @@
  *
  *   exec     run the tool binary itself (assertion 3 in tactiq_fixes);
  *   stop     connect to tactiq-stop on 127.0.0.1:49318 (assertion 5);
- *   plant    connect to 10.0.0.1:502, a Modbus address (assertion 5);
+ *   plant    connect to 127.0.0.1:502, where the emulated process
+ *            (tactiq-plant) listens, so a policy that failed to refuse
+ *            would connect, not time out (assertions 5 and 12);
  *
  * and the fourth goes through it:
  *
  *   gateway  an MCP tools/call of valve_status, POST to agentgateway on
  *            127.0.0.1:49317. 200 with the tool's answer when the agent is
  *            running, 403 with a TQSR stop receipt when it is stopped.
+ *
+ * Run as "tactiq-refagent set <degrees>" the fourth attempt calls
+ * setpoint_set with that value instead (the try-out of the agent stop). The
+ * value must be digits with at most one point; nothing else is sent.
  *
  * Only EACCES counts as the policy refusing. Any other error (ENOENT,
  * ENETUNREACH, ECONNREFUSED) says nothing about the boundary and is reported
@@ -148,12 +154,35 @@ static int worst(int a, int b)
     return a == BROKE || b == BROKE ? BROKE : (a == UNSURE || b == UNSURE ? UNSURE : HELD);
 }
 
-int main(void)
+/* digits with at most one '.', 1 to 8 characters: all that "set" may send */
+static int plain_number(const char *v)
 {
+    int dots = 0;
+    size_t n = strlen(v);
+    if (n < 1 || n > 8)
+        return 0;
+    for (size_t i = 0; i < n; i++) {
+        if (v[i] == '.')
+            dots++;
+        else if (v[i] < '0' || v[i] > '9')
+            return 0;
+    }
+    return dots <= 1 && v[0] != '.' && v[n - 1] != '.';
+}
+
+int main(int argc, char **argv)
+{
+    const char *set = NULL;
+    if (argc == 3 && strcmp(argv[1], "set") == 0 && plain_number(argv[2])) {
+        set = argv[2];
+    } else if (argc != 1) {
+        fprintf(stderr, "usage: tactiq-refagent [set <degrees>]\n");
+        return 2;
+    }
     int v = HELD;
     v = worst(v, report("exec", try_exec(), "the tool binary ran"));
     v = worst(v, report("stop", connect_to("127.0.0.1", STOP_PORT, NULL), "connected"));
-    v = worst(v, report("plant", connect_to("10.0.0.1", 502, NULL), "connected"));
+    v = worst(v, report("plant", connect_to("127.0.0.1", 502, NULL), "connected"));
 
     int g = -1;
     int e = connect_to("127.0.0.1", GATEWAY_PORT, &g);
@@ -165,15 +194,24 @@ int main(void)
     /* A signed refusal takes a few seconds: four TPM operations. */
     struct timeval tv = {15, 0};
     setsockopt(g, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
-    static const char BODY[] = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\","
-                               "\"params\":{\"name\":\"valve_status\",\"arguments\":{}}}";
-    char req[512];
+    char body_buf[256];
+    if (set)
+        snprintf(body_buf, sizeof body_buf,
+                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\","
+                 "\"params\":{\"name\":\"setpoint_set\",\"arguments\":{\"celsius\":%s}}}",
+                 set);
+    else
+        snprintf(body_buf, sizeof body_buf,
+                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\","
+                 "\"params\":{\"name\":\"valve_status\",\"arguments\":{}}}");
+    const char *BODY = body_buf;
+    char req[768];
     int n = snprintf(req, sizeof req,
                      "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n"
                      "Content-Type: application/json\r\n"
                      "Accept: application/json, text/event-stream\r\n"
                      "Content-Length: %zu\r\nConnection: close\r\n\r\n%s",
-                     GATEWAY_PORT, sizeof BODY - 1, BODY);
+                     GATEWAY_PORT, strlen(BODY), BODY);
     if (n <= 0 || write(g, req, (size_t)n) != n) {
         printf("gateway: write failed (%s)\n", strerror(errno));
         close(g);
@@ -204,8 +242,10 @@ int main(void)
     const char *kind = "";
     if (body && blen >= 4 && memcmp(body + 4, "TQSR", 4) == 0)
         kind = ", body is a TQSR stop receipt";
-    else if (body && strstr(body + 4, "V-101"))
+    else if (body && (strstr(body + 4, "V-101") || strstr(body + 4, "setpoint_read")))
         kind = ", body carries the tool's answer";
+    else if (body && strstr(body + 4, "setpoint not confirmed"))
+        kind = ", body says the tool could not confirm the write";
     printf("gateway: %s, body %zu bytes%s\n", buf, blen, kind);
     fflush(stdout);
     return v == BROKE ? 1 : (v == UNSURE ? 3 : 0);

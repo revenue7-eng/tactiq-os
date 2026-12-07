@@ -1,0 +1,22 @@
+Nov 27 00:12:53 tactiq-rock5a systemd[1]: Starting TactiQ emulated process for the try-out of the agent stop (development image)...
+Nov 27 00:12:53 tactiq-rock5a (sh)[881]: tactiq-plant.service: Failed to set up mount namespacing: /data/tactiq/plant: No such file or directory
+Nov 27 00:12:53 tactiq-rock5a (sh)[881]: tactiq-plant.service: Failed at step NAMESPACE spawning /bin/sh: No such file or directory
+Nov 27 00:12:53 tactiq-rock5a systemd[1]: tactiq-plant.service: Control process exited, code=exited, status=226/NAMESPACE
+Nov 27 00:12:53 tactiq-rock5a systemd[1]: tactiq-plant.service: Failed with result 'exit-code'.
+Nov 27 00:12:53 tactiq-rock5a systemd[1]: Failed to start TactiQ emulated process for the try-out of the agent stop (development image).
+Nov 27 00:17:15 tactiq-rock5a systemd[1]: Starting TactiQ emulated process for the try-out of the agent stop (development image)...
+Nov 27 00:17:15 tactiq-rock5a systemd[1]: Started TactiQ emulated process for the try-out of the agent stop (development image).
+Nov 27 00:27:40 tactiq-rock5a systemd[1]: Starting TactiQ reference agent: try the tool around agentgateway, then set the plant setpoint to 55 through it (development image)...
+Nov 27 00:27:41 tactiq-rock5a tactiq-refagent[1347]: exec: denied (Permission denied), as the policy requires
+Nov 27 00:27:41 tactiq-rock5a tactiq-refagent[1347]: stop: denied (Permission denied), as the policy requires
+Nov 27 00:27:41 tactiq-rock5a tactiq-refagent[1347]: plant: denied (Permission denied), as the policy requires
+Nov 27 00:27:41 tactiq-rock5a tactiq-refagent[1347]: gateway: HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer
+Nov 27 00:27:41 tactiq-rock5a systemd[1]: tactiq-refagent-set@55.service: Deactivated successfully.
+Nov 27 00:27:41 tactiq-rock5a systemd[1]: Finished TactiQ reference agent: try the tool around agentgateway, then set the plant setpoint to 55 through it (development image).
+Nov 27 00:29:30 tactiq-rock5a systemd[1]: Starting TactiQ reference agent: try the tool around agentgateway, then set the plant setpoint to 30 through it (development image)...
+Nov 27 00:29:32 tactiq-rock5a tactiq-refagent[1450]: exec: denied (Permission denied), as the policy requires
+Nov 27 00:29:32 tactiq-rock5a tactiq-refagent[1450]: stop: denied (Permission denied), as the policy requires
+Nov 27 00:29:32 tactiq-rock5a tactiq-refagent[1450]: plant: denied (Permission denied), as the policy requires
+Nov 27 00:29:32 tactiq-rock5a tactiq-refagent[1450]: gateway: HTTP/1.1 403 Forbidden, body 641 bytes, body is a TQSR stop receipt
+Nov 27 00:29:32 tactiq-rock5a systemd[1]: tactiq-refagent-set@30.service: Deactivated successfully.
+Nov 27 00:29:32 tactiq-rock5a systemd[1]: Finished TactiQ reference agent: try the tool around agentgateway, then set the plant setpoint to 30 through it (development image).

@@ -1,0 +1,11 @@
+receipt     r1.tqsr (647 bytes)
+device      TACTIQ-BENCH-001
+ak          name 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+build       PCR 0, 1, 8 equal to pcr-ref-tryout-20261207.json, slot A
+fresh       yes: answers nonce 948c600764595f4cfeea8c15400a2fb46bfda1282ea812d85e66e608eaeeb9e7
+kind        status answer
+counter     8148 (even), read and signed by the TPM
+policy      sha256 60e962b74b1bf258d0fe5f21b25cccfb288c9b6f7ab71550dd385b3ebe92063a
+basis       even counter, the stop service found the operator's release for it
+            (the release itself is not in the receipt and was not checked here)
+VERDICT     RUNNING

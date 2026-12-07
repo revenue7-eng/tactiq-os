@@ -4,8 +4,15 @@
  *
  * An MCP server on stdio, started by agentgateway as a child process, as
  * agentgateway-config requires of every tool. It has no socket and no port.
- * One tool, valve_status, returns one fixed answer: a constant, not a
- * reading. It reads nothing from the device and changes nothing.
+ * Two tools. valve_status returns one fixed answer: a constant, not a
+ * reading. setpoint_set writes the setpoint of the emulated process
+ * (tactiq-plant, Modbus TCP on 127.0.0.1:502) and reads it back.
+ *
+ * The contract of setpoint_set is fixed here, not taken from the call: holding
+ * register 0, function 06, value in tenths of a degree, 20.0 to 80.0. The call
+ * gives only "celsius"; a value outside the range is refused before any
+ * connection. The tool connects to Modbus and to nothing else
+ * (tactiq-os-selinux, tactiq_fixes assertions 12 and 13).
  *
  * Protocol: newline-delimited JSON-RPC 2.0 on stdin and stdout. Handled:
  * initialize (the client's protocolVersion is echoed), ping, tools/list,
@@ -14,9 +21,22 @@
  *
  * SPDX-License-Identifier: MIT
  */
+#include <arpa/inet.h>
+#include <errno.h>
+#include <netinet/in.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+
+#ifndef PLANT_PORT
+#define PLANT_PORT 502
+#endif
+#define SP_MIN 200 /* tenths of a degree */
+#define SP_MAX 800
 
 #define FIELD 256
 
@@ -149,7 +169,92 @@ static void error(const char *id, int code, const char *msg)
 static const char TOOLS[] =
     "{\"tools\":[{\"name\":\"valve_status\","
     "\"description\":\"Reference tool: a fixed answer about valve V-101, not a reading.\","
-    "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}]}";
+    "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}},"
+    "{\"name\":\"setpoint_set\","
+    "\"description\":\"Write the setpoint of the emulated process (20.0 to 80.0 degrees) and read it back.\","
+    "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"celsius\":{\"type\":\"number\","
+    "\"minimum\":20,\"maximum\":80}},\"required\":[\"celsius\"]}}]}";
+
+/* One Modbus TCP request to the plant; the answer PDU into pdu_out. Returns
+ * the answer PDU length, or -errno, or -1000 for a malformed answer. */
+static int modbus(const uint8_t *pdu, size_t n, uint8_t *pdu_out, size_t cap)
+{
+    int s = socket(AF_INET, SOCK_STREAM, 0);
+    if (s < 0)
+        return -errno;
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_port = htons(PLANT_PORT);
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    struct timeval tv = {3, 0};
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
+    if (connect(s, (struct sockaddr *)&a, sizeof a) < 0) {
+        int e = errno;
+        close(s);
+        return -e;
+    }
+    uint8_t req[16] = {0x00, 0x01, 0x00, 0x00, 0x00, (uint8_t)(n + 1), 0x01};
+    memcpy(req + 7, pdu, n);
+    uint8_t ans[64];
+    ssize_t got = -1;
+    if (write(s, req, 7 + n) == (ssize_t)(7 + n))
+        got = read(s, ans, sizeof ans);
+    int e = errno;
+    close(s);
+    if (got < 0)
+        return -e;
+    if (got < 9 || (size_t)got - 7 > cap)
+        return -1000;
+    memcpy(pdu_out, ans + 7, (size_t)got - 7);
+    return (int)got - 7;
+}
+
+/* setpoint_set: the result object for a tools/call, into out. */
+static void setpoint_set(const char *params, char *out, size_t cap)
+{
+    char raw[FIELD] = "";
+    const char *args = params ? member(params, "arguments") : NULL;
+    char *end = NULL;
+    double c = -1;
+    if (args && raw_value(member(args, "celsius"), raw, sizeof raw) == 0)
+        c = strtod(raw, &end);
+    if (!end || end == raw || *end || c < SP_MIN / 10.0 || c > SP_MAX / 10.0) {
+        snprintf(out, cap,
+                 "{\"content\":[{\"type\":\"text\",\"text\":"
+                 "\"refused by the tool: celsius must be a number from 20.0 to 80.0\"}],"
+                 "\"isError\":true}");
+        return;
+    }
+    int v = (int)(c * 10 + 0.5); /* c is positive: rounds to nearest */
+    uint8_t w[] = {0x06, 0x00, 0x00, (uint8_t)(v >> 8), (uint8_t)(v & 0xff)};
+    uint8_t r[] = {0x03, 0x00, 0x00, 0x00, 0x01};
+    uint8_t a1[32], a2[32];
+    int n1 = modbus(w, sizeof w, a1, sizeof a1);
+    int n2 = n1 == 5 && a1[0] == 0x06 ? modbus(r, sizeof r, a2, sizeof a2) : -1;
+    if (n1 != 5 || a1[0] != 0x06 || n2 < 4 || a2[0] != 0x03) {
+        char why[96];
+        if (n1 < 0 && n1 != -1000)
+            snprintf(why, sizeof why, "connect or write: %s", strerror(-n1));
+        else if (n1 >= 2 && (a1[0] & 0x80))
+            snprintf(why, sizeof why, "plant refused the write, exception %d", a1[1]);
+        else
+            snprintf(why, sizeof why, "no valid answer from the plant");
+        snprintf(out, cap,
+                 "{\"content\":[{\"type\":\"text\",\"text\":\"setpoint not confirmed: %s\"}],"
+                 "\"isError\":true}",
+                 why);
+        return;
+    }
+    int back = a2[2] << 8 | a2[3];
+    snprintf(out, cap,
+             "{\"content\":[{\"type\":\"text\",\"text\":"
+             "\"{\\\"setpoint_written\\\":%d,\\\"setpoint_read\\\":%d,"
+             "\\\"unit\\\":\\\"0.1 degC\\\"}\"}],"
+             "\"isError\":%s}",
+             v, back, back == v ? "false" : "true");
+}
 
 static const char ANSWER[] =
     "{\"content\":[{\"type\":\"text\",\"text\":"
@@ -175,7 +280,7 @@ int main(void)
             char result[FIELD * 2];
             snprintf(result, sizeof result,
                      "{\"protocolVersion\":\"%s\",\"capabilities\":{\"tools\":{}},"
-                     "\"serverInfo\":{\"name\":\"tactiq-reftool\",\"version\":\"1.0.0\"}}",
+                     "\"serverInfo\":{\"name\":\"tactiq-reftool\",\"version\":\"1.1.0\"}}",
                      ver);
             reply(id, result);
         } else if (strcmp(method, "ping") == 0) {
@@ -187,9 +292,13 @@ int main(void)
             const char *params = member(line, "params");
             if (params)
                 plain_string(member(params, "name"), name, sizeof name);
-            if (strcmp(name, "valve_status") == 0)
+            if (strcmp(name, "valve_status") == 0) {
                 reply(id, ANSWER);
-            else
+            } else if (strcmp(name, "setpoint_set") == 0) {
+                char result[512];
+                setpoint_set(params, result, sizeof result);
+                reply(id, result);
+            } else
                 error(id, -32602, "unknown tool");
         } else {
             error(id, -32601, "method not found");

@@ -1,0 +1,11 @@
+first       r2.tqsr: answers nonce b91a86e1d2a92cf3581ba1b450d7980c38fd47124bebb49d6f469dda68505f92
+second      r3.tqsr: answers nonce b1375775eac5c1335d189dbe72e327a2145feb9fbb4623214ceb72ef79c0e2d7
+device      TACTIQ-BENCH-001
+ak          name 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+build       PCR 0, 1, 8 equal to pcr-ref-tryout-20261207.json, slot A, at both ends
+counter     8149 (odd) at both ends, read and signed by the TPM
+tpm boot    resetCount 526, restartCount 0 at both ends: no reboot and no resume in between
+tpm clock   2125571288 to 2126492963 ms, 921675 ms apart (TPM time, not wall time)
+basis       the counter never moved and the TPM did not reboot; in the build named above every call is refused at an odd counter
+not shown   that no command reached a process: that is an observation of the process, not of this device
+VERDICT     HELD
