@@ -1,0 +1,39 @@
+From: TactiQ OS BSP <bsp@tactiqedge.com>
+Date: Mon, 7 Dec 2026 00:00:00 +0000
+Subject: [PATCH] arm64: dts: rk3588s-rock-5a: hog the TPM reset line
+
+Claim GPIO1_B5 (gpiochip1 line 13), the reset line of the SLB9670 TPM,
+as a gpio-hog driven high, which keeps the TPM out of reset. A hogged
+line is held by the kernel, so that a request for it from userspace
+through the GPIO character device fails with EBUSY and root in the
+running system cannot pulse the TPM reset and replay boot measurements
+(SF-006).
+
+U-Boot keeps its own tactiq,tpm-reset-gpios property: SPL resets the
+TPM at power-on before Linux runs. This patch changes only the kernel
+device tree.
+
+Upstream-Status: Inappropriate [TactiQ BSP integration, board-specific
+ wiring; not intended for mainline submission]
+Signed-off-by: TactiQ OS BSP <bsp@tactiqedge.com>
+---
+--- a/arch/arm64/boot/dts/rockchip/rk3588s-rock-5a.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3588s-rock-5a.dts
+@@ -893,3 +893,17 @@
+ 
+ 	};
+ };
++
++&gpio1 {
++	/*
++	 * TPM reset (SF-006). Held by the kernel so that userspace cannot
++	 * request the line and pulse the reset. U-Boot SPL drives it through
++	 * its own tactiq,tpm-reset-gpios property before Linux starts.
++	 */
++	tpm-reset-hog {
++		gpio-hog;
++		gpios = <RK_PB5 GPIO_ACTIVE_HIGH>;
++		output-high;
++		line-name = "tpm-reset";
++	};
++};
