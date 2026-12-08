@@ -1,0 +1,85 @@
+tactiq-rock5a login: root
+
+  ▀▀▀▀▀▀▀▀▀▀▀▄   release  TactiQ OS v2.1.0-rc15 (tactiq-image-dev)
+     █  █    █   board    Radxa ROCK 5A
+     █  █    █   slot     A
+     █  █   ▄█   root     dm-verity, dm-0 "rootfs" (as booted)
+     ▀   ▀▀▀▀▄   selinux  enforcing
+                 ima      policy: measure 8, appraise 4, 236 entries measured
+                 tpm      present, TPM 2.0, IFX, firmware 7.87.19691.2
+                 pcr 0-9  sha256 51ffa19dc324...013c7c15c6aa
+                 agent    active, envelopes: 2880 complete
+
+  Reported by this device. Check it from outside with VERIFY-L3 for v2.1.0-rc15
+  and the signed release set; this screen is not a verification.
+
+root@tactiq-rock5a:~# getenforce
+Enforcing
+root@tactiq-rock5a:~# grep -o 'rauc.slot=[AB]' /proc/cmdline
+rauc.slot=A
+root@tactiq-rock5a:~# lsblk -o NAME,SIZE,LABEL | grep -v mmcblk
+NAME          SIZE LABEL
+sda           3.6G
+`-sda1        3.6G QUMO DISK
+root@tactiq-rock5a:~# mkdir -p /run/usb; mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# cp /sys/fs/selinux/policy /run/usb/policy-board-20261204.bin
+root@tactiq-rock5a:~# ls -lZ /dev/ttyS* /dev/ttyFIQ* /dev/ttyUSB* /dev/ttyACM* > /run/usb/nodes-board-20261204.txt 2>&1
+root@tactiq-rock5a:~# ls -lZR /dev/bus/usb >> /run/usb/nodes-board-20261204.txt 2>&1
+root@tactiq-rock5a:~# cat /run/usb/nodes-board-20261204.txtcat /run/usb/nodes-board-20261204.txt
+cat: can't open '/run/usb/nodes-board-20261204.txtcat': No such file or directory
+ls: /dev/ttyFIQ*: No such file or directory
+ls: /dev/ttyUSB*: No such file or directory
+ls: /dev/ttyACM*: No such file or directory
+crw-rw----    1 root     dialout  system_u:object_r:tty_device_t:s0    4,  64 Nov 27 00:00 /dev/ttyS0
+crw-rw----    1 root     dialout  system_u:object_r:tty_device_t:s0    4,  65 Nov 27 00:00 /dev/ttyS1
+crw-------    1 root     tty      unconfined_u:object_r:user_tty_device_t:s0    4,  66 Nov 27 00:03 /dev/ttyS2
+crw-rw----    1 root     dialout  system_u:object_r:tty_device_t:s0    4,  67 Nov 27 00:00 /dev/ttyS3
+/dev/bus/usb:
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 001
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 002
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 003
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 004
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0          100 Nov 27 00:00 005
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 006
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 007
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 008
+
+/dev/bus/usb/001:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189,   0 Nov 27 00:00 001
+
+/dev/bus/usb/002:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 128 Nov 27 00:00 001
+
+/dev/bus/usb/003:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 256 Nov 27 00:00 001
+
+/dev/bus/usb/004:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 384 Nov 27 00:00 001
+
+/dev/bus/usb/005:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 512 Nov 27 00:00 001
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 513 Nov 27 00:00 002
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 514 Nov 27 00:00 003
+
+/dev/bus/usb/006:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 640 Nov 27 00:00 001
+
+/dev/bus/usb/007:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 768 Nov 27 00:00 001
+
+/dev/bus/usb/008:
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189, 896 Nov 27 00:00 001
+root@tactiq-rock5a:~# sha256sum /run/usb/policy-board-20261204.bin
+2722872d86d581df2b342d8a44eca32b02e22c087dc43af63fbb82c33a6668ec  /run/usb/policy-board-20261204.bin
+root@tactiq-rock5a:~# sync; umount /run/usb
+root@tactiq-rock5a:~#
+root@tactiq-rock5a:~# cat /etc/tactiq-release
+TACTIQ_OS_VERSION=2.1.0
+TACTIQ_OS_CODENAME=hardened-edge
+TACTIQ_BUILD_MACHINE=tactiq-rock5a
+TACTIQ_META_TACTIQ_GIT=v2.1.0-rc15
+TACTIQ_IMAGE_NAME=tactiq-image-dev
+TACTIQ_RELEASE_DATE=2026-11-27
+root@tactiq-rock5a:~# dd if=/dev/mmcblk0p1 bs=1M count=256 2>/dev/null | sha256sum
+d6d3d113a6af8ff3c369eab04dc96d0120ed215be9effcc41f8fb0fa5389cd12  -
+root@tactiq-rock5a:~#

@@ -1,0 +1,6 @@
+(typeattribute tactiq_ai_agent_domain)
+(type tactiq_refagent_t)
+(roletype system_r tactiq_refagent_t)
+(typeattributeset domain (tactiq_refagent_t))
+(typeattributeset tactiq_ai_agent_domain (tactiq_refagent_t))
+(typeattributeset daemon (tactiq_refagent_t))

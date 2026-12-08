@@ -1,0 +1,4 @@
+crw-rw----    1 root     dialout  system_u:object_r:tty_device_t:s0    4,  64 Nov 27 00:00 /dev/ttyS0
+crw-------    1 root     tty      unconfined_u:object_r:user_tty_device_t:s0    4,  66 Nov 27 00:03 /dev/ttyS2
+drwxr-xr-x    2 root     root     system_u:object_r:device_t:s0           60 Jan  1  1970 001
+crw-rw-r--    1 root     root     system_u:object_r:usb_device_t:s0  189,   0 Nov 27 00:00 001
