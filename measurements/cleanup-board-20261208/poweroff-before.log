@@ -1,0 +1,146 @@
+root@tactiq-rock5a:/# poweroff
+         Stopping Session c1 of User root...
+[  OK  ] Removed slice Slice /system/modprobe.
+[  OK  ] Stopped target Multi-User System.
+[  OK  ] Stopped target Login Prompts.
+[  OK  ] Stopped target Host and Network Name Lookups.
+[  OK  ] Stopped target Remote Encrypted Volumes.
+[  OK  ] Stopped target Remote Integrity Protected Volumes.
+[  OK  ] Stopped target Remote Verity Protected Volumes.
+[  OK  ] Stopped target System Time Set.
+[  OK  ] Stopped target Timer Units.
+[  OK  ] Stopped Daily Cleanup of Temporary Directories.
+[  OK  ] Stopped target Trusted Platform Module.
+         Unmounting Persistent journal on the TactiQ data partition...
+         Stopping agentgateway MCP/A2A traffic mediation (in-perimeter)...
+         Stopping Kernel Logging Service...
+         Stopping System Logging Service...
+         Stopping NTP client/server...
+         Stopping Getty on tty1...
+         Stopping Mosquitto MQTT Broker...
+[  OK  ] Stopped RAUC Good-marking Service.
+[  OK  ] Stopped target Boot Completion Check.
+         Stopping RAUC Update Service...
+         Stopping Serial Getty on ttyS2...
+         Stopping Enable Persistent Storage in systemd-networkd...
+         Stopping Load/Save OS Random Seed...
+[  OK  ] Stopped Load udev Rules from Credentials.
+[  OK  ] Stopped Load TactiQ audit rules for the data partition.
+         Stopping TactiQ Edge inference daemon (cartridge mode)...
+[  OK  ] Stopped TactiQ: apply site network permission to tactiq-agent.
+[  OK  ] Stopped OpenSSH Key Generation.
+[  OK  ] Stopped Kernel Logging Service.
+[  OK  ] Stopped System Logging Service.
+[  OK  ] Stopped NTP client/server.
+[  OK  ] Stopped RAUC Update Service.
+[  OK  ] Stopped Getty on tty1.
+[  OK  ] Stopped Serial Getty on ttyS2.
+                                                                                                                                                                                            [  OK  ] Stopped agentgateway MCP/A2A traffic mediation (in-perimeter).
+[  OK  ] Stopped Mosquitto MQTT Broker.
+[FAILED] Failed unmounting Persistent journal on the TactiQ data partition.
+[  OK  ] Stopped Session c1 of User root.
+[  OK  ] Removed slice Slice /system/getty.
+[  OK  ] Removed slice Slice /system/serial-getty.
+[  OK  ] Stopped target Network is Online.
+         Stopping Permit User Sessions...
+[  OK  ] Stopped Generate fw_env.config for the boot medium in use.
+         Stopping TactiQ agent stop service (extAuthz for agentgateway)...
+         Stopping User Manager for UID 0...
+[  OK  ] Stopped TactiQ agent stop service (extAuthz for agentgateway).
+[  OK  ] Stopped Enable Persistent Storage in systemd-networkd.
+[  OK  ] Stopped Load/Save OS Random Seed.
+[  OK  ] Stopped Permit User Sessions.
+[  OK  ] Stopped User Manager for UID 0.
+[  OK  ] Stopped target Network.
+[  OK  ] Stopped target Remote File Systems.
+         Stopping Network Management...
+[  OK  ] Stopped Load JSON user/group Records from Credentials.
+         Stopping User Runtime Directory /run/user/0...
+[  OK  ] Stopped Network Management.
+[  OK  ] Stopped target Preparation for Network.
+[  OK  ] Stopped IPv6 Packet Filtering Framework.
+[  OK  ] Stopped IPv4 Packet Filtering Framework.
+[  OK  ] Stopped Generate Network Units from Kernel Command Line.
+[  OK  ] Unmounted /run/user/0.
+[  OK  ] Stopped User Runtime Directory /run/user/0.
+[  OK  ] Removed slice User Slice of UID 0.
+         Stopping D-Bus System Message Bus...
+         Stopping User Login Management...
+[  OK  ] Stopped D-Bus System Message Bus.
+[  OK  ] Stopped User Login Management.
+[  OK  ] Stopped TactiQ Edge inference daemon (cartridge mode).
+[  OK  ] Stopped Prepare TactiQ Edge directories on the data partition.
+[  OK  ] Stopped Prepare TactiQ data partition layout.
+[  OK  ] Stopped target Basic System.
+[  OK  ] Stopped target Path Units.
+[  OK  ] Stopped target Slice Units.
+[  OK  ] Removed slice User and Session Slice.
+[  OK  ] Stopped target Socket Units.
+[  OK  ] Closed D-Bus System Message Bus Socket.
+[  OK  ] Closed OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+[  OK  ] Closed sshd.socket.
+[  OK  ] Closed Syslog Socket.
+[  OK  ] Closed Hostname Service Socket.
+[  OK  ] Closed User Login Management Varlink Socket.
+[  OK  ] Stopped target System Initialization.
+[  OK  ] Stopped target Local Encrypted Volumes.
+[  OK  ] Stopped Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Stopped Forward Password Requests to Wall Directory Watch.
+[  OK  ] Stopped target Local Integrity Protected Volumes.
+[  OK  ] Stopped target Local Verity Protected Volumes.
+[  OK  ] Closed Console Output Muting Service Socket.
+[  OK  ] Closed Network Management Resolve Hook Socket.
+[  OK  ] Closed Network Management Varlink Socket.
+[  OK  ] Closed Network Management Netlink Socket.
+[  OK  ] Closed Disk Repartitioning Service Socket.
+[  OK  ] Stopped Automatic Boot Loader Update.
+         Stopping Network Name Resolution...
+         Stopping Record System Boot/Shutdown in UTMP...
+[  OK  ] Stopped Network Name Resolution.
+[  OK  ] Closed Resolve Monitor Varlink Socket.
+[  OK  ] Closed Resolve Service Varlink Socket.
+[  OK  ] Stopped Apply Kernel Variables.
+[  OK  ] Stopped Record System Boot/Shutdown in UTMP.
+         Stopping Security Audit Logging Service...
+[  OK  ] Stopped Security Audit Logging Service.
+         Unmounting Persistent audit log on the TactiQ data partition...
+[  OK  ] Stopped Create System Files and Directories.
+[  OK  ] Stopped target Local File Systems.
+         Unmounting /etc/machine-id...
+         Unmounting /srv...
+         Unmounting Temporary Directory /tmp...
+         Unmounting /var/cache...
+         Unmounting /var/lib...
+         Unmounting /var/spool...
+         Stopping Bind mount volatile /var/cache...
+         Stopping Bind mount volatile /var/lib...
+         Stopping Bind mount volatile /var/spool...
+         Stopping Bind mount volatile /srv...
+[  OK  ] Unmounted Persistent audit log on the TactiQ data partition.
+[  OK  ] Unmounted /etc/machine-id.
+[  OK  ] Unmounted /srv.
+[  OK  ] Unmounted Temporary Directory /tmp.
+[  OK  ] Unmounted /var/cache.
+[  OK  ] Unmounted /var/lib.
+[  OK  ] Unmounted /var/spool.
+[  OK  ] Stopped Bind mount volatile /var/cache.
+[  OK  ] Stopped Bind mount volatile /var/lib.
+[  OK  ] Stopped Bind mount volatile /var/spool.
+[  OK  ] Stopped Bind mount volatile /srv.
+         Unmounting /var/volatile...
+[  OK  ] Stopped TactiQ Level 0 logging (data layout, crash-record recovery).
+         Unmounting TactiQ data partition (vault, p5)...
+[FAILED] Failed unmounting /var/volatile.
+[  OK  ] Unmounted TactiQ data partition (vault, p5).
+[  OK  ] Stopped target Preparation for Local File Systems.
+[  OK  ] Stopped target Swaps.
+[  OK  ] Reached target Unmount All Filesystems.
+[  OK  ] Stopped Remount Root and Kernel File Systems.
+[  OK  ] Stopped Create Static Device Nodes in /dev.
+[  OK  ] Stopped Create Static Device Nodes in /dev gracefully.
+[  OK  ] Reached target System Shutdown.
+[  OK  ] Reached target Late Shutdown Services.
+[  OK  ] Finished System Power Off.
+[  OK  ] Reached target System Power Off.
+[ 1060.125066] systemd-shutdown[1]: Unable to finalize remaining DM devices, ignoring.
+[ 1060.248112] reboot: Power down

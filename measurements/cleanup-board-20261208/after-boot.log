@@ -1,0 +1,40 @@
+tactiq-rock5a login: root
+
+  ▀▀▀▀▀▀▀▀▀▀▀▄   release  TactiQ OS v2.1.0-rc15 (tactiq-image-dev)
+     █  █    █   board    Radxa ROCK 5A
+     █  █    █   slot     A
+     █  █   ▄█   root     dm-verity, dm-0 "rootfs" (as booted)
+     ▀   ▀▀▀▀▄   selinux  enforcing
+                 ima      policy: measure 8, appraise 4, 236 entries measured
+                 tpm      present, TPM 2.0, IFX, firmware 7.87.19691.2
+                 pcr 0-9  sha256 51ffa19dc324...013c7c15c6aa
+                 agent    active, envelopes: 2880 complete
+
+  Reported by this device. Check it from outside with VERIFY-L3 for v2.1.0-rc15
+  and the signed release set; this screen is not a verification.
+
+root@tactiq-rock5a:~# grep -o 'rauc.slot=.' /proc/cmdline
+rauc.slot=A
+root@tactiq-rock5a:~# journalctl -b --no-pager | grep -c 'avc:.*denied'
+0
+root@tactiq-rock5a:~# lsblk | grep -c nbd
+0
+root@tactiq-rock5a:~# dmesg | grep -c 9p
+0
+root@tactiq-rock5a:~# grep tpm-reset /sys/kernel/debug/gpio
+ gpio-13  (                    |tpm-reset           ) out hi
+root@tactiq-rock5a:~# tpm2_pcrread sha256:0,1,2,3,4,5,6,7,8,9,10
+  sha256:
+    0 : 0x9BD4AB6216B55C5BBE172F31737ED87C8A585FAA3B45C4CAF225B0778AC3AAFE
+    1 : 0xFA9AA0A4FD53003168C860AA0110D05C3D18C9C1B686E694CF3AF009920F2EC8
+    2 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    3 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x70D266D6BD707CDDCC1CB9FE002F6792E2394DA2731A6A3C6672B1133B791EC4
+    5 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    6 : 0xB8D6C3885B7AC27AE97F88F5063EB5016C3BFC82CB561DE8214B5483256CB5DD
+    7 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    8 : 0x22B369E2B4031EFD3287FC741000E119A3454C0FF8AA8598CA292C804D2CC1C9
+    9 : 0xCFC7D8042593E188C59D2FD523F07A95D06DD3160F0955D8C34B0EB067F517B6
+    10: 0x6DCD8913CA94C8D0D1412CFC940CE37A48DCC17837EE0DFA39D39BBCFA5D2018
+root@tactiq-rock5a:~# ^C
+root@tactiq-rock5a:~# ^C
