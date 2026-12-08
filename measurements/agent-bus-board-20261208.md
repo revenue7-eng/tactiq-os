@@ -115,10 +115,10 @@ the converted file, the conditional rule included.
   `console_device_t`, which must first fail the build on that rule, and the
   agent domain sends to the journal through an interface without
   `term_write_console()`.
-- `/dev/ttyS2` carries `user_tty_device_t` after a login. That type is not in
-  `serial_device` either. No agent domain has a grant to it on this board;
-  that holds because no rule gives one, not because the build forbids it. The
-  same change names `ttynode`.
+- `/dev/ttyS2` carries `user_tty_device_t` after a login. That type is in
+  `serial_device` (refpolicy `term_user_tty()` calls `term_tty()`), so
+  assertion 11 already covers it; the comment in `tactiq_fixes.te` names only
+  `tty_device_t`, `usbtty_device_t` and `virtio_device_t`.
 - Where `/dev/console` points on a release image (no login console) is not
   read here.
 
