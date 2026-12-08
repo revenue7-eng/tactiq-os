@@ -1,0 +1,11 @@
+policy: policy.33 (version 33)
+types on the board's nodes: tty_device_t usb_device_t user_tty_device_t
+agent domains: tactiq_refagent_t
+bus devices:   tty_device_t usb_device_t usbtty_device_t user_tty_device_t virtio_device_t
+control getty_t: 2 grant(s) to bus devices
+  getty_t -> user_tty_device_t append,ioctl,open,read,write [unconditional]
+  getty_t -> tty_device_t append,ioctl,open,read,write [unconditional]
+boolean init_daemons_use_tty: present, state False, 2 rule(s) under it reach a bus device
+GRANT tactiq_refagent_t -> tty_device_t open,read [unconditional]
+      from: allow tactiq_refagent_t tty_device_t:chr_file { open read };
+RESULT: FAIL, 1 grant(s) from an agent domain to a bus device
