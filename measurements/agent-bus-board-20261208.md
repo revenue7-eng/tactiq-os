@@ -1,4 +1,4 @@
-# Development image: no AI agent domain reaches a serial or raw USB device (2026-12-08)
+# Development image: assertion 11 on the board, and the console it leaves open (2026-12-08)
 
 Board check of assertion 11 of `tactiq_fixes` (tactiq-os-selinux #40): an AI
 agent domain opens no serial device and no raw USB device. The assertion is a
@@ -23,6 +23,28 @@ the kernel of the board has loaded and checks that it holds there too.
 
 `check.log` is the run. Exit status 0.
 
+That is not the whole answer. The agent domain may open and write the kernel
+console, and on this board the console is a serial line:
+
+- `allow tactiq_refagent_t console_device_t:chr_file { append getattr ioctl
+  lock open write };` in the loaded policy. It comes from upstream
+  `logging_send_syslog_msg()`, which `tactiq_reftool.te` calls for the agent:
+  the interface calls `term_write_console()` ("if syslog is down, the glibc
+  syslog() function will write to the console"). Read is not granted
+  (`term_dontaudit_read_console()`).
+- `/proc/cmdline` has `console=tty1 console=ttyS2,1500000n8`; the last one is
+  `/dev/console`, so a write goes out on UART2. `/dev/console` is
+  `console_device_t`.
+- `console_device_t` is not in `serial_device`, so assertion 11 does not name
+  it and the build did not object. A Modbus RTU write of one register
+  (function 6) needs no answer, so write without read is enough to act on a
+  device on that line.
+- The node is `root:root 0600`. The reference agent's unit runs under
+  `DynamicUser=` and is kept off it by that; the policy does not keep it off.
+
+`check-console.log` is the same check with `/dev/console` among the nodes
+(`nodes-console.txt`). Exit status 1, on that rule.
+
 ## What ran
 
 - Image on the board: `tactiq-image-dev`, stamp `20261207221226`, the image of
@@ -40,6 +62,8 @@ the kernel of the board has loaded and checks that it holds there too.
   board and on the PC. This is the policy as loaded, not the file on disk.
 - `nodes-board.txt`: `ls -lZ` of `/dev/ttyS*`, `/dev/ttyFIQ*`, `/dev/ttyUSB*`,
   `/dev/ttyACM*` and `/dev/bus/usb`. Only character device lines are read.
+  `nodes-console.txt`: the same with the line of `ls -lZ /dev/console`, taken
+  later in the same session.
 - `policy-board.v33`: the same policy written as version 33 by
   `checkpolicy -b -M -c 33` of `checkpolicy-native` from `dev-build` (version
   35). The board's policy is version 35; setools 4.4.4 with libsepol 3.5 reads
@@ -87,16 +111,23 @@ the converted file, the conditional rule included.
 
 ## Open
 
-`/dev/ttyS2`, the console, carries `user_tty_device_t` after a login. That type
-is not in `serial_device`, so assertion 11 does not name it. No agent domain
-has a grant to it on this board; that holds because no rule gives one, not
-because the build forbids it.
+- `console_device_t`: the grant above. To close: assertion 11 names
+  `console_device_t`, which must first fail the build on that rule, and the
+  agent domain sends to the journal through an interface without
+  `term_write_console()`.
+- `/dev/ttyS2` carries `user_tty_device_t` after a login. That type is not in
+  `serial_device` either. No agent domain has a grant to it on this board;
+  that holds because no rule gives one, not because the build forbids it. The
+  same change names `ttynode`.
+- Where `/dev/console` points on a release image (no login console) is not
+  read here.
 
 ## Files
 
 - `board-session.log`: the console (PuTTY, Copy All): enforcing mode, slot,
   the copy of the policy, the node listing, `/etc/tactiq-release`, the boot
-  partition sum. The file names on the drive carry the date 20261204 from the
+  partition sum, the console lines of `/proc/cmdline` and `ls -lZ /dev/console`. The file names on the drive carry the date 20261204 from the
   command text; the run was on 2026-12-08.
-- `policy-board.bin`, `policy-board.v33`, `nodes-board.txt`, `check.log`.
+- `policy-board.bin`, `policy-board.v33`, `nodes-board.txt`, `check.log`,
+  `nodes-console.txt`, `check-console.log`.
 - `selftest/`: the four modules, `nodes.txt`, and the result of each run.

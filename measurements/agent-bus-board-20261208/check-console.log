@@ -1,0 +1,13 @@
+policy: policy-board.v33 (version 33)
+types on the board's nodes: console_device_t tty_device_t usb_device_t user_tty_device_t
+agent domains: tactiq_refagent_t
+bus devices:   console_device_t tty_device_t usb_device_t usbtty_device_t user_tty_device_t virtio_device_t
+control getty_t: 4 grant(s) to bus devices
+  getty_t -> console_device_t append,ioctl,open,write [unconditional]
+  getty_t -> tty_device_t append,ioctl,open,read,write [unconditional]
+  getty_t -> user_tty_device_t append,ioctl,open,read,write [unconditional]
+  getty_t -> console_device_t read [if (console_login) branch True]
+boolean init_daemons_use_tty: present, state False, 0 rule(s) under it reach a bus device
+GRANT tactiq_refagent_t -> console_device_t append,ioctl,open,write [unconditional]
+      from: allow tactiq_refagent_t console_device_t:chr_file { append getattr ioctl lock open write };
+RESULT: FAIL, 1 grant(s) from an agent domain to a bus device

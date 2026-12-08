@@ -83,3 +83,9 @@ TACTIQ_RELEASE_DATE=2026-11-27
 root@tactiq-rock5a:~# dd if=/dev/mmcblk0p1 bs=1M count=256 2>/dev/null | sha256sum
 d6d3d113a6af8ff3c369eab04dc96d0120ed215be9effcc41f8fb0fa5389cd12  -
 root@tactiq-rock5a:~#
+root@tactiq-rock5a:~# grep -o 'console=[^ ]*' /proc/cmdline
+console=tty1
+console=ttyS2,1500000n8
+root@tactiq-rock5a:~# ls -lZ /dev/console
+crw-------    1 root     root     system_u:object_r:console_device_t:s0    5,   1 Nov 27 00:00 /dev/console
+root@tactiq-rock5a:~#
