@@ -1,0 +1,110 @@
+TactiQ OS 2.1.0 tactiq-rock5a ttyS2
+
+Type 'root' to login with superuser privileges (no password will be asked).
+
+tactiq-rock5a login: root
+
+  ▀▀▀▀▀▀▀▀▀▀▀▄   release  TactiQ OS v2.1.0-rc15 (tactiq-image-dev)
+     █  █    █   board    Radxa ROCK 5A
+     █  █    █   slot     B
+     █  █   ▄█   root     dm-verity, dm-0 "rootfs" (as booted)
+     ▀   ▀▀▀▀▄   selinux  enforcing
+                 ima      policy: measure 8, appraise 4, 232 entries measured
+                 tpm      present, TPM 2.0, IFX, firmware 7.87.19691.2
+                 pcr 0-9  sha256 a50139b972ac...099798759b17
+                 agent    active, envelopes: 2712 complete
+
+  Reported by this device. Check it from outside with VERIFY-L3 for v2.1.0-rc15
+  and the signed release set; this screen is not a verification.
+
+root@tactiq-rock5a:~# mkdir -p /run/usb
+root@tactiq-rock5a:~# mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# mkdir -p /run/tpmexp
+root@tactiq-rock5a:~# cp /run/usb/pulse.py /run/tpmexp/pulse.py
+root@tactiq-rock5a:~# tpm2_readclock
+time: 165779
+clock_info:
+  clock: 2161962312
+  reset_count: 532
+  restart_count: 0
+  safe: yes
+root@tactiq-rock5a:~# python3 /run/tpmexp/pulse.py read
+Traceback (most recent call last):
+  File "/run/tpmexp/pulse.py", line 26, in <module>
+    fd=request(FLAG_INPUT); print('resting value =', getval(fd)); os.close(fd)
+  File "/run/tpmexp/pulse.py", line 14, in request
+    fcntl.ioctl(cf, GET_LINE, buf, True)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 16] Device or resource busy
+root@tactiq-rock5a:~# grep tpm-reset /sys/kernel/debug/gpio
+ gpio-13  (                    |tpm-reset           ) out hi
+root@tactiq-rock5a:~# python3 /run/tpmexp/pulse.py pulse
+Traceback (most recent call last):
+  File "/run/tpmexp/pulse.py", line 28, in <module>
+    fd=request(FLAG_INPUT); v0=getval(fd); os.close(fd); print('resting value =', v0)
+  File "/run/tpmexp/pulse.py", line 14, in request
+    fcntl.ioctl(cf, GET_LINE, buf, True)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 16] Device or resource busy
+root@tactiq-rock5a:~# tpm2_readclock
+time: 191510
+clock_info:
+  clock: 2161988043
+  reset_count: 532
+  restart_count: 0
+  safe: yes
+root@tactiq-rock5a:~# ^C
+root@tactiq-rock5a:~# tpm2_quote -c 0x81010100 -l sha256:0,1,2,3,4,5,6,7,8,9 -q 7366303036 -m /run/tpmexp/q5.msg -s /run/tpmexp/q5.sig -o /run/tpmexp/q5.pcr -g sha256
+quoted: ff54434780180022000b47dd0060f902fa2dc607d706f078a4885474200ec8a93570d4c2a4a06cb4a2c9000573663030360000000080e1db0800000214000000000100070057004ceb0200000001000b03ff03000020a50139b972ac75b2e13a8bb24b0add39c5787083a97b37b93996099798759b17
+signature:
+  alg: ecdsa
+  sig: 3045022100d23a766fbd8484ed0ef0a5472214fee1f0fa04e01db8c731017e06601a83b26c022039ddf9f6d9b1bc3dd8fb500863dbc1b80003a5895e9269862cbe800793e412fd
+pcrs:
+  sha256:
+    0 : 0x9BD4AB6216B55C5BBE172F31737ED87C8A585FAA3B45C4CAF225B0778AC3AAFE
+    1 : 0xF0426E3FE3A845646487F3244FE7F828108CE7A99BCFD734E1459AB74B056D77
+    2 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    3 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x70D266D6BD707CDDCC1CB9FE002F6792E2394DA2731A6A3C6672B1133B791EC4
+    5 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    6 : 0xB8D6C3885B7AC27AE97F88F5063EB5016C3BFC82CB561DE8214B5483256CB5DD
+    7 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    8 : 0xD96C33C75A818FE74CBEE413A8CCB7C625056B13CF238F2CB0F35AD83E41E1A8
+    9 : 0xCFC7D8042593E188C59D2FD523F07A95D06DD3160F0955D8C34B0EB067F517B6
+calcDigest: a50139b972ac75b2e13a8bb24b0add39c5787083a97b37b93996099798759b17
+root@tactiq-rock5a:~# tpm2_print -t TPMS_ATTEST /run/tpmexp/q5.msg
+magic: ff544347
+type: 8018
+qualifiedSigner: 000b47dd0060f902fa2dc607d706f078a4885474200ec8a93570d4c2a4a06cb4a2c9
+extraData: 7366303036
+clockInfo:
+  clock: 2162285320
+  resetCount: 532
+  restartCount: 0
+  safe: 1
+firmwareVersion: 02eb4c0057000700
+attested:
+  quote:
+    pcrSelect:
+      count: 1
+      pcrSelections:
+        0:
+          hash: 11 (sha256)
+          sizeofSelect: 3
+          pcrSelect: ff0300
+    pcrDigest: a50139b972ac75b2e13a8bb24b0add39c5787083a97b37b93996099798759b17
+root@tactiq-rock5a:~# cp /run/tpmexp/q5.msg /run/tpmexp/q5.sig /run/tpmexp/q5.pcr /run/usb/
+root@tactiq-rock5a:~# sync
+\root@tactiq-rock5a:~# tpm2_pcrread sha256:0,1,2,3,4,5,6,7,8,9,10
+  sha256:
+    0 : 0x9BD4AB6216B55C5BBE172F31737ED87C8A585FAA3B45C4CAF225B0778AC3AAFE
+    1 : 0xF0426E3FE3A845646487F3244FE7F828108CE7A99BCFD734E1459AB74B056D77
+    2 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    3 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x70D266D6BD707CDDCC1CB9FE002F6792E2394DA2731A6A3C6672B1133B791EC4
+    5 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    6 : 0xB8D6C3885B7AC27AE97F88F5063EB5016C3BFC82CB561DE8214B5483256CB5DD
+    7 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    8 : 0xD96C33C75A818FE74CBEE413A8CCB7C625056B13CF238F2CB0F35AD83E41E1A8
+    9 : 0xCFC7D8042593E188C59D2FD523F07A95D06DD3160F0955D8C34B0EB067F517B6
+    10: 0xCA9345E0AD3DE666B691BD182D5604394810A45B09EE72DF99CC5C81E4F4905C
