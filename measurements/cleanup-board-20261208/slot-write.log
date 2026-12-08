@@ -1,0 +1,47 @@
+root@tactiq-rock5a:~# grep -o 'rauc.slot=.' /proc/cmdline
+rauc.slot=B
+root@tactiq-rock5a:~# ^C
+root@tactiq-rock5a:~# lsblk -o NAME,SIZE,LABEL | grep -v mmcblk
+NAME          SIZE LABEL
+sda           3.6G
+`-sda1        3.6G QUMO DISK
+nbd0            0B
+nbd1            0B
+nbd2            0B
+nbd3            0B
+nbd4            0B
+nbd5            0B
+nbd6            0B
+nbd7            0B
+nbd8            0B
+nbd9            0B
+nbd10           0B
+nbd11           0B
+nbd12           0B
+nbd13           0B
+nbd14           0B
+nbd15           0B
+root@tactiq-rock5a:~# mkdir -p /run/usb
+root@tactiq-rock5a:~# mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# cd /run/usb
+root@tactiq-rock5a:/run/usb# sha256sum -c boot-cleanup-20261208.ext4.sha256 rc7-cleanup-20261208.ext4.sha256
+boot-cleanup-20261208.ext4: OK
+rc7-cleanup-20261208.ext4: OK
+root@tactiq-rock5a:/run/usb# systemctl stop tactiq-agent
+root@tactiq-rock5a:/run/usb# dd if=boot-cleanup-20261208.ext4 of=/dev/mmcblk0p1 bs=1M
+256+0 records in
+256+0 records out
+root@tactiq-rock5a:/run/usb# sync
+root@tactiq-rock5a:/run/usb# dd if=/dev/mmcblk0p1 bs=1M count=256 2>/dev/null | sha256sum
+d6d3d113a6af8ff3c369eab04dc96d0120ed215be9effcc41f8fb0fa5389cd12  -
+root@tactiq-rock5a:/run/usb# dd if=rc7-cleanup-20261208.ext4 of=/dev/mmcblk0p2 bs=1M
+582+1 records in
+582+1 records out
+root@tactiq-rock5a:/run/usb# sync
+root@tactiq-rock5a:/run/usb# { dd if=/dev/mmcblk0p2 bs=1M count=582 2>/dev/null; dd if=/dev/mmcblk0p2 bs=512 skip=1191936 count=232 2>/dev/null; } | sha256sum
+20f333032b0b4f8e9ad016fd42f96ba8f0e416f1cd270740f8e4c08c435ea878  -
+root@tactiq-rock5a:/run/usb# cd /
+root@tactiq-rock5a:/# ^C
+root@tactiq-rock5a:/# rauc status mark-active other
+rauc status: marked slot(s) rootfs.0 as active
+root@tactiq-rock5a:/# umount /run/usb
