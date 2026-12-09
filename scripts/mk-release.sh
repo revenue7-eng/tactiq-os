@@ -774,7 +774,8 @@ echo "    + coverage-${BOARD}.${TAG}.yaml"
 # certificate read from the release rootfs, the release root certificate, and
 # the platform disclosures of security/rim-disclosures-<board>.txt, and the
 # attestation agent's unit from the release rootfs, whose PCR set must equal the
-# RIM selection. It is signed with the RIM leaf
+# RIM selection (PCR 0-9, static values) plus PCR 10-12, which IMA extends and
+# the verifier replays from the device's IMA list. It is signed with the RIM leaf
 # of the release Signing CA (gen-pki.sh rim / rim-prod): CMS, detached, DER,
 # no signed attributes, sha256; the container carries the leaf and the Signing
 # CA. Both files land in SHA256SUMS below and ride the keyless release
@@ -879,6 +880,7 @@ python3 "${SCRIPT_DIR}/mk-rim.py" \
     --fit "fitImage-${BOARD}" --uboot "u-boot-${BOARD}.itb" \
     --idbloader "idbloader-${BOARD}.img" \
     --rauc-keyring "$RIM_KEYRING" --rauc-keyring-path "$RIM_KEYRING_PATH" \
+    --log-pcrs 10-12 \
     "${rim_witness[@]}" "${rim_args[@]}" \
     -o "rim-${BOARD}.json" || { rm -f -- "$RIM_KEYRING" "$RIM_IMA" "$RIM_AGENT"; exit 1; }
 rm -f -- "$RIM_KEYRING" "$RIM_IMA" "$RIM_AGENT"

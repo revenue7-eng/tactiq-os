@@ -604,11 +604,18 @@ with a gap in it.
   behaves on a warm reboot, come from
   `security/rim-disclosures-<machine>.txt` in the tagged tree, as does
   the statement that the root filesystem is outside the measured chain.
-- **Selection matches the agent.** The PCR set in the RIM is the set the
-  attestation agent of the same image quotes. `mk-release.sh` reads
+- **Selection matches the agent.** The PCR set the attestation agent of
+  the same image quotes is the RIM selection plus the RIM's log PCRs.
+  The selection (PCR 0-9, the boot chain) carries static reference values.
+  The log PCRs (`pcr.log`, PCR 10-12) are extended by IMA, 10 for
+  executables and 11 and 12 for the data reads the policy measures; they
+  have no static value, and the verifier replays them from the IMA list
+  the agent keeps beside its envelopes (`ima-r<resetCount>.bin`), finding
+  the prefix of the list a quote covers. `mk-release.sh` reads
   `TACTIQ_PCR_SPEC` from the agent's systemd unit in the release rootfs,
-  and `mk-rim.py` refuses a selection that differs from it in bank or
-  indices: an envelope over another set could never match the values.
+  and `mk-rim.py` refuses a RIM whose selection and log PCRs together
+  differ from it in bank or indices: an envelope over another set could
+  never match.
 
 The FIT verification key is self-signed (§2.3, current
 implementation): U-Boot checks a raw public key and builds no

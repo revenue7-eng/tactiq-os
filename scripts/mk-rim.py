@@ -364,8 +364,11 @@ def main():
                     "the build cannot know, e.g. OTP state); # comments ignored")
     ap.add_argument("--idbloader", help="idbloader-<board>.img; recorded as chain_root")
     ap.add_argument("--selection", default="0-9", help="PCR indices, e.g. 0-9 or 0-7,9")
+    ap.add_argument("--log-pcrs", help="PCR indices the agent also quotes whose values come from "
+                    "the IMA list, not from the reference, e.g. 10-12; recorded in the RIM, never "
+                    "given a value")
     ap.add_argument("--agent-unit", help="the attestation agent's systemd unit from the release "
-                    "rootfs; its TACTIQ_PCR_SPEC must equal the selection")
+                    "rootfs; its TACTIQ_PCR_SPEC must equal the selection plus --log-pcrs")
     ap.add_argument("--witness", action="append", default=[], metavar="key=value")
     ap.add_argument("-o", "--output", required=True)
     a = ap.parse_args()
@@ -386,16 +389,23 @@ def main():
     missing = [i for i in selection if str(i) not in ref["pcr"]]
     if missing:
         die(f"selection {selection}: {base(a.pcr_reference)} has no value for PCR {missing}")
+    log_pcrs = parse_selection(a.log_pcrs) if a.log_pcrs else []
+    both = sorted(set(selection) & set(log_pcrs))
+    if both:
+        die(f"--log-pcrs {log_pcrs}: PCR {both} also selected with a reference value; "
+            f"a PCR is either fixed by the reference or taken from the IMA list")
     if a.agent_unit:
         spec = agent_pcr_spec(a.agent_unit)
         if spec is None:
             die(f"{base(a.agent_unit)}: no TACTIQ_PCR_SPEC; the agent would quote its built-in "
                 f"default, which this RIM cannot see")
         alg, idx = parse_agent_spec(spec, base(a.agent_unit))
-        if alg != ref["bank"] or idx != selection:
+        quoted = sorted(selection + log_pcrs)
+        if alg != ref["bank"] or idx != quoted:
             die(f"{base(a.agent_unit)}: the agent quotes {spec}, the RIM selects "
-                f"{ref['bank']}:{','.join(map(str, selection))}; no envelope from the device "
-                f"could match these values")
+                f"{ref['bank']}:{','.join(map(str, selection))}"
+                + (f" plus PCR {','.join(map(str, log_pcrs))} from the IMA list" if log_pcrs else "")
+                + "; no envelope from the device could match these values")
     values = {}
     for i in selection:
         v = norm_hex(ref["pcr"][str(i)], f"PCR {i}")
@@ -452,6 +462,7 @@ def main():
             "bank": "sha256",
             "selection": selection,
             "values": values,
+            **({"log": {"pcrs": log_pcrs, "source": "ima"}} if log_pcrs else {}),
             "reference": {
                 "file": base(a.pcr_reference),
                 "sha256": sha(read(a.pcr_reference)).hex(),

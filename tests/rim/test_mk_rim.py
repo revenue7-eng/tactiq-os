@@ -415,6 +415,22 @@ def main():
                      out="rim-agent-079.json")
         check("agent unit: matches a narrower selection", r.returncode == 0, r.stderr.strip())
 
+        # --- PCRs the agent quotes from the IMA list --------------------------
+        u012 = unit("agent-0-12.service", "Environment=TACTIQ_PCR_SPEC=sha256:0,1,2,3,4,5,6,7,8,9,10,11,12")
+        r, out = c.run("--log-pcrs", "10-12", "--agent-unit", u012, out="rim-log.json")
+        check("log PCRs 10-12: exits 0", r.returncode == 0, r.stderr.strip())
+        if r.returncode == 0:
+            m = json.loads(out.read_text())
+            check("log PCRs: recorded with their source",
+                  m["pcr"].get("log") == {"pcrs": [10, 11, 12], "source": "ima"}, str(m["pcr"].get("log")))
+            check("log PCRs: selection and values stay the reference's",
+                  m["pcr"]["selection"] == list(range(10)) and sorted(m["pcr"]["values"], key=int) == [str(i) for i in range(10)])
+            errs = [e.message for e in validator.iter_errors(m)]
+            check("log PCRs: validates against rim-v1.json", not errs, "; ".join(errs))
+        r, out = c.run(out="rim-nolog.json")
+        if r.returncode == 0:
+            check("no --log-pcrs: no log object", "log" not in json.loads(out.read_text())["pcr"])
+
         # --- keyring with two certificates ----------------------------------
         c2 = build(root, good_keys, keyring=root / "keyring2.pem")
         r, out = c2.run()
@@ -507,6 +523,16 @@ def main():
         expect_fail("agent spec with decreasing indices",
                     build(root, good_keys, keyring=kr), "indices must increase",
                     "--agent-unit", unit("agent-order.service", "Environment=TACTIQ_PCR_SPEC=sha256:0,1,2,3,4,5,6,7,9,8"))
+        expect_fail("agent quotes 0-12, RIM has no log PCRs",
+                    build(root, good_keys, keyring=kr), "could match",
+                    "--agent-unit", unit("agent-0-12b.service", "Environment=TACTIQ_PCR_SPEC=sha256:0,1,2,3,4,5,6,7,8,9,10,11,12"))
+        expect_fail("log PCRs given, agent quotes 0-9 only",
+                    build(root, good_keys, keyring=kr), "from the IMA list",
+                    "--log-pcrs", "10-12",
+                    "--agent-unit", unit("agent-0-9b.service", "Environment=TACTIQ_PCR_SPEC=sha256:0,1,2,3,4,5,6,7,8,9"))
+        expect_fail("a PCR both selected and from the log",
+                    build(root, good_keys, keyring=kr), "either fixed by the reference",
+                    "--log-pcrs", "9-12")
         expect_fail("agent spec over two banks",
                     build(root, good_keys, keyring=kr), "over one bank",
                     "--agent-unit", unit("agent-banks.service", "Environment=TACTIQ_PCR_SPEC=sha256:0,1+sha1:0"))
