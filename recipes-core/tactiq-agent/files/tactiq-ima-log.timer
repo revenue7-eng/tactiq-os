@@ -1,0 +1,15 @@
+[Unit]
+Description=Refresh the IMA list copy for the TactiQ attestation agent
+Documentation=file:///usr/share/doc/tactiq-os/ATTESTATION.md
+
+[Timer]
+# The agent's default cycle is 30 s; a copy at the same pace keeps the list
+# the agent saves at most one cycle behind its envelopes. A copy taken after a
+# quote is longer than the quoted list, never shorter, and the verifier finds
+# the prefix the quote covers.
+OnActiveSec=30s
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

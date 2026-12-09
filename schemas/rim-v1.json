@@ -109,6 +109,30 @@
             ]
           }
         },
+        "log": {
+          "description": "PCRs the agent quotes beyond the selection whose values have no static reference: the verifier replays them from the device's IMA list (5.4). Absent when the agent quotes the selection only.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pcrs",
+            "source"
+          ],
+          "properties": {
+            "pcrs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              }
+            },
+            "source": {
+              "const": "ima"
+            }
+          }
+        },
         "reference": {
           "$ref": "#/$defs/file_digest"
         },

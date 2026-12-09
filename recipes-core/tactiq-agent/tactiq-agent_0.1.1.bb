@@ -34,9 +34,9 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 # 8d77e2ac) and a "must match" comment masked it. Version-parity is the real
 # invariant; a rev mismatch under one envelope version is expected.
 # Keep equal to tactiq-stop's SRCREV: one tree, one Cargo.lock.
-SRCREV = "5bdfb3d24c6780a5705a7024cf3177f5e9278fec"
+SRCREV = "868f6a1ea705e0a45ed035490b95d6e327fd11d4"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
-SRC_URI += "file://tactiq-agent.service"
+SRC_URI += "file://tactiq-agent.service file://tactiq-ima-log.service file://tactiq-ima-log.timer"
 
 
 # The agent depends on attest-envelope alone, reaching sha2 and hex: no async
@@ -93,7 +93,10 @@ USERADD_PARAM:${PN} = "--system --no-create-home --shell /sbin/nologin \
 GROUPADD_PARAM:${PN} = "--system tactiq-agent"
 USERADD_DEPENDS = "tpm2-tss"
 
-SYSTEMD_SERVICE:${PN} = "tactiq-agent.service"
+# tactiq-ima-log.timer refreshes the agent's copy of the IMA list; the
+# securityfs file is 0440 root:root and the agent runs unprivileged (see the
+# two units).
+SYSTEMD_SERVICE:${PN} = "tactiq-agent.service tactiq-ima-log.timer"
 # Enabled from rc13. Autostart was disabled in d18ee7d while the image carried a stub that
 # SELinux kept in a respawn loop; the real agent (prover 0.3.0) runs confined under enforcing
 # on the bench. An unprovisioned device fails three times and stops (see the unit).
@@ -110,6 +113,8 @@ do_install:append() {
 
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${UNPACKDIR}/tactiq-agent.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/tactiq-ima-log.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/tactiq-ima-log.timer ${D}${systemd_system_unitdir}/
 
     # Identity and key live on the persistent partition, not in the image: the
     # same image is flashed to every unit, so anything carried here would be
@@ -131,5 +136,7 @@ do_install:append() {
 FILES:${PN} = " \
     /opt/tactiq/bin/tactiq-agent \
     ${systemd_system_unitdir}/tactiq-agent.service \
+    ${systemd_system_unitdir}/tactiq-ima-log.service \
+    ${systemd_system_unitdir}/tactiq-ima-log.timer \
     /data/tactiq \
 "
