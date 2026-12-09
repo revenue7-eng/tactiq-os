@@ -144,6 +144,38 @@ do_configure:append() {
 
 
 # ===========================================================================
+# 5a. Built-in trusted keys by a path inside the build tree
+# ===========================================================================
+# meta-integrity (recipes-kernel/linux/linux_ima.inc) writes
+# CONFIG_SYSTEM_TRUSTED_KEYS="${IMA_EVM_ROOT_CA}" into .config, an absolute
+# path on the build host. With CONFIG_IKCONFIG=y the whole .config is
+# compressed into the kernel image, so the image depended on where the layers
+# were checked out: two builds of one commit in different directories gave
+# different kernels (PCR 8). Measured on 2026-12-09: the two .config
+# files differed in this line only; the IKCONFIG block grew by 9 bytes and
+# shifted .rodata, 5543 bytes of the image differed.
+#
+# The certificate is copied into ${B}/certs and named by a relative path, as
+# the module signing key above already is. This runs as a postfunc of
+# do_configure, after every do_configure:append including meta-integrity's,
+# so layer order does not decide which value wins. Its content is a task
+# input: with a relative path, a different certificate under the same name
+# would otherwise not rebuild the kernel.
+TACTIQ_TRUSTED_KEYS_REL = "certs/tactiq-system-trusted.pem"
+
+do_configure[file-checksums] += "${IMA_EVM_ROOT_CA}:True"
+do_configure[postfuncs] += "tactiq_trusted_keys_relative"
+
+tactiq_trusted_keys_relative() {
+    if grep -q '^CONFIG_SYSTEM_TRUSTED_KEYS="[^"]' ${B}/.config; then
+        install -d ${B}/certs
+        install -m 0644 "${IMA_EVM_ROOT_CA}" ${B}/${TACTIQ_TRUSTED_KEYS_REL}
+        sed -i 's|^CONFIG_SYSTEM_TRUSTED_KEYS=.*|CONFIG_SYSTEM_TRUSTED_KEYS="${TACTIQ_TRUSTED_KEYS_REL}"|' ${B}/.config
+    fi
+}
+
+
+# ===========================================================================
 # 6. Board device tree additions (scoped per machine)
 # ===========================================================================
 # This is a core, vendor-agnostic layer: an unscoped rockchip DTS patch would
