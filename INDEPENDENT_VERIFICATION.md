@@ -265,8 +265,9 @@ into the kernel, development and release, until the fix in
 `recipes-kernel/linux/linux-yocto_%.bbappend` (section 5a). The fix
 copies the certificate into the kernel build tree and names it by a
 relative path. Its check is two cold builds of one commit in different
-directories with no shared state; its result goes to `measurements/`
-once it has run.
+directories with no shared state: without the fix the two kernels
+differed, with it they are byte-identical. The record is
+`measurements/kernel-path-20261209.md`.
 
 ## 3. What a successful verification proves, and what it does not
 
