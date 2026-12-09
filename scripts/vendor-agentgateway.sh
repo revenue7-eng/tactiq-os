@@ -33,6 +33,12 @@
 #
 set -euo pipefail
 
+# File modes go into the tarball that is hashed, and cargo vendor creates
+# files with the caller's umask. Under umask 0002 (the default for a user
+# made with useradd on Ubuntu) the same tree hashed to a different value
+# (2026-12-09, RunPod); under 0022 it matched the recorded hash.
+umask 022
+
 REPO="https://github.com/agentgateway/agentgateway.git"
 # Must match SRCREV in recipes-connectivity/agentgateway/agentgateway_1.1.0.bb.
 SRCREV="d204f9ce1ac785d4b23145cce64c4a34a5c540c9"

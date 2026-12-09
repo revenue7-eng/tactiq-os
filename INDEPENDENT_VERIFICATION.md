@@ -82,7 +82,9 @@ resulting artifacts have the same content as the published release.
 - Ubuntu 24.04 LTS or equivalent, with the Yocto host prerequisites
   installed (see the Yocto Project documentation for the current
   package list).
-- `cargo` on the host, for the agentgateway vendoring step in §2.3a.
+- `cargo` installed with rustup, for the agentgateway vendoring step in
+  §2.3a. rustup takes the toolchain pinned by agentgateway's own
+  `rust-toolchain.toml`; a distribution `cargo` ignores that file.
 - Network access to GitHub and the Yocto Project git servers for
   the initial clone; the build itself is offline after `DL_DIR`
   is populated.
@@ -140,6 +142,16 @@ in the script. Without this step `bitbake tactiq-image` fails in
 was introduced in #115 and first documented here after the `v2.1.0-rc9`
 cold builds failed on it.
 
+The release image `tactiq-image` no longer contains agentgateway (see
+`recipes-core/images/tactiq-image.bb`); the step is needed for
+`tactiq-image-dev` and does no harm otherwise.
+
+The hashed tarball carries file modes, and `cargo vendor` creates files
+with the caller's umask. The script sets `umask 022` itself. Copies of it
+from before 2026-12-09 do not: under umask 0002, the default for a user
+made with `useradd` on Ubuntu, they report a hash mismatch for a tree
+whose content is correct.
+
 ### 2.4. Build
 
 ```
@@ -153,7 +165,8 @@ build on a dedicated host.
 
 ### 2.5. Compare
 
-Three comparison targets, in decreasing order of strength:
+Four comparison targets. The first three cover the root file system and
+the device tree; the fourth covers what the board measures at boot.
 
 1. **Per-file SBOM.** For every `software_File` entry in the newly
    built SBOM (`tmp/deploy/images/tactiq-rock5a/tactiq-image-tactiq-rock5a.rootfs.spdx.json`)
@@ -165,6 +178,24 @@ Three comparison targets, in decreasing order of strength:
 3. **Rootfs tarball.** The published `sbom-rock5a.spdx.json` records
    the SHA-256 of the rootfs tarball entry. If the verifier's build
    produces a matching tarball hash, the rootfs is bit-identical.
+4. **PCR reference.** Build the reference from the verifier's own boot
+   artifacts with the published generator and compare it with the
+   published reference of the same build:
+
+   ```
+   python3 ../layers/tactiq-os/scripts/mk-pcr-reference.py \
+     --fit tmp/deploy/images/tactiq-rock5a/fitImage \
+     --uboot tmp/deploy/images/tactiq-rock5a/u-boot.itb \
+     --idbloader tmp/deploy/images/tactiq-rock5a/idbloader.img \
+     --out pcr-ref-rebuild.json
+   ```
+
+   PCR 0 and 2 to 7 and 9 cover the boot loader, PCR 8 the kernel, PCR 1
+   the slot device tree together with the kernel command line. The
+   command line carries the dm-verity root hash, so PCR 1 can match only
+   where target 3 matches. Targets 1 to 3 do not look at the kernel
+   image or the FIT at all; before this target was added, a kernel that
+   depended on the build host passed them (see below).
 
 What counts as an expected divergence is a property of the specific
 release, not of the procedure, and is stated here per release.
@@ -210,6 +241,33 @@ in `docs/reproducibility/`.
 
 Filesystem-image bit-identity remains a known open item, documented
 in `SUPPLY_CHAIN.md`.
+
+#### Kernel image: build-path dependence (found 2026-12-09)
+
+| Class | Expected | Reason |
+|---|---|---|
+| Kernel image, FIT, PCR 8 | yes, for builds before the fix | absolute build path in the embedded kernel configuration |
+
+meta-integrity writes `CONFIG_SYSTEM_TRUSTED_KEYS` as the absolute path
+of the IMA CA certificate on the build host, and `CONFIG_IKCONFIG=y`
+compresses the whole `.config` into the kernel image. A different
+checkout directory changes the length of that string, the size of the
+compressed block, and the layout of everything after it. Found by a
+cold rebuild of `tactiq-image-dev` on an unrelated host: boot loader
+(PCR 0, 2 to 7, 9) and the slot device trees without `bootargs`
+reproduced, the kernel did not, and the two embedded configurations
+differed in that one line. The earlier per-file comparisons could not
+see it: the kernel image is not in the root file system, and the two
+August builds ran in identical paths.
+
+This affects every build in which the IMA CA certificate is compiled
+into the kernel, development and release, until the fix in
+`recipes-kernel/linux/linux-yocto_%.bbappend` (section 5a). The fix
+copies the certificate into the kernel build tree and names it by a
+relative path. Its check is two cold builds of one commit in different
+directories with no shared state: without the fix the two kernels
+differed, with it they are byte-identical. The record is
+`measurements/kernel-path-20261209.md`.
 
 ## 3. What a successful verification proves, and what it does not
 
