@@ -54,14 +54,17 @@ def quote_values():
     return tool.pcr_file((EV / "quote.pcr").read_bytes(), att["sel"])
 
 
-def make_rim(d, name, values, signer="rim-signer", alter=None, sel=range(10), raw=None):
+def make_rim(d, name, values, signer="rim-signer", alter=None, sel=range(10), raw=None, log=None):
     vals = {str(i): [values[i].hex()] for i in sel}
     for i, v in (alter or {}).items():
         vals[str(i)] = [v]
     for i, v in (raw or {}).items():
         vals[str(i)] = v
     rim = d / f"{name}.json"
-    rim.write_text(json.dumps({"pcr": {"selection": list(sel), "values": vals}}))
+    pcr = {"selection": list(sel), "values": vals}
+    if log is not None:
+        pcr["log"] = log
+    rim.write_text(json.dumps({"pcr": pcr}))
     subprocess.run(
         ["openssl", "cms", "-sign", "-binary", "-noattr", "-md", "sha256",
          "-in", str(rim), "-signer", str(PKI / f"{signer}.pem"),
@@ -70,7 +73,7 @@ def make_rim(d, name, values, signer="rim-signer", alter=None, sel=range(10), ra
     return rim
 
 
-def run(d, *extra, pcr=True, logs=True, rim=None, root=None, attest=None, sig=None):
+def run(d, *extra, pcr=True, logs=True, rim=None, root=None, attest=None, sig=None, ima=None):
     out = d / "out.json"
     cmd = [sys.executable, "-I", str(TOOL), "--ak", str(EV / "ak.pub"),
            "--attest", str(attest or EV / "quote.msg"), "--sig", str(sig or EV / "quote.sig"),
@@ -79,7 +82,7 @@ def run(d, *extra, pcr=True, logs=True, rim=None, root=None, attest=None, sig=No
         cmd += ["--pcr", str(EV / "quote.pcr")]
     if logs:
         cmd += ["--bios-log", str(logs if isinstance(logs, Path) else EV / "quote.bios.log"),
-                "--ima-log", str(EV / "quote.ima.log")]
+                "--ima-log", str(ima or EV / "quote.ima.log")]
     if rim:
         cmd += ["--rim", str(rim), "--rim-p7s", str(rim) + ".p7s",
                 "--root", str(root or PKI / "root-ca.pem")]
@@ -88,6 +91,29 @@ def run(d, *extra, pcr=True, logs=True, rim=None, root=None, attest=None, sig=No
     if out.exists():
         out.unlink()
     return r.returncode, r.stdout, res
+
+
+def ascii_entry(pcr, path, fd):
+    """One ima-ng line as ascii_runtime_measurements prints it, template hash right."""
+    td = b"".join(struct.pack("<I", len(x)) + x for x in
+                  (b"sha256:\0" + fd, path.encode() + b"\0", b""))
+    return f"{pcr} {tool.hashlib.sha1(td).hexdigest()} ima-ng sha256:{fd.hex()} {path}\n"
+
+
+def to_binary(text):
+    """The same list in binary_runtime_measurements form (SHA-1 template digests)."""
+    out = b""
+    for line in text.splitlines():
+        f = line.split()
+        if not f:
+            continue
+        alg, dig = f[3].split(":", 1)
+        parts = (alg.encode() + b":\0" + bytes.fromhex(dig), f[4].encode() + b"\0",
+                 bytes.fromhex(f[5]) if len(f) > 5 else b"")
+        td = b"".join(struct.pack("<I", len(x)) + x for x in parts)
+        out += (struct.pack("<I", int(f[0])) + bytes.fromhex(f[1]) + struct.pack("<I", len(f[2]))
+                + f[2].encode() + struct.pack("<I", len(td)) + td)
+    return out
 
 
 def layer(res, n):
@@ -211,6 +237,77 @@ def main():
         check("a RIM checked against another root fails", rc == 1, out)
         rc, out, _ = run(d, "--require", "pcr:0=maybe")
         check("an unknown route in --require fails", rc == 1, out)
+
+        # --- an IMA list copied after the quote, and a RIM with log PCRs ------
+        ima_text = (EV / "quote.ima.log").read_text()
+        n = sum(1 for l in ima_text.splitlines() if l.split())
+        longer = d / "longer.ima.log"
+        longer.write_text(ima_text + ascii_entry(10, "/usr/bin/later", b"\x07" * 32))
+        rc, out, res = run(d, "--require", "pcr:10=log,pcr:12=log", rim=rim_all, ima=longer)
+        check("a longer list still gives PCR 10 and 12 the log route (prefix)",
+              rc == 0 and res["routes"]["pcr:10"] == ["log"], out)
+        check("the report names how many entries the quote covers",
+              f"covers entries 1 to {n} of {n + 1}; 1 were measured after it" in out, out)
+        edited = d / "edited.ima.log"
+        lines_ = ima_text.splitlines(keepends=True)
+        k = next(i for i, l in enumerate(lines_) if l.startswith("10 ") and i > 3)
+        f = lines_[k].split()
+        lines_[k] = ascii_entry(10, f[4] + ".swapped", bytes.fromhex(f[3].split(":")[1]))
+        edited.write_text("".join(lines_))
+        rc, out, res = run(d, "--require", "pcr:10=log", rim=rim_all, ima=edited)
+        check("a list with one entry swapped does not replay: spans multiple boots",
+              rc == 2 and layer(res, 10) == {"outcome": "not-established",
+                                             "reason": "evidence-spans-multiple-boots"}, out)
+
+        rim_log = make_rim(d, "log", values, log={"pcrs": [10, 11, 12], "source": "ima"})
+        rc, out, res = run(d, "--require", "pcr:0=both,pcr:10=log", pcr=False, rim=rim_log,
+                           ima=longer)
+        check("RIM 0-9 plus log PCRs 10-12, no .pcr: values from RIM and list prefix",
+              rc == 0 and f"replayed through entry {n} of {n + 1}" in out, out)
+        check("then PCR 0 has both routes, PCR 10 the log route",
+              res and res["routes"]["pcr:0"] == ["log", "reference"]
+              and res["routes"]["pcr:10"] == ["log"], json.dumps(res))
+        binary = d / "quote.ima.bin"
+        binary.write_bytes(to_binary(longer.read_text()))
+        rc, out2, res2 = run(d, "--require", "pcr:0=both,pcr:10=log", pcr=False, rim=rim_log,
+                             ima=binary)
+        check("the binary form of the same list gives the same result",
+              rc == 0 and res2 == res, out2)
+        rc, out, _ = run(d, "--require", "pcr:0", pcr=False, rim=rim_log, ima=edited)
+        check("RIM with log PCRs and a list that is not this boot's: values unknown",
+              rc == 2 and "no composite of RIM values and a prefix" in out, out)
+        rim_bad_log = make_rim(d, "badlog", values, log={"pcrs": [9, 10], "source": "ima"})
+        rc, out, _ = run(d, rim=rim_bad_log)
+        check("a RIM whose log PCRs overlap its selection fails", rc == 1, out)
+
+        # --- the agent envelope: message, bundle, nonce ------------------------
+        pd = bytes(range(32))
+        def bundle(*secs):
+            return b"".join(struct.pack(">HI", t, len(x)) + x for t, x in secs)
+        def msg(b, digest=pd):
+            return bytes(29) + digest + tool.hashlib.sha256(b).digest()
+        n1, n2 = b"\x01" * 32, b"\x02" * 32
+        b1 = bundle((5, n1))
+        def env(m, b, nonce):
+            try:
+                return tool.check_envelope(m, b, pd, nonce)
+            except tool.Failed as e:
+                return str(e)
+        check("envelope: the right nonce passes", isinstance(env(msg(b1), b1, n1), list))
+        check("envelope: another nonce fails", "another challenge" in env(msg(b1), b1, n2))
+        check("envelope: no nonce in the bundle fails", "no nonce" in env(msg(b""), b"", n1))
+        check("envelope: a nonce nobody gave fails", "--nonce" in env(msg(b1), b1, None))
+        check("envelope: no nonce on either side passes", isinstance(env(msg(b""), b"", None), list))
+        b2 = bundle((5, n1), (5, n2))
+        check("envelope: two nonces fail", "2 nonces" in env(msg(b2), b2, n1))
+        check("envelope: a bundle that is not the signed one fails",
+              "evidence_hash" in env(msg(b""), b1, n1))
+        check("envelope: a message over another pcrDigest fails",
+              "pcr_hash" in env(msg(b1, digest=bytes(32)), b1, n1))
+        check("envelope: other sections are skipped",
+              isinstance(env(msg(bundle((4, b"x"), (5, n1))), bundle((4, b"x"), (5, n1)), n1), list))
+        rc, out, _ = run(d, "--bundle", str(binary))
+        check("--bundle without the message as --qualifying-sha256-of fails", rc == 1, out)
 
     print(f"FAILED: {fails}" if fails else "ALL CHECKS PASSED")
     return 1 if fails else 0
