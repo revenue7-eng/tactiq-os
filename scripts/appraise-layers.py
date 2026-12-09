@@ -32,6 +32,24 @@ Outcomes, kept to what the evidence shows:
       evidence shows that what ran was appraised before it ran (rule 4)
   - no route that counts: left unlisted, which rule 1 reads as not established
 
+The IMA list (--ima-log) is read in its ASCII form (ascii_runtime_measurements)
+or its binary form (binary_runtime_measurements, SHA-1 or SHA-256 template
+digests, as the agent keeps it beside its envelopes). A list copied after the
+quote is longer than the quoted one: the PCRs it extends are taken from the
+shortest prefix whose replay gives the quoted values, and the report says how
+many entries the quote covers. A RIM may name PCRs it gives no value for and
+that the agent quotes from the IMA list (pcr.log, mk-rim.py --log-pcrs); with
+such a RIM and no --pcr, the values are known when the signed pcrDigest equals
+a composite of RIM values for the selection and a prefix of the list for the
+log PCRs.
+
+An agent envelope ties the quote to more than its message. With
+--qualifying-sha256-of the 93-byte .msg, --bundle names the evidence bundle the
+message's evidence_hash must be the SHA-256 of, and the message's pcr_hash must
+be the quoted pcrDigest. --nonce then requires exactly that verifier nonce
+(tag 0x0005) in the bundle; a bundle that carries a nonce nobody gave is
+refused. With a nonce checked, the quote was made after the nonce was chosen.
+
 The RIM is accepted only when its CMS signature verifies to --root and its
 signer carries the RIM Signer EKU. Whether to trust --root is the relying
 party's decision, not this script's.
@@ -45,6 +63,7 @@ composite comparison does.
 Usage:
   appraise-layers.py --ak ak.pub --attest Q.attest --sig Q.sig
       [--pcr Q.pcr] [--qualifying-hex HEX | --qualifying-sha256-of FILE]
+      [--bundle FILE] [--nonce HEX]
       [--bios-log FILE] [--ima-log FILE]
       [--rim rim.json --rim-p7s rim.json.p7s --root root.pem]
       [--require pcr:0,pcr:4=both,pcr:10=log,...] [--definition rats|trace-text]
@@ -136,8 +155,8 @@ def replay_tcg2(b):
     return rep
 
 
-def replay_ima(text):
-    rep = {}
+def ima_entries_ascii(text):
+    out = []
     for line in text.splitlines():
         f = line.split()
         if not f:
@@ -152,9 +171,113 @@ def replay_ima(text):
             if hashlib.sha1(td).hexdigest() != f[1]:
                 raise Failed('IMA log: template hash mismatch')
             d = hashlib.sha256(td).digest()
-        p = int(f[0])
-        rep[p] = hashlib.sha256(rep.get(p, ZERO) + d).digest()
-    return rep
+        out.append((int(f[0]), d))
+    return out
+
+
+def ima_entries_binary(b, dlen):
+    out, o = [], 0
+    while o < len(b):
+        if o + 4 + dlen + 4 > len(b):
+            raise Failed('IMA list: ends inside an entry')
+        pcr = struct.unpack('<I', b[o:o + 4])[0]; o += 4
+        dig = b[o:o + dlen]; o += dlen
+        nl = struct.unpack('<I', b[o:o + 4])[0]; o += 4
+        if not 0 < nl <= 255 or o + nl + 4 > len(b):
+            raise Failed('IMA list: bad template name length')
+        o += nl
+        dl = struct.unpack('<I', b[o:o + 4])[0]; o += 4
+        if dl > 1 << 20 or o + dl > len(b):
+            raise Failed('IMA list: bad template data length')
+        td = b[o:o + dl]; o += dl
+        if pcr > 23:
+            raise Failed(f'IMA list: PCR {pcr} out of range')
+        if dig == bytes(dlen):
+            d = b'\xff' * 32
+        else:
+            h = hashlib.sha1(td) if dlen == 20 else hashlib.sha256(td)
+            if h.digest() != dig:
+                raise Failed('IMA list: template digest is not the hash of its data')
+            d = hashlib.sha256(td).digest()
+        out.append((pcr, d))
+    return out
+
+
+def ima_entries(raw):
+    """(pcr, extend value) per entry, from the ASCII or the binary list. The
+    binary form does not say its digest length: SHA-1 is tried, then SHA-256,
+    and each checks every digest against its data."""
+    try:
+        text = raw.decode('ascii')
+        if text[:1].isdigit() and ' ' in text.split('\n', 1)[0]:
+            return ima_entries_ascii(text)
+    except UnicodeDecodeError:
+        pass
+    try:
+        return ima_entries_binary(raw, 20)
+    except (Failed, struct.error) as e1:
+        try:
+            return ima_entries_binary(raw, 32)
+        except (Failed, struct.error) as e2:
+            raise Failed(f'IMA list: neither ASCII nor binary with SHA-1 ({e1}) '
+                         f'or SHA-256 ({e2}) digests')
+
+
+def ima_prefixes(entries, pcrs):
+    """Values of `pcrs` after each prefix: element k after the first k entries."""
+    cur = {p: ZERO for p in pcrs}
+    out = [dict(cur)]
+    for p, d in entries:
+        if p in cur:
+            cur[p] = hashlib.sha256(cur[p] + d).digest()
+        out.append(dict(cur))
+    return out
+
+
+def replay_ima(text):
+    """Final value of every PCR the list extends."""
+    entries = ima_entries(text.encode() if isinstance(text, str) else text)
+    return ima_prefixes(entries, sorted({p for p, _ in entries}))[-1]
+
+
+def bundle_nonces(b):
+    """Bodies of the verifier nonce sections (tag 0x0005) of an evidence bundle:
+    sections of u16 tag, u32 length, both big-endian, then the body."""
+    out, o = [], 0
+    while o < len(b):
+        if o + 6 > len(b):
+            raise Failed('bundle: ends inside a section header')
+        tag, n = struct.unpack('>HI', b[o:o + 6]); o += 6
+        if o + n > len(b):
+            raise Failed('bundle: a section runs past the end')
+        if tag == 0x0005:
+            out.append(b[o:o + n])
+        o += n
+    return out
+
+
+def check_envelope(msg, bundle, pcr_digest, nonce):
+    """The agent's 93-byte message against its bundle and the quote. Returns the
+    report lines; raises Failed on any mismatch."""
+    if len(msg) != 93:
+        raise Failed(f'message: {len(msg)} bytes, an agent message is 93')
+    if msg[29:61] != pcr_digest:
+        raise Failed("message: pcr_hash is not the quote's pcrDigest")
+    if msg[61:93] != hashlib.sha256(bundle).digest():
+        raise Failed("message: evidence_hash is not the SHA-256 of the bundle")
+    lines = [f'message binds the quoted pcrDigest and the bundle ({len(bundle)} bytes)']
+    got = bundle_nonces(bundle)
+    if len(got) > 1:
+        raise Failed(f'bundle: {len(got)} nonces; one challenge has one answer')
+    if nonce is not None:
+        if not got:
+            raise Failed('bundle: no nonce, so this is not an answer to the challenge')
+        if got[0] != nonce:
+            raise Failed('bundle: the nonce is another challenge\'s')
+        lines.append('nonce in the bundle equals the one given: the quote was made after it was chosen')
+    elif got:
+        raise Failed('bundle: carries a nonce, but none was given to check it against (--nonce)')
+    return lines
 
 
 def rim_values(a):
@@ -190,7 +313,15 @@ def rim_values(a):
                     all(c in '0123456789abcdefABCDEF' for c in x)):
                 raise Failed(f'RIM: PCR {i}: {x!r} is not a sha256 value (64 hex digits)')
         vals[i] = [bytes.fromhex(x) for x in items]
-    return sel, vals
+    log = p.get('log')
+    log_pcrs = []
+    if log is not None:
+        log_pcrs = log.get('pcrs') if isinstance(log, dict) else None
+        if (not isinstance(log_pcrs, list) or not log_pcrs or log.get('source') != 'ima' or
+                not all(type(i) is int and 0 <= i <= 23 for i in log_pcrs) or
+                len(set(log_pcrs)) != len(log_pcrs) or set(log_pcrs) & set(sel)):
+            raise Failed('RIM: pcr.log is not a list of PCRs from source ima, apart from the selection')
+    return sel, vals, sorted(log_pcrs)
 
 
 def main():
@@ -202,6 +333,8 @@ def main():
     g = ap.add_mutually_exclusive_group()
     g.add_argument('--qualifying-hex')
     g.add_argument('--qualifying-sha256-of')
+    ap.add_argument('--bundle')
+    ap.add_argument('--nonce')
     ap.add_argument('--bios-log')
     ap.add_argument('--ima-log')
     ap.add_argument('--rim'); ap.add_argument('--rim-p7s'); ap.add_argument('--root')
@@ -241,6 +374,18 @@ def main():
                  'qualifying data NOT CHECKED: no --qualifying-hex or --qualifying-sha256-of, '
                  'so this quote may be a replay' + ('' if q['extra'] else
                                                      ' (the quote carries no qualifying data)'))
+    nonce_checked = False
+    if a.bundle is not None or a.nonce is not None:
+        if not a.qualifying_sha256_of:
+            raise Failed('--bundle and --nonce check an agent envelope: give its .msg as '
+                         '--qualifying-sha256-of')
+        if a.nonce is not None and not a.nonce.strip():
+            raise Failed('--nonce is empty')
+        lines += check_envelope(open(a.qualifying_sha256_of, 'rb').read(),
+                                open(a.bundle, 'rb').read() if a.bundle else b'',
+                                q['pcr_digest'],
+                                bytes.fromhex(a.nonce) if a.nonce is not None else None)
+        nonce_checked = a.nonce is not None
 
     sel = q['sel']
     values = pcr_file(open(a.pcr, 'rb').read(), sel) if a.pcr else None
@@ -248,13 +393,39 @@ def main():
             b''.join(values[i] for i in sel)).digest() != q['pcr_digest']:
         raise Failed('PCR values do not reproduce the signed pcrDigest')
 
+    entries = ima_entries(open(a.ima_log, 'rb').read()) if a.ima_log else None
+    ima_pcrs = sorted({p for p, _ in entries} & set(sel)) if entries is not None else []
+    prefixes = ima_prefixes(entries, ima_pcrs) if entries is not None else None
+    covered = None
+
     ref = None
     if a.rim:
         if not (a.rim_p7s and a.root):
             raise Failed('--rim needs --rim-p7s and --root')
-        rsel, ref = rim_values(a)
-        lines.append('RIM signature verifies to --root, signer is a RIM Signer')
-        if values is None:
+        rsel, ref, rlog = rim_values(a)
+        lines.append('RIM signature verifies to --root, signer is a RIM Signer'
+                     + (f'; PCR {",".join(map(str, rlog))} from the IMA list' if rlog else ''))
+        if values is None and rlog and sorted(rsel + rlog) == sel:
+            if prefixes is None:
+                lines.append('RIM takes PCR ' + ','.join(map(str, rlog)) + ' from the IMA list '
+                             'and no --ima-log was given; values stay unknown')
+            else:
+                for k, pre in enumerate(prefixes):
+                    for combo in itertools.product(*(ref[i] for i in rsel)):
+                        vals = dict(zip(rsel, combo))
+                        vals.update({i: pre.get(i, ZERO) for i in rlog})
+                        if hashlib.sha256(b''.join(vals[i] for i in sel)).digest() == q['pcr_digest']:
+                            values, covered = vals, k
+                            break
+                    if values is not None:
+                        break
+                if values is not None:
+                    lines.append('pcrDigest equals a composite of RIM values and the IMA list '
+                                 f'replayed through entry {covered} of {len(entries)}')
+                else:
+                    lines.append('pcrDigest equals no composite of RIM values and a prefix of the '
+                                 'IMA list; individual PCR values are not known')
+        elif values is None:
             if rsel != sel:
                 lines.append('RIM selection differs from the quote; values stay unknown')
             else:
@@ -271,8 +442,17 @@ def main():
     logrep = {}
     if a.bios_log:
         logrep.update(replay_tcg2(open(a.bios_log, 'rb').read()))
-    if a.ima_log:
-        logrep.update({p: v for p, v in replay_ima(open(a.ima_log).read()).items() if p >= 10})
+    if prefixes is not None:
+        # the shortest prefix that gives every quoted IMA PCR its value; a list
+        # copied after the quote is longer, and its tail says nothing of the quote
+        if covered is None and values is not None:
+            covered = next((k for k, pre in enumerate(prefixes)
+                            if all(pre[i] == values[i] for i in ima_pcrs)), None)
+        pre = prefixes[covered] if covered is not None else prefixes[-1]
+        logrep.update({p: pre[p] for p in ima_pcrs if p >= 10})
+        if covered is not None:
+            lines.append(f'IMA list: the quote covers entries 1 to {covered} of {len(entries)}; '
+                         f'{len(entries) - covered} were measured after it')
 
     layers, routes = {}, {}
     for i in sel:
@@ -321,7 +501,7 @@ def main():
                  b''.join(values[i] for i in sel)).hexdigest(),
              'layers': layers}
     out = {'definition': a.definition, 'policy': a.policy,
-           'qualifying_checked': qualifying_checked,
+           'qualifying_checked': qualifying_checked, 'nonce_checked': nonce_checked,
            'platform_measurement': block, 'routes': routes, 'required_not_established': missing}
     if a.json:
         json.dump(out, open(a.json, 'w'), indent=1)
