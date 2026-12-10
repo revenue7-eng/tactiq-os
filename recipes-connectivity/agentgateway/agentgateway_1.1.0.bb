@@ -82,6 +82,16 @@ CARGO_BUILD_FLAGS += " --bin agentgateway"
 # --cfg tokio_unstable. Upstream sets this in the project .cargo/config.toml,
 # but bitbake reads CARGO_HOME, so set it via RUSTFLAGS here.
 RUSTFLAGS += "--remap-path-prefix=${WORKDIR}=/usr/src/debug/${PN}/${PV} --cfg tokio_unstable"
+
+# The vendored crates live in DL_DIR, outside WORKDIR, so the remap above does
+# not cover them and rustc wrote their absolute path into the binary (panic
+# locations). Measured on 2026-12-10: one commit built on two hosts gave
+# agentgateway binaries that differ only there, 1593 occurrences of
+# /home/andrew/rel-build-rc11/downloads/agentgateway-vendor-1.1.0 against
+# /home/builder/pub-build/downloads/agentgateway-vendor-1.1.0; it was the one
+# file that differed in the root file system, so PCR 1 differed. Name the
+# vendor tree by a fixed path as well.
+RUSTFLAGS += "--remap-path-prefix=${CARGO_VENDORING_DIRECTORY}=/usr/src/debug/${PN}/${PV}/vendor"
 export SOURCE_DATE_EPOCH
 
 SYSTEMD_SERVICE:${PN} = "agentgateway.service"
