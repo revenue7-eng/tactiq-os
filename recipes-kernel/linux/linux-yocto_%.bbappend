@@ -176,6 +176,24 @@ tactiq_trusted_keys_relative() {
 
 
 # ===========================================================================
+# 5b. gzip-native for the whole kernel build (oe-core c9ef88f433)
+# ===========================================================================
+# The kernel compresses .config into the image (CONFIG_IKCONFIG=y) with
+# "gzip". At the oe-core pin gzip-native is only in do_deploy[depends], so
+# do_compile ran the build host's gzip from HOSTTOOLS and the image depended
+# on it. Measured on 2026-12-10: one commit built on two hosts gave identical
+# .config text but IKCONFIG blocks of 65750 and 65815 bytes; the longer one
+# equals the build host's gzip 1.12 run with the kernel's flags (-n -9) on
+# that .config. The 65 bytes shifted .rodata, and kallsyms and the tables
+# after it differed.
+#
+# oe-core master fixed this in c9ef88f433 ("kernel.bbclass: add gzip-native
+# to DEPENDS", not on wrynose). This is the same change, made here until the
+# pin carries it; it is then redundant and can go.
+DEPENDS += "gzip-native"
+
+
+# ===========================================================================
 # 6. Board device tree additions (scoped per machine)
 # ===========================================================================
 # This is a core, vendor-agnostic layer: an unscoped rockchip DTS patch would
