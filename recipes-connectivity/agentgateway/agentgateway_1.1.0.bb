@@ -92,6 +92,16 @@ RUSTFLAGS += "--remap-path-prefix=${WORKDIR}=/usr/src/debug/${PN}/${PV} --cfg to
 # file that differed in the root file system, so PCR 1 differed. Name the
 # vendor tree by a fixed path as well.
 RUSTFLAGS += "--remap-path-prefix=${CARGO_VENDORING_DIRECTORY}=/usr/src/debug/${PN}/${PV}/vendor"
+
+# ahash takes its hash keys at compile time from const-random, which draws
+# them from getrandom on every build unless CONST_RANDOM_SEED is set
+# (const-random-macro reads it with option_env!). Measured on 2026-12-10:
+# agentgateway built twice on one host differed in the code of
+# ahash::random_state::RandomState::from_keys, the two 64-bit constants it
+# loads, and so in build-id and the debuglink checksum; nothing else in the
+# binary differed. A fixed seed makes the keys a function of the source. They
+# are no secret either way: they sit as constants in the published binary.
+export CONST_RANDOM_SEED = "agentgateway-${PV}"
 export SOURCE_DATE_EPOCH
 
 SYSTEMD_SERVICE:${PN} = "agentgateway.service"
