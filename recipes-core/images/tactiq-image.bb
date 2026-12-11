@@ -234,6 +234,28 @@ IMAGE_FEATURES += "read-only-rootfs"
 IMAGE_ROOTFS_EXTRA_SPACE = "65536"
 IMAGE_OVERHEAD_FACTOR = "1.15"
 
+# The size of the ext4 must not depend on the build host. oe-core sizes it as
+# max(du of IMAGE_ROOTFS * IMAGE_OVERHEAD_FACTOR, IMAGE_ROOTFS_SIZE) plus the
+# extra space, and du of one tree differs between file systems. Measured on
+# 2026-12-10: the same tree gave 105546 blocks at home and 105537 on a RunPod
+# host, so the superblock, group descriptors, a block bitmap and the verity
+# root hash differed. A fixed IMAGE_ROOTFS_SIZE above the computed value makes
+# the max() take it on every host; tactiq_check_rootfs_size stops the build if
+# the tree outgrows it, so host dependence cannot come back unnoticed.
+IMAGE_ROOTFS_SIZE = "393216"
+
+python tactiq_check_rootfs_size() {
+    import oe.utils
+    size_kb = oe.utils.directory_size(d.getVar('IMAGE_ROOTFS')) / 1024
+    needed = size_kb * float(d.getVar('IMAGE_OVERHEAD_FACTOR'))
+    fixed = int(d.getVar('IMAGE_ROOTFS_SIZE'))
+    if needed > fixed:
+        bb.fatal("root file system needs %d KiB with overhead, above the fixed "
+                 "IMAGE_ROOTFS_SIZE of %d KiB; raise IMAGE_ROOTFS_SIZE, or the "
+                 "image size would follow du on this build host" % (needed, fixed))
+}
+do_image_ext4[prefuncs] += "tactiq_check_rootfs_size"
+
 # ---------------------------------------------------------------------------
 # Root account is locked
 # ---------------------------------------------------------------------------
