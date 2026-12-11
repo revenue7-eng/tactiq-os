@@ -1,0 +1,44 @@
+From e8a5de031455b749167f9dc346ca538ca2a3c269 Mon Sep 17 00:00:00 2001
+From: Andrey Lazarev <lazarev@tactiqedge.com>
+Date: Fri, 11 Dec 2026 08:32:06 +0000
+Subject: [PATCH] create_inode: do not copy inode flags of the source tree
+
+mke2fs -d copied the inode flags of each file and directory of the source
+tree (COPY_FLAGS_MASK, read with fgetflags) into the new file system. The
+flags belong to the file system of the build host. On a container disk with
+project quotas every directory carries EXT4_PROJINHERIT_FL, so one root file
+system tree gave ext4 images that differ in 897 directory inodes and in the
+verity root hash computed over them, depending on where it was built.
+
+Upstream-Status: Inappropriate [configuration]
+Signed-off-by: Andrey Lazarev <lazarev@tactiqedge.com>
+---
+ misc/create_inode.c | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/misc/create_inode.c b/misc/create_inode.c
+index 31c99961..7920d373 100644
+--- a/misc/create_inode.c
++++ b/misc/create_inode.c
+@@ -50,12 +50,12 @@
+ 
+ int link_append_flag = EXT2FS_LINK_EXPAND;
+ 
+-#define COPY_FLAGS_MASK	(EXT2_SECRM_FL | EXT2_UNRM_FL | EXT2_COMPR_FL | \
+-			 EXT2_SYNC_FL | EXT2_IMMUTABLE_FL | EXT2_APPEND_FL | \
+-			 EXT2_NODUMP_FL | EXT2_NOATIME_FL | \
+-			 EXT3_JOURNAL_DATA_FL | EXT2_NOTAIL_FL | \
+-			 EXT2_DIRSYNC_FL | EXT2_TOPDIR_FL | FS_DAX_FL | \
+-			 EXT4_PROJINHERIT_FL | EXT4_CASEFOLD_FL)
++/*
++ * Do not copy inode flags from the source tree: they describe the file system
++ * of the build host (a container disk with project quotas sets
++ * EXT4_PROJINHERIT_FL on every directory), not the image being made.
++ */
++#define COPY_FLAGS_MASK	0
+ 
+ static int ext2_file_type(unsigned int mode)
+ {
+-- 
+2.43.0
+

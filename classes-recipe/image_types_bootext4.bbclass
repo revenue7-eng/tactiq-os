@@ -52,6 +52,14 @@ IMAGE_TYPEDEP:bootext4 = "verity"
 # Match the boot_a / boot_b partition size in the wks file.
 TACTIQ_BOOT_IMAGE_SIZE_KB ?= "262144"
 
+# mkfs.ext4 picks a random file system UUID and directory hash seed and writes
+# the current time, so the boot partition differed between any two builds
+# (measured on 2026-12-10: UUID 80f8674a-... at home, 4ebeae74-... on a RunPod
+# host). Fix all three, as for the root file system in tactiq-image.bb. Nothing
+# reads this UUID: the wks copies the partition raw and U-Boot finds it by
+# partition, not by file system UUID.
+TACTIQ_BOOT_FS_UUID ?= "3b1f6c2e-9d4a-4e7b-8c55-1a2d3e4f5a6b"
+
 # File contexts for the boot filesystem, read from the layer rather than
 # through SRC_URI: this class is inherited by an image recipe whose SRC_URI
 # is not ours to extend.
@@ -105,5 +113,7 @@ IMAGE_CMD:bootext4 () {
 
 	img="${IMGDEPLOYDIR}/${IMAGE_NAME}.bootext4"
 	dd if=/dev/zero of="$img" bs=1024 count=${TACTIQ_BOOT_IMAGE_SIZE_KB}
-	mkfs.ext4 -F -d "$boot_root" "$img"
+	E2FSPROGS_FAKE_TIME="${REPRODUCIBLE_TIMESTAMP_ROOTFS}" mkfs.ext4 -F \
+		-U ${TACTIQ_BOOT_FS_UUID} -E hash_seed=${TACTIQ_BOOT_FS_UUID} \
+		-d "$boot_root" "$img"
 }

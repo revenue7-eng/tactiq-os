@@ -15,6 +15,10 @@ inherit deploy
 
 DEPENDS = "e2fsprogs-native virtual/kernel policycoreutils-native"
 
+# Fixed UUID, directory hash seed and time for mkfs.ext4, for the same reason
+# and with the same value as in image_types_bootext4.bbclass.
+TACTIQ_BOOT_FS_UUID ?= "3b1f6c2e-9d4a-4e7b-8c55-1a2d3e4f5a6b"
+
 SRC_URI = "file://boot-file_contexts"
 
 S = "${UNPACKDIR}"
@@ -67,7 +71,9 @@ do_install() {
     # Build ext4 image populated from boot_root directory
     img="${B}/${PN}-${MACHINE}.ext4"
     dd if=/dev/zero of="$img" bs=1024 count=${TACTIQ_BOOT_IMAGE_SIZE_KB}
-    mkfs.ext4 -F -d "$boot_root" "$img"
+    E2FSPROGS_FAKE_TIME="${REPRODUCIBLE_TIMESTAMP_ROOTFS}" mkfs.ext4 -F \
+        -U ${TACTIQ_BOOT_FS_UUID} -E hash_seed=${TACTIQ_BOOT_FS_UUID} \
+        -d "$boot_root" "$img"
 }
 
 do_deploy() {
