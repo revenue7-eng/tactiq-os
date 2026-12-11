@@ -1,0 +1,104 @@
+# Console output of steps 1 to 4, transcribed from what was pasted out of the
+# PuTTY window during the run (the console window was not kept with Copy All
+# for these steps). Step 5 is board-session-step5.log, kept with Copy All.
+# Step 1 follows a cold start (power removed).
+root@tactiq-rock5a:~# id -Z
+unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+root@tactiq-rock5a:~# getenforce
+Enforcing
+root@tactiq-rock5a:~# cat /proc/cmdline | tr ' ' '\n' | grep rauc.slot
+rauc.slot=B
+root@tactiq-rock5a:~# cat /sys/block/dm-*/dm/name
+rootfs
+root@tactiq-rock5a:~# journalctl -b --no-pager | grep -c 'avc:.*denied'
+0
+root@tactiq-rock5a:~# tpm2_pcrread sha256:0,1,2,3,4,5,6,7,8,9,10,11,12
+  sha256:
+    0 : 0x9BD4AB6216B55C5BBE172F31737ED87C8A585FAA3B45C4CAF225B0778AC3AAFE
+    1 : 0x3106B9A1F0F84A2FA4FD79971ACD2F33B6375EBD3248395B619688BC3AE7687B
+    2 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    3 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x70D266D6BD707CDDCC1CB9FE002F6792E2394DA2731A6A3C6672B1133B791EC4
+    5 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    6 : 0xB8D6C3885B7AC27AE97F88F5063EB5016C3BFC82CB561DE8214B5483256CB5DD
+    7 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    8 : 0x9759B4C66C9ED222FC882CC98E3822F964FD3F0659A6E0324D921B1B4A201E61
+    9 : 0xCFC7D8042593E188C59D2FD523F07A95D06DD3160F0955D8C34B0EB067F517B6
+    10: 0x1B2D51C4E895E29C05EAB583C75FD784470F4745E96E78EBFBBDCF9723607767
+    11: 0x0000000000000000000000000000000000000000000000000000000000000000
+    12: 0xFB7A2F9D70F4B0A320E458FDCACE9C26A63993001335A8DC692A6EE1D35991D0
+root@tactiq-rock5a:~# systemctl stop tactiq-agent
+root@tactiq-rock5a:~# mkdir -p /data/tactiq/run-20261211
+root@tactiq-rock5a:~# export TPM2TOOLS_TCTI=device:/dev/tpmrm0
+root@tactiq-rock5a:~# export TACTIQ_PCR_SPEC=sha256:0,1,2,3,4,5,6,7,8,9,10,11,12
+root@tactiq-rock5a:~# export TACTIQ_OUT_DIR=/data/tactiq/run-20261211
+root@tactiq-rock5a:~# export TACTIQ_WORK_DIR=/run/tq-run-20261211
+root@tactiq-rock5a:~# /opt/tactiq/bin/tactiq-agent attest --nonce 873828906fe7c984c0d165de94cd9caa83c1a40f6ce5f1b3a6ef728b208c16b8
+tactiq-agent: fsync /data/tactiq/run-20261211/138630135808.attest.part: Permission denied (os error 13)
+root@tactiq-rock5a:~# journalctl -b --no-pager | grep -c 'avc:.*denied'
+0
+root@tactiq-rock5a:~# journalctl -b --no-pager | grep -iE 'integrity|ima' | tail -n 8
+Nov 27 00:02:06 tactiq-rock5a systemd[1]: tactiq-ima-log.service: Deactivated successfully.
+Nov 27 00:02:06 tactiq-rock5a systemd[1]: Finished Copy the IMA list for the TactiQ attestation agent.
+Nov 27 00:02:06 tactiq-rock5a audit[1]: SERVICE_START pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-ima-log comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+Nov 27 00:02:06 tactiq-rock5a audit[1]: SERVICE_STOP pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-ima-log comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+Nov 27 00:02:36 tactiq-rock5a systemd[1]: Copy the IMA list for the TactiQ attestation agent skipped, unmet condition check ConditionPathIsDirectory=/run/tactiq-agent
+Nov 27 00:03:01 tactiq-rock5a audit[783]: INTEGRITY_DATA pid=783 uid=0 auid=4294967295 ses=4294967295 subj=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 op=appraise_data cause=IMA-signature-required comm="tactiq-agent" name="/data/tactiq/run-20261211/138630135808.attest.part" dev="mmcblk0p5" ino=11595 res=0 errno=0
+Nov 27 00:03:07 tactiq-rock5a systemd[1]: Copy the IMA list for the TactiQ attestation agent skipped, unmet condition check ConditionPathIsDirectory=/run/tactiq-agent
+Nov 27 00:03:38 tactiq-rock5a systemd[1]: Copy the IMA list for the TactiQ attestation agent skipped, unmet condition check ConditionPathIsDirectory=/run/tactiq-agent
+root@tactiq-rock5a:~# grep '^appraise' /sys/kernel/security/ima/policy
+appraise func=POLICY_CHECK appraise_type=imasig
+appraise func=MMAP_CHECK mask=MAY_EXEC appraise_type=imasig
+appraise func=BPRM_CHECK appraise_type=imasig
+appraise func=FILE_CHECK mask=MAY_READ obj_type=tactiq_vault_data_t appraise_type=imasig
+root@tactiq-rock5a:~# ls -ln /data/tactiq/run-20261211
+root@tactiq-rock5a:~# grep tactiq-agent /etc/passwd
+tactiq-agent:x:997:996::/var/lib/tactiq-agent:/sbin/nologin
+root@tactiq-rock5a:~# ls -Zd /data/tactiq /data/tactiq/audit /data/tactiq/keys /data/tactiq/run-20261211
+system_u:object_r:tactiq_vault_data_t:s0 /data/tactiq       system_u:object_r:tactiq_agent_state_t:s0 /data/tactiq/keys
+system_u:object_r:tactiq_agent_audit_t:s0 /data/tactiq/auditunconfined_u:object_r:tactiq_vault_data_t:s0 /data/tactiq/run-20261211
+root@tactiq-rock5a:~# ls -Z /data/tactiq/audit | head -n 3
+system_u:object_r:tactiq_agent_audit_t:s0 138412032017.attest
+system_u:object_r:tactiq_agent_audit_t:s0 138412032017.msg
+system_u:object_r:tactiq_agent_audit_t:s0 138412032017.sig
+root@tactiq-rock5a:~# rmdir /data/tactiq/run-20261211
+root@tactiq-rock5a:~# mkdir /data/tactiq/audit/run-20261211
+root@tactiq-rock5a:~# ls -Zd /data/tactiq/audit/run-20261211
+unconfined_u:object_r:tactiq_agent_audit_t:s0 /data/tactiq/audit/run-20261211
+root@tactiq-rock5a:~# export TACTIQ_OUT_DIR=/data/tactiq/audit/run-20261211
+root@tactiq-rock5a:~# /opt/tactiq/bin/tactiq-agent attest --nonce 873828906fe7c984c0d165de94cd9caa83c1a40f6ce5f1b3a6ef728b208c16b8
+attested TACTIQ-BENCH-001 counter=138646913024, bound to the given nonce -> /data/tactiq/audit/run-20261211/138646913024.msg
+tactiq-agent: IMA list saved as /data/tactiq/audit/run-20261211/ima-r0000000541.bin
+root@tactiq-rock5a:~# cp /sys/kernel/security/tpm0/binary_bios_measurements /data/tactiq/audit/run-20261211/boot.bios.log
+root@tactiq-rock5a:~# systemctl start tactiq-agent
+root@tactiq-rock5a:~# ls -lZ /data/tactiq/audit/run-20261211
+-rw-rw----    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0       145 Nov 27 00:07 138646913024.attest
+-rw-r--r--    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0        38 Nov 27 00:07 138646913024.bundle
+-rw-r--r--    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0        93 Nov 27 00:07 138646913024.msg
+-rw-rw----    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0        70 Nov 27 00:07 138646913024.sig
+-rw-r--r--    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0        38 Nov 27 00:07 138646913024.tag
+-r--r-----    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0      1610 Nov 27 00:07 boot.bios.log
+-rw-r--r--    1 root     root     unconfined_u:object_r:tactiq_agent_audit_t:s0     91269 Nov 27 00:07 ima-r0000000541.bin
+root@tactiq-rock5a:~# tactiq-stop trip
+-sh: tactiq-stop: command not found
+root@tactiq-rock5a:~# /opt/tactiq/bin/tactiq-stop trip
+stop counter 8149: already Stopped, nothing done
+service confirms: calls are refused
+root@tactiq-rock5a:~# /opt/tactiq/bin/tactiq-stop status a0e9b9a27d83f0485ea6f1fa4591537b7bb0a34f4e09d700f25f620c42f2a57c > /data/tactiq/audit/run-20261211/s1.tqsr
+status receipt: stop counter 8149, Stopped, 648 bytes, bound to the given nonce
+root@tactiq-rock5a:~# cp /data/tactiq/keys/ak.pub /data/tactiq/keys/device_id /etc/tactiq-release /data/tactiq/audit/run-20261211/
+root@tactiq-rock5a:~# journalctl -b --no-pager | grep -c 'avc:.*denied'
+0
+root@tactiq-rock5a:~# ls -l /data/tactiq/audit/run-20261211
+-rw-rw----    1 root     root           145 Nov 27 00:07 138646913024.attest
+-rw-r--r--    1 root     root            38 Nov 27 00:07 138646913024.bundle
+-rw-r--r--    1 root     root            93 Nov 27 00:07 138646913024.msg
+-rw-rw----    1 root     root            70 Nov 27 00:07 138646913024.sig
+-rw-r--r--    1 root     root            38 Nov 27 00:07 138646913024.tag
+-rw-r--r--    1 root     root            90 Nov 27 00:09 ak.pub
+-r--r-----    1 root     root          1610 Nov 27 00:07 boot.bios.log
+-rw-------    1 root     root            17 Nov 27 00:09 device_id
+-rw-r--r--    1 root     root         91269 Nov 27 00:07 ima-r0000000541.bin
+-rw-r--r--    1 root     root           648 Nov 27 00:09 s1.tqsr
+-rw-r--r--    1 root     root           193 Nov 27 00:09 tactiq-release
+root@tactiq-rock5a:~# poweroff

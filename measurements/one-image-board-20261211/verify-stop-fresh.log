@@ -1,0 +1,3 @@
+tactiq-stop-verify: nonce: the receipt answers another challenge
+VERDICT     REFUSED
+exit 1

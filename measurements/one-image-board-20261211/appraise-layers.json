@@ -1,0 +1,37 @@
+{
+ "definition": "rats",
+ "policy": "what-ran",
+ "qualifying_checked": true,
+ "nonce_checked": true,
+ "platform_measurement": null,
+ "routes": {
+  "pcr:0": [],
+  "pcr:1": [],
+  "pcr:2": [],
+  "pcr:3": [],
+  "pcr:4": [],
+  "pcr:5": [],
+  "pcr:6": [],
+  "pcr:7": [],
+  "pcr:8": [],
+  "pcr:9": [],
+  "pcr:10": [],
+  "pcr:11": [],
+  "pcr:12": []
+ },
+ "required_not_established": [
+  "pcr:0",
+  "pcr:1",
+  "pcr:2",
+  "pcr:3",
+  "pcr:4",
+  "pcr:5",
+  "pcr:6",
+  "pcr:7",
+  "pcr:8",
+  "pcr:9",
+  "pcr:10",
+  "pcr:11",
+  "pcr:12"
+ ]
+}
