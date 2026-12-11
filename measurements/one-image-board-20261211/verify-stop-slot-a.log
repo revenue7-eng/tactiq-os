@@ -1,0 +1,3 @@
+tactiq-stop-verify: quote: the boot PCRs are not the reference build's
+VERDICT     REFUSED
+exit 1

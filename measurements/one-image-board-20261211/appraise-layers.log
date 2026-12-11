@@ -1,0 +1,19 @@
+quote verifies under ak.pub; resetCount 541, PCRs 0,1,2,3,4,5,6,7,8,9,10,11,12
+qualifying data equals the expected value
+message binds the quoted pcrDigest and the bundle (38 bytes)
+nonce in the bundle equals the one given: the quote was made after it was chosen
+pcr:0: unlisted (not established)  REQUIRED
+pcr:1: unlisted (not established)  REQUIRED
+pcr:2: unlisted (not established)  REQUIRED
+pcr:3: unlisted (not established)  REQUIRED
+pcr:4: unlisted (not established)  REQUIRED
+pcr:5: unlisted (not established)  REQUIRED
+pcr:6: unlisted (not established)  REQUIRED
+pcr:7: unlisted (not established)  REQUIRED
+pcr:8: unlisted (not established)  REQUIRED
+pcr:9: unlisted (not established)  REQUIRED
+pcr:10: unlisted (not established)  REQUIRED
+pcr:11: unlisted (not established)  REQUIRED
+pcr:12: unlisted (not established)  REQUIRED
+REQUIRED LAYERS NOT ESTABLISHED: pcr:0, pcr:1, pcr:2, pcr:3, pcr:4, pcr:5, pcr:6, pcr:7, pcr:8, pcr:9, pcr:10, pcr:11, pcr:12
+exit 2

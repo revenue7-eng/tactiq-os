@@ -1,0 +1,14 @@
+envelope    138646913024 (.msg 93 bytes, .attest 145, .sig 70, bundle 38)
+device      TACTIQ-BENCH-001
+ak          name 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+signed      TPM quote under the AK, committing to the message; bundle bound to the signed evidence_hash
+challenge   bound to the nonce you gave (32 bytes)
+counter     138646913024 (as signed; not compared: no --highest-accepted given)
+ima list    ima-r0000000541.bin: 180 entries for PCR 10, 11, 12, SHA-1 digests, each checked against its data
+ima quoted  PCR 10, 11, 12 are the list replayed through entry 180 of 180 (177 for PCR 10, 1 for PCR 11, 2 for PCR 12); 0 later entries were measured after the quote
+ima first   boot_aggregate (PCR 10)
+ima last    /usr/lib/busybox/usr/bin/rmdir (PCR 10) (entry 180, the last one the quote covers)
+build       PCR 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 against /mnt/d/tactiq-handoffs/one-image-20261211/pcr-ref-pub-20261211.json, slot B, PCR 10, 11, 12 from the IMA list
+freshness   the TPM signed after you chose the nonce; using each nonce once is up to you
+VERDICT     ACCEPT
+exit 0
