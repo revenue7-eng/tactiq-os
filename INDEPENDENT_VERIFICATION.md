@@ -19,6 +19,10 @@ that the source state actually reproduces the shipped binaries.
 The procedure applies to `v2.1.0-rc6`; later releases follow the same
 structure, with the tag substituted throughout.
 
+§5 is a separate, complete procedure for the development image
+`tactiq-image-dev` at revision `671fe9d`, built from published inputs
+only, with the expected sums of its artifacts and its PCR reference.
+
 ## 0. Prerequisites
 
 Everything the verifier needs is public:
@@ -296,3 +300,137 @@ with the step number, the observed output, and the host environment.
 A failed verification is signal, not noise: it is either a defect in
 the release or a defect in the procedure, and both are our responsibility
 to fix.
+
+## 5. Development image from published inputs, revision `671fe9d`
+
+**Purpose.** Rebuild `tactiq-image-dev` at commit `671fe9d` from this
+repository and the layers in its `integration/LAYERS.lock`, and confirm
+that the image and its boot artifacts are byte-identical to the ones
+recorded in `measurements/host-independence-20261211.md`, and that the
+PCR reference built from them equals the one a board was checked
+against in `measurements/one-image-board-20261211.md`.
+
+The development image is signed with the development keys in `pki/dev`,
+which are published on purpose. A verifier therefore reproduces the
+signatures too (the FIT, the IMA signatures in the root file system),
+not only the content. The release image is signed with keys that are
+not published and is covered by §1 and §2, not by this section.
+
+Commits after `671fe9d` that change only documentation and
+`measurements/` do not change the image; this section is checked
+against `671fe9d` itself.
+
+### 5.1. Host
+
+- x86_64, Ubuntu 24.04, 32 vCPU and 64 GB RAM used for the record; at
+  least 250 GB free disk on a local file system (not a network volume).
+- An ordinary user, not root: bitbake refuses to run as root.
+- Packages, as root:
+
+  ```
+  apt-get update
+  apt-get install -y build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1 liblz4-tool locales lz4 python3 python3-git python3-jinja2 python3-pexpect python3-pip python3-subunit socat texinfo unzip wget xz-utils zstd curl
+  locale-gen en_US.UTF-8
+  ```
+
+- No shared state, download cache or mirror from another build host.
+
+### 5.2. Sources
+
+As the build user, in its home directory:
+
+```
+git clone https://github.com/revenue7-eng/tactiq-os.git ~/tactiq-os
+git -C ~/tactiq-os checkout 671fe9d
+~/tactiq-os/scripts/setup-layers.sh ~/layers
+~/tactiq-os/scripts/check-layers.sh --check ~/layers
+```
+
+`check-layers.sh --check` must report no `FAIL`.
+
+### 5.3. Build directory
+
+```
+~/tactiq-os/scripts/init-build.sh ~/layers ~/build
+printf '%s\n' 'TACTIQ_VERITY_IMAGE = "tactiq-image-dev"' 'TACTIQ_RAUC_ALLOW_LATE_FALLBACK = "1"' >> ~/build/conf/local.conf
+```
+
+The two lines are the only addition to the template.
+`TACTIQ_VERITY_IMAGE` names the image whose dm-verity table goes into the
+kernel command line of the signed slot device trees; without it the build
+of `tactiq-image-dev` is refused at `do_image_bootext4`.
+`TACTIQ_RAUC_ALLOW_LATE_FALLBACK = "1"` drops `prevent-late-fallback` from
+the RAUC system configuration, so a development board keeps the other slot
+as a fallback; the build refuses it with any keyring other than the
+development one. Neither line names a path or a host.
+
+Optional, does not change any artifact: if fetching from the Yocto git
+server is slow, Git sources can be taken from the Yocto source mirror by
+adding
+
+```
+PREMIRRORS:prepend = "git://.*/.* https://downloads.yoctoproject.org/mirror/sources/ \n"
+```
+
+to `~/build/conf/local.conf`. Revisions are checked against the recipes
+either way.
+
+### 5.4. agentgateway crate tree
+
+```
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+. ~/.cargo/env
+~/tactiq-os/scripts/vendor-agentgateway.sh ~/build/downloads
+```
+
+The script must end with `OK matches recorded hash`.
+
+### 5.5. Build
+
+```
+. ~/layers/openembedded-core/oe-init-build-env ~/build
+bitbake tactiq-image-dev
+```
+
+### 5.6. Compare
+
+In `~/build/tmp/deploy/images/tactiq-rock5a/`:
+
+```
+sha256sum tactiq-image-dev-tactiq-rock5a.rootfs.ext4 tactiq-image-dev-tactiq-rock5a.rootfs.bootext4 fitImage Image u-boot.itb idbloader.img
+python3 ~/tactiq-os/scripts/mk-pcr-reference.py --fit fitImage --uboot u-boot.itb --idbloader idbloader.img --require-key dev-fit --out ~/pcr-ref-rebuild.json
+```
+
+Expected (sha256):
+
+| Artifact | Expected | Recorded in |
+|---|---|---|
+| `rootfs.ext4` | `35180826f3c371b95382134e864ceb3cbaf8d2eeb6faace6532ad89422942cee` | two hosts, `host-independence-20261211.md` |
+| `fitImage` | `8af85fdf55fc6d9bfc73422b3b7d6b82f61f2415a6506660c9314df9c1c6f70a` | two hosts, same record |
+| `Image` | `ed1dbc4035768fd76cf8fe916a546bb0bade5b3c03920b4c5ec8979ccaa62281` | two hosts, same record |
+| `u-boot.itb` | `f7e0a56d40b8ab9c607ff81b2c34461fbd267dda03c068c4c4155653c709b08e` | two hosts, same record |
+| `idbloader.img` | `cd6c6984d4d9787a868bdf20aaad437a5810fb02675274dc9ff5e23d16ac3310` | the home host, `one-image-board-20261211.md` |
+| `rootfs.bootext4` | `850adea8c8de972380908cd5e2e83841042c7fb5ec016a79bd1b14b2343c2fd0` | the home host, `one-image-board-20261211.md` (written to the board and read back) |
+
+The PCR values in `~/pcr-ref-rebuild.json` (key `pcr`) must equal those
+in `measurements/one-image-board-20261211/pcr-ref-pub-20261211.json`:
+
+```
+python3 -c "import json,sys;a=json.load(open(sys.argv[1]))['pcr'];b=json.load(open(sys.argv[2]))['pcr'];print('SAME' if a==b else 'DIFFER')" ~/pcr-ref-rebuild.json ~/tactiq-os/measurements/one-image-board-20261211/pcr-ref-pub-20261211.json
+```
+
+No divergence is expected in any of these. The ext4 image is
+byte-identical across hosts since #359 (inode flags of the host,
+image size from the host's `du`, boot file system UUID, hash seed and
+time, and a jq build that depended on file times); the kernel since
+#358. A difference in any artifact above is a finding: report it as in
+§4, with the output of `cmp -l` between the two files where you have
+both, and the build directory kept.
+
+### 5.7. What a match shows
+
+That the image whose PCR values a board reported in
+`one-image-board-20261211.md` is the image this source state builds, on
+the verifier's own host, with the verifier's own tools: the measurement
+the reference is checked against comes from source that can be read.
+It does not show what that source does; that is reviewing the source.
