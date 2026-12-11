@@ -256,6 +256,26 @@ python tactiq_check_rootfs_size() {
 }
 do_image_ext4[prefuncs] += "tactiq_check_rootfs_size"
 
+# The superblock's s_kbytes_written counts what mke2fs wrote, which follows
+# the holes of the source files on the build host; the e2fsprogs bbappend
+# makes mke2fs leave it at 0 when the time is fixed. This check stops the
+# build if an image still carries a count, so the dependence cannot come back
+# unnoticed (a changed e2fsprogs, a lost patch, an unset fixed time).
+python tactiq_check_kbytes_written() {
+    import glob, os, struct
+    found = glob.glob(os.path.join(d.getVar('IMGDEPLOYDIR'), '*.ext4'))
+    if len(found) != 1:
+        bb.fatal("expected one .ext4 in IMGDEPLOYDIR, found %s" % found)
+    path = found[0]
+    with open(path, 'rb') as f:
+        f.seek(1024 + 0x178)
+        kb = struct.unpack('<Q', f.read(8))[0]
+    if kb != 0:
+        bb.fatal("%s: s_kbytes_written is %d, not 0; the image depends on how "
+                 "the build host wrote it (see the e2fsprogs bbappend)" % (path, kb))
+}
+do_image_ext4[postfuncs] += "tactiq_check_kbytes_written"
+
 # ---------------------------------------------------------------------------
 # Root account is locked
 # ---------------------------------------------------------------------------
