@@ -373,7 +373,16 @@ PREMIRRORS:prepend = "git://.*/.* https://downloads.yoctoproject.org/mirror/sour
 ```
 
 to `~/build/conf/local.conf`. Revisions are checked against the recipes
-either way.
+either way. With that line the kernel's repository comes as one large
+tarball, which bitbake's own download fetches slowly from that server;
+fetching it first with curl avoids the wait, and bitbake checks it like any
+other download:
+
+```
+mkdir -p ~/build/downloads
+curl -fL -o ~/build/downloads/git2_git.yoctoproject.org.linux-yocto.git.tar.gz https://downloads.yoctoproject.org/mirror/sources/git2_git.yoctoproject.org.linux-yocto.git.tar.gz
+touch ~/build/downloads/git2_git.yoctoproject.org.linux-yocto.git.tar.gz.done
+```
 
 ### 5.4. agentgateway crate tree
 
