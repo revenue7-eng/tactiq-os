@@ -329,7 +329,7 @@ against `671fe9d` itself.
 
   ```
   apt-get update
-  apt-get install -y build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1 liblz4-tool locales lz4 python3 python3-git python3-jinja2 python3-pexpect python3-pip python3-subunit socat texinfo unzip wget xz-utils zstd curl
+  apt-get install -y build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1 liblz4-tool locales lz4 python3 python3-git python3-jinja2 python3-pexpect python3-pip python3-subunit socat texinfo unzip wget xz-utils zstd curl tmux
   locale-gen en_US.UTF-8
   ```
 
@@ -386,6 +386,10 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profil
 The script must end with `OK matches recorded hash`.
 
 ### 5.5. Build
+
+On a remote host, run the build inside `tmux new -s build`: if the SSH
+session drops, the bitbake client goes with it, and `tmux attach -t build`
+returns to the running build.
 
 ```
 . ~/layers/openembedded-core/oe-init-build-env ~/build
