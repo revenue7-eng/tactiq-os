@@ -262,13 +262,10 @@ do_image_ext4[prefuncs] += "tactiq_check_rootfs_size"
 # build if an image still carries a count, so the dependence cannot come back
 # unnoticed (a changed e2fsprogs, a lost patch, an unset fixed time).
 python tactiq_check_kbytes_written() {
-    import glob, os, struct
-    # The stamped image and its link without the stamp are the same file.
-    found = sorted({os.path.realpath(p) for p in
-                    glob.glob(os.path.join(d.getVar('IMGDEPLOYDIR'), '*.ext4'))})
-    if len(found) != 1:
-        bb.fatal("expected one .ext4 in IMGDEPLOYDIR, found %s" % found)
-    path = found[0]
+    import os, struct
+    # The image this task wrote, by name: IMGDEPLOYDIR can also hold the link
+    # without the stamp and images left by an earlier run that failed.
+    path = os.path.join(d.getVar('IMGDEPLOYDIR'), d.getVar('IMAGE_NAME') + '.ext4')
     with open(path, 'rb') as f:
         f.seek(1024 + 0x178)
         kb = struct.unpack('<Q', f.read(8))[0]
