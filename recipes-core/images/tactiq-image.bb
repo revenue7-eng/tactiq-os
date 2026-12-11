@@ -263,7 +263,9 @@ do_image_ext4[prefuncs] += "tactiq_check_rootfs_size"
 # unnoticed (a changed e2fsprogs, a lost patch, an unset fixed time).
 python tactiq_check_kbytes_written() {
     import glob, os, struct
-    found = glob.glob(os.path.join(d.getVar('IMGDEPLOYDIR'), '*.ext4'))
+    # The stamped image and its link without the stamp are the same file.
+    found = sorted({os.path.realpath(p) for p in
+                    glob.glob(os.path.join(d.getVar('IMGDEPLOYDIR'), '*.ext4'))})
     if len(found) != 1:
         bb.fatal("expected one .ext4 in IMGDEPLOYDIR, found %s" % found)
     path = found[0]
