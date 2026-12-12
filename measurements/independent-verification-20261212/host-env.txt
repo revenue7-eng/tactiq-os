@@ -1,0 +1,4 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+CPU(s):                                  256
+Model name:                              AMD EPYC 9754 128-Core Processor
+CPU(s) scaling MHz:                      67%
