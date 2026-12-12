@@ -1,0 +1,6 @@
+7ddc61f3ff4c64d1ae09c19e94589a77699175437b2b5714c1ddaf74fb019810  /home/builder/build/tmp/deploy/images/tactiq-rock5a/tactiq-image-dev-tactiq-rock5a.rootfs.ext4
+061f52f6486fb1ded612db5062795215dc24c251440cc3ac3e0d6c7693a5b308  /home/builder/build/tmp/deploy/images/tactiq-rock5a/tactiq-image-dev-tactiq-rock5a.rootfs.bootext4
+d7285f63de87ae29f012031f83030f92580d3c09b601eef4ca816fdb7d3b481c  /home/builder/build/tmp/deploy/images/tactiq-rock5a/fitImage
+ed1dbc4035768fd76cf8fe916a546bb0bade5b3c03920b4c5ec8979ccaa62281  /home/builder/build/tmp/deploy/images/tactiq-rock5a/Image
+f7e0a56d40b8ab9c607ff81b2c34461fbd267dda03c068c4c4155653c709b08e  /home/builder/build/tmp/deploy/images/tactiq-rock5a/u-boot.itb
+cd6c6984d4d9787a868bdf20aaad437a5810fb02675274dc9ff5e23d16ac3310  /home/builder/build/tmp/deploy/images/tactiq-rock5a/idbloader.img

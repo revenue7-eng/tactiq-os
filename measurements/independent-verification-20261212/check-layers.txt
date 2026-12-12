@@ -1,0 +1,13 @@
+OK    bitbake @ 51fd94a67fa17650a9ff623492005972bbc7d26f
+OK    openembedded-core @ 2285da08068a6d1b4a64c9a52d85a58be50e4679
+OK    meta-yocto @ 7c25b11156553145fa6b241a2d4f65d94438f804
+OK    meta-openembedded @ 47d7dbdd10890bbd429bc0cccbe14435c37e5af1
+OK    meta-selinux @ 1c3a699f363167571ab39fecb0fe6f56691a4e20
+OK    meta-security @ 2703974d5e2d61b221dffa302c2e059a522adbf3
+OK    meta-arm @ 673e8d7c5dcd14de58092eb73e6ecc5eee5c1735
+OK    meta-rockchip @ 9d02575bfd9ca5e87c394f593f2bbdbdee914d4e
+OK    meta-tensorflow-lite @ 1fc5d5d68763ded53b11feac20fd65fbc6700f3b
+OK    tactiq-os-selinux @ b8ff42fc836cdea86c46b7828155752db332f89c
+OK    meta-rauc @ tree ce25181e3275664e5ed66d980ef2e74424861801
+Layer set matches LAYERS.lock: 10 layers pinned and clean, meta-rauc tree verified.
+exit 0

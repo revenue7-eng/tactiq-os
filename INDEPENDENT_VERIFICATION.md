@@ -19,6 +19,10 @@ that the source state actually reproduces the shipped binaries.
 The procedure applies to `v2.1.0-rc6`; later releases follow the same
 structure, with the tag substituted throughout.
 
+§5 is a separate, complete procedure for the development image
+`tactiq-image-dev` at revision `3915f5f`, built from published inputs
+only, with the expected sums of its artifacts and its PCR reference.
+
 ## 0. Prerequisites
 
 Everything the verifier needs is public:
@@ -296,3 +300,152 @@ with the step number, the observed output, and the host environment.
 A failed verification is signal, not noise: it is either a defect in
 the release or a defect in the procedure, and both are our responsibility
 to fix.
+
+## 5. Development image from published inputs, revision `3915f5f`
+
+**Purpose.** Rebuild `tactiq-image-dev` at commit `3915f5f` from this
+repository and the layers in its `integration/LAYERS.lock`, and confirm
+that the image and its boot artifacts are byte-identical to the ones
+recorded in `measurements/host-independence-20261212.md` for two hosts,
+and that the PCR reference built from them equals the published one,
+`measurements/independent-verification-3915f5f/pcr-ref.json`.
+
+The development image is signed with the development keys in `pki/dev`,
+which are published on purpose. A verifier therefore reproduces the
+signatures too (the FIT, the IMA signatures in the root file system),
+not only the content. The release image is signed with keys that are
+not published and is covered by §1 and §2, not by this section.
+
+Commits after `3915f5f` that change only documentation and
+`measurements/` do not change the image; this section is checked
+against `3915f5f` itself.
+
+### 5.1. Host
+
+- x86_64, Ubuntu 24.04, 32 vCPU and 64 GB RAM used for the record; at
+  least 250 GB free disk on a local file system (not a network volume).
+- No shared state, download cache or mirror from another build host.
+- As root, the packages and an ordinary user for the build (bitbake
+  refuses to run as root); the rest of this section runs as that user:
+
+  ```
+  apt-get update
+  apt-get install -y build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1 liblz4-tool locales lz4 python3 python3-git python3-jinja2 python3-pexpect python3-pip python3-subunit socat texinfo unzip wget xz-utils zstd curl tmux
+  locale-gen en_US.UTF-8
+  useradd -m -s /bin/bash builder
+  su - builder
+  ```
+
+### 5.2. Sources
+
+As the build user, in its home directory. The published reference is
+taken from `main` first: it was added after `3915f5f` and is not in the
+tree once `3915f5f` is checked out.
+
+```
+git clone https://github.com/revenue7-eng/tactiq-os.git ~/tactiq-os
+cp ~/tactiq-os/measurements/independent-verification-3915f5f/pcr-ref.json ~/pcr-ref-published.json
+git -C ~/tactiq-os checkout 3915f5f
+~/tactiq-os/scripts/setup-layers.sh ~/layers
+~/tactiq-os/scripts/check-layers.sh --check ~/layers
+```
+
+`check-layers.sh --check` must report no `FAIL`.
+
+### 5.3. Build directory
+
+```
+~/tactiq-os/scripts/init-build.sh ~/layers ~/build
+printf '%s\n' 'TACTIQ_VERITY_IMAGE = "tactiq-image-dev"' 'TACTIQ_RAUC_ALLOW_LATE_FALLBACK = "1"' >> ~/build/conf/local.conf
+```
+
+The two lines are the only addition to the template.
+`TACTIQ_VERITY_IMAGE` names the image whose dm-verity table goes into the
+kernel command line of the signed slot device trees; without it the build
+of `tactiq-image-dev` is refused at `do_image_bootext4`.
+`TACTIQ_RAUC_ALLOW_LATE_FALLBACK = "1"` drops `prevent-late-fallback` from
+the RAUC system configuration, so a development board keeps the other slot
+as a fallback; the build refuses it with any keyring other than the
+development one. Neither line names a path or a host.
+
+Optional, does not change any artifact: if fetching from the Yocto git
+server is slow, Git sources can be taken from the Yocto source mirror by
+adding
+
+```
+PREMIRRORS:prepend = "git://.*/.* https://downloads.yoctoproject.org/mirror/sources/ \n"
+```
+
+to `~/build/conf/local.conf`. Revisions are checked against the recipes
+either way. With that line the kernel's repository comes as one large
+tarball, which bitbake's own download fetches slowly from that server;
+fetching it first with curl avoids the wait, and bitbake checks it like any
+other download:
+
+```
+mkdir -p ~/build/downloads
+curl -fL -o ~/build/downloads/git2_git.yoctoproject.org.linux-yocto.git.tar.gz https://downloads.yoctoproject.org/mirror/sources/git2_git.yoctoproject.org.linux-yocto.git.tar.gz
+touch ~/build/downloads/git2_git.yoctoproject.org.linux-yocto.git.tar.gz.done
+```
+
+### 5.4. agentgateway crate tree
+
+```
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+. ~/.cargo/env
+~/tactiq-os/scripts/vendor-agentgateway.sh ~/build/downloads
+```
+
+The script must end with `OK matches recorded hash`.
+
+### 5.5. Build
+
+On a remote host, run the build inside `tmux new -s build`: if the SSH
+session drops, the bitbake client goes with it, and `tmux attach -t build`
+returns to the running build.
+
+```
+. ~/layers/openembedded-core/oe-init-build-env ~/build
+bitbake tactiq-image-dev
+```
+
+The build stops at `do_image_ext4` if the root file system image carries a
+write count in its superblock (`s_kbytes_written`, #363); that is a
+finding, not a step to work around.
+
+### 5.6. Compare
+
+In `~/build/tmp/deploy/images/tactiq-rock5a/`:
+
+```
+sha256sum tactiq-image-dev-tactiq-rock5a.rootfs.ext4 tactiq-image-dev-tactiq-rock5a.rootfs.bootext4 fitImage Image u-boot.itb idbloader.img
+python3 ~/tactiq-os/scripts/mk-pcr-reference.py --fit fitImage --uboot u-boot.itb --idbloader idbloader.img --require-key dev-fit --out ~/pcr-ref-rebuild.json
+python3 -c "import json,sys;a=json.load(open(sys.argv[1]))['pcr'];b=json.load(open(sys.argv[2]))['pcr'];print('SAME' if a==b else 'DIFFER')" ~/pcr-ref-rebuild.json ~/pcr-ref-published.json
+```
+
+Expected: every sum below, and `SAME`.
+
+| Artifact | Expected sha256 |
+|---|---|
+| `rootfs.ext4` | `7ddc61f3ff4c64d1ae09c19e94589a77699175437b2b5714c1ddaf74fb019810` |
+| `rootfs.bootext4` | `061f52f6486fb1ded612db5062795215dc24c251440cc3ac3e0d6c7693a5b308` |
+| `fitImage` | `d7285f63de87ae29f012031f83030f92580d3c09b601eef4ca816fdb7d3b481c` |
+| `Image` | `ed1dbc4035768fd76cf8fe916a546bb0bade5b3c03920b4c5ec8979ccaa62281` |
+| `u-boot.itb` | `f7e0a56d40b8ab9c607ff81b2c34461fbd267dda03c068c4c4155653c709b08e` |
+| `idbloader.img` | `cd6c6984d4d9787a868bdf20aaad437a5810fb02675274dc9ff5e23d16ac3310` |
+
+All six were the same on two hosts (`host-independence-20261212.md`). No
+divergence is expected. The images are independent of the build host since
+#358 (kernel), #359 (inode flags, image size, boot file system UUID, hash
+seed and time, jq) and #363 (the superblock's write counter). A difference
+in any artifact is a finding: report it as in §4, with the output of
+`cmp -l` between the two files where you have both, and the build
+directory kept.
+
+### 5.7. What a match shows
+
+That `pcr-ref.json`, the reference a board running this image is checked
+against, is what this source state builds, on the verifier's own host,
+with the verifier's own tools: the measurement comes from source that can
+be read. It does not show what that source does; that is reviewing the
+source.
