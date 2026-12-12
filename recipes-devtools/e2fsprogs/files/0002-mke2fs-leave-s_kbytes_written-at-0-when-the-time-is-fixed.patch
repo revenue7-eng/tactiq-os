@@ -1,0 +1,59 @@
+From 696915282a8b660b2af691901958e05f21a365fb Mon Sep 17 00:00:00 2001
+From: Andrey Lazarev <lazarev@tactiqedge.com>
+Date: Fri, 11 Dec 2026 20:04:26 +0000
+Subject: [PATCH] mke2fs: leave s_kbytes_written at 0 when the time is fixed
+
+s_kbytes_written counts the bytes the creating process wrote. With -d
+that depends on how the source files are laid out on the build host:
+mke2fs reads a source file by its data ranges, so the same bytes stored
+with different holes are written in a different sequence and counted
+differently, while the file system made from them is the same. Two
+builds of one root file system on two hosts, whose usr/lib/locale/
+locale-archive had the same content and different holes (47776 and 60064
+bytes unallocated), gave images that differ only in this counter (323617
+and 323657) and the superblock checksum.
+
+A file system made at a fixed time (SOURCE_DATE_EPOCH or
+E2FSPROGS_FAKE_TIME) is meant to be reproducible. Leave the counter at 0
+there; ext2fs_close2() adds to it only when it is not 0.
+
+Upstream-Status: Inappropriate [configuration]
+---
+ misc/mke2fs.c | 21 +++++++++++++++------
+ 1 file changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/misc/mke2fs.c b/misc/mke2fs.c
+index dd8c53d9..98526769 100644
+--- a/misc/mke2fs.c
++++ b/misc/mke2fs.c
+@@ -3357,12 +3357,21 @@ int main (int argc, char *argv[])
+ 	if (fs_param.s_flags & EXT2_FLAGS_TEST_FILESYS)
+ 		fs->super->s_flags |= EXT2_FLAGS_TEST_FILESYS;
+ 
+-	if (ext2fs_has_feature_flex_bg(&fs_param) ||
+-	    ext2fs_has_feature_huge_file(&fs_param) ||
+-	    ext2fs_has_feature_gdt_csum(&fs_param) ||
+-	    ext2fs_has_feature_dir_nlink(&fs_param) ||
+-	    ext2fs_has_feature_metadata_csum(&fs_param) ||
+-	    ext2fs_has_feature_extra_isize(&fs_param))
++	/*
++	 * s_kbytes_written counts the bytes this process writes. With -d that
++	 * depends on how the source files are laid out on the build host (which
++	 * ranges are holes), not on the file system made from them. A file
++	 * system made at a fixed time (SOURCE_DATE_EPOCH or E2FSPROGS_FAKE_TIME)
++	 * is meant to be reproducible, so the counter is left at 0 there, and
++	 * ext2fs_close2() then adds nothing to it.
++	 */
++	if (!fs->now && !(fs->flags2 & EXT2_FLAG2_USE_FAKE_TIME) &&
++	    (ext2fs_has_feature_flex_bg(&fs_param) ||
++	     ext2fs_has_feature_huge_file(&fs_param) ||
++	     ext2fs_has_feature_gdt_csum(&fs_param) ||
++	     ext2fs_has_feature_dir_nlink(&fs_param) ||
++	     ext2fs_has_feature_metadata_csum(&fs_param) ||
++	     ext2fs_has_feature_extra_isize(&fs_param)))
+ 		fs->super->s_kbytes_written = 1;
+ 
+ 	/*
+-- 
+2.43.0
+
