@@ -1,0 +1,13 @@
+envelope    138747576320 (.msg 93 bytes, .attest 145, .sig 71, bundle 38)
+device      TACTIQ-BENCH-001
+ak          name 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+signed      TPM quote under the AK, committing to the message; bundle bound to the signed evidence_hash
+challenge   bound to the nonce you gave (32 bytes)
+counter     138747576320 (as signed; not compared: no --highest-accepted given)
+ima list    ima-r0000000548.bin: 176 entries for PCR 10, 12, SHA-1 digests, each checked against its data
+ima note    PCR 11 quoted but never extended by the list: taken as reset (all zero)
+ima quoted  no prefix of the list, with the reference's PCR 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, gives the quoted digest: either those PCRs are not the reference's or the list is not this boot's
+build       PCR 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 against pcr-ref.json, slot B, PCR 10, 11, 12 from the IMA list
+freshness   the TPM signed after you chose the nonce; using each nonce once is up to you
+VERDICT     REJECT UnrecognizedState
+exit 1

@@ -1,0 +1,7 @@
+envelope    138747576320 (.msg 93 bytes, .attest 145, .sig 71, bundle 38)
+device      TACTIQ-BENCH-001
+ak          name 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+signed      TPM quote under the AK, committing to the message; bundle bound to the signed evidence_hash
+refused at  challenge: the envelope carries a nonce (4685816f487240ed7e3a7a8645a894debb27f22850382890934ebec137ce7ce3), but none was given to check it against; give --nonce
+VERDICT     REJECT NonceMismatch
+exit 1
