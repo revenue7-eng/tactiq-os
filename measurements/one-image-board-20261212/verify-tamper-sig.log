@@ -1,0 +1,6 @@
+envelope    tamper-sig/138747576320 (.msg 93 bytes, .attest 145, .sig 71, bundle 38)
+device      TACTIQ-BENCH-001
+ak          name 000b35c0941662473b6dc78ce636d83dfcaf1bbdfa68bb69121dd9b3c0b414df0a0a
+refused at  signature, quote and bundle checks: signature verification failed
+VERDICT     REJECT SignatureFail
+exit 1

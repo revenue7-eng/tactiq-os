@@ -1,0 +1,1145 @@
+         Stopping Network Name Resolution...
+         Stopping Record System Boot/Shutdown in UTMP...
+[  OK  ] Stopped Network Name Resolution.
+[  OK  ] Closed Resolve Monitor Varlink Socket.
+[  OK  ] Closed Resolve Service Varlink Socket.
+[  OK  ] Stopped Apply Kernel Variables.
+[  OK  ] Stopped Record System Boot/Shutdown in UTMP.
+         Stopping Security Audit Logging Service...
+[  OK  ] Stopped Security Audit Logging Service.
+         Unmounting Persistent audit log on the TactiQ data partition...
+[  OK  ] Stopped Create System Files and Directories.
+[  OK  ] Stopped target Local File Systems.
+         Unmounting /etc/machine-id...
+         Unmounting /srv...
+         Unmounting Temporary Directory /tmp...
+         Unmounting /var/cache...
+         Unmounting /var/lib...
+         Unmounting /var/spool...
+         Stopping Flush Journal to Persistent Storage...
+         Stopping Bind mount volatile /var/cache...
+         Stopping Bind mount volatile /var/lib...
+         Stopping Bind mount volatile /var/spool...
+         Stopping Bind mount volatile /srv...
+[  OK  ] Unmounted Persistent audit log on the TactiQ data partition.
+[  OK  ] Unmounted /etc/machine-id.
+[  OK  ] Unmounted /srv.
+[  OK  ] Unmounted Temporary Directory /tmp.
+[  OK  ] Unmounted /var/cache.
+[  OK  ] Unmounted /var/lib.
+[  OK  ] Unmounted /var/spool.
+[  OK  ] Stopped Flush Journal to Persistent Storage.
+[  OK  ] Stopped Bind mount volatile /var/cache.
+[  OK  ] Stopped Bind mount volatile /var/lib.
+[  OK  ] Stopped Bind mount volatile /var/spool.
+[  OK  ] Stopped Bind mount volatile /srv.
+         Unmounting Persistent journal on the TactiQ data partition...
+[  OK  ] Unmounted Persistent journal on the TactiQ data partition.
+         Unmounting /var/volatile...
+[  OK  ] Stopped TactiQ Level 0 logging (data layout, crash-record recovery).
+         Unmounting TactiQ data partition (vault, p5)...
+[  OK  ] Unmounted /var/volatile.
+[  OK  ] Stopped target Swaps.
+[  OK  ] Unmounted TactiQ data partition (vault, p5).
+[  OK  ] Stopped target Preparation for Local File Systems.
+[  OK  ] Reached target Unmount All Filesystems.
+[  OK  ] Stopped Remount Root and Kernel File Systems.
+[  OK  ] Stopped Create Static Device Nodes in /dev.
+[  OK  ] Stopped Create Static Device Nodes in /dev gracefully.
+[  OK  ] Reached target System Shutdown.
+[  OK  ] Reached target Late Shutdown Services.
+[  OK  ] Finished System Power Off.
+[  OK  ] Reached target System Power Off.
+[  567.888558] systemd-shutdown[1]: Unable to finalize remaining DM devices, ignoring.
+[  568.066102] reboot: Power down
+DDR 9fa84341ce typ 24/09/06-09:51:11,fwver: v1.18
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+ch0 ttot16
+LPDDR4X, 2112MHz
+channel[0] BW=16 Col=10 Bk=8 CS0 Row=16 CS=1 Die BW=16 Size=1024MB
+ch1 ttot16
+channel[1] BW=16 Col=10 Bk=8 CS0 Row=16 CS=1 Die BW=16 Size=1024MB
+ch2 ttot16
+channel[2] BW=16 Col=10 Bk=8 CS0 Row=16 CS=1 Die BW=16 Size=1024MB
+ch3 ttot16
+channel[3] BW=16 Col=10 Bk=8 CS0 Row=16 CS=1 Die BW=16 Size=1024MB
+Manufacturer ID:0xff
+DQS rds:h1,l0
+CH0 RX Vref:29.7%, TX Vref:21.8%,0.0%
+DQ rds:h3 h4 h2 h4 h1 h2 h2 h3, l0 h5 h4 h4 h1 h5 h3 h2
+
+DQS rds:l0,l0
+CH1 RX Vref:31.0%, TX Vref:19.8%,0.0%
+DQ rds:h3 h2 h2 h1 h2 l1 h1 h1, h3 h6 h1 h6 h3 h1 h1 h3
+
+DQS rds:h1,h1
+CH2 RX Vref:31.4%, TX Vref:19.8%,0.0%
+DQ rds:h4 h2 h2 h4 h2 h1 h3 h7, h1 h5 l0 h7 h3 h2 h2 h2
+
+DQS rds:l0,h1
+CH3 RX Vref:29.7%, TX Vref:19.8%,0.0%
+DQ rds:h1 h4 h3 h1 h7 h5 h2 h4, h1 h1 h2 h1 h3 h2 h3 h1
+
+stride=0x2, ddr_config=0x0
+hash ch_mask0-1 0x20 0x40, bank_mask0-3 0xa00 0x1400 0x2800 0x0, rank_mask0 0x0
+change to F1: 528MHz
+ch0 ttot10
+ch1 ttot10
+ch2 ttot10
+ch3 ttot10
+change to F2: 1068MHz
+ch0 ttot12
+ch1 ttot12
+ch2 ttot12
+ch3 ttot12
+change to F3: 1560MHz
+ch0 ttot14
+ch1 ttot14
+ch2 ttot14
+ch3 ttot14
+change to F0: 2112MHz
+ch0 ttot16
+ch1 ttot16
+ch2 ttot16
+ch3 ttot16
+out
+
+U-Boot SPL 2026.10 (Oct 05 2026 - 21:35:33 +0000)
+Trying to boot from MMC1
+## Checking hash(es) for config config-1 ... OK
+## Checking hash(es) for Image atf-1 ... sha256+ OK
+SPL measure: TPM reset
+SPL measure: event log started
+SPL measure: atf-1 -> PCR 0
+## Checking hash(es) for Image u-boot ... sha256+ OK
+SPL measure: u-boot -> PCR 4
+## Checking hash(es) for Image fdt-1 ... sha256+ OK
+SPL measure: fdt-1 -> PCR 6
+## Checking hash(es) for Image atf-2 ... sha256+ OK
+SPL measure: atf-2 -> PCR 0
+## Checking hash(es) for Image atf-3 ... sha256+ OK
+SPL measure: atf-3 -> PCR 0
+INFO:    Preloader serial: 2
+NOTICE:  BL31: v2.3():v2.3-831-g92b1674a5:derrick.huang, fwver: v1.47
+NOTICE:  BL31: Built : 16:18:39, Sep  4 2024
+INFO:    spec: 0x13
+INFO:    code: 0x88
+INFO:    ext 32k is not valid
+INFO:    ddr: stride-en 4CH
+INFO:    GICv3 without legacy support detected.
+INFO:    ARM GICv3 driver initialized in EL3
+INFO:    valid_cpu_msk=0xff bcore0_rst = 0x0, bcore1_rst = 0x0
+INFO:    l3 cache partition cfg-0
+INFO:    system boots from cpu-hwid-0
+INFO:    disable memory repair
+INFO:    idle_st=0x21fff, pd_st=0x11fff9, repair_st=0xfff70001
+INFO:    dfs DDR fsp_params[0].freq_mhz= 2112MHz
+INFO:    dfs DDR fsp_params[1].freq_mhz= 528MHz
+INFO:    dfs DDR fsp_params[2].freq_mhz= 1068MHz
+INFO:    dfs DDR fsp_params[3].freq_mhz= 1560MHz
+INFO:    BL31: Initialising Exception Handling Framework
+INFO:    BL31: Initializing runtime services
+WARNING: No OPTEE provided by BL2 boot loader, Booting device without OPTEE initialization. SMC`s destined for OPTEE will return SMC_UNK
+ERROR:   Error initializing runtime service opteed_fast
+INFO:    BL31: Preparing for EL3 exit to normal world
+INFO:    Entry point address = 0x800000
+INFO:    SPSR = 0x3c9
+
+
+U-Boot 2026.10 (Oct 05 2026 - 21:35:33 +0000)
+
+Model: Radxa ROCK 5A
+SoC:   RK3588S
+DRAM:  4 GiB
+Core:  740 devices, 31 uclasses, devicetree: separate
+MMC:   mmc@fe2c0000: 1, mmc@fe2e0000: 0
+Reading from MMC(0)... Loading Environment from MMC... OK
+In:    serial@feb50000
+Out:   serial@feb50000
+Err:   serial@feb50000
+Model: Radxa ROCK 5A
+SoC:   RK3588S
+Saving Environment to MMC... Writing to MMC(0)... OK
+TactiQ: booting slot A (BOOT_A_LEFT now 2, raise 1)
+41179351 bytes read in 755 ms (52 MiB/s)
+## Loading kernel (any) from FIT Image at 02000000 ...
+   Using 'conf-rk3588s-rock-5a.dtb' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-fit+ OK
+   Rollback index 2, floor 2 ... OK
+   Trying 'kernel-1' kernel subimage
+     Description:  Linux kernel
+     Type:         Kernel Image
+     Compression:  uncompressed
+     Data Start:   0x02000108
+     Data Size:    41001472 Bytes = 39.1 MiB
+     Architecture: AArch64
+     OS:           Linux
+     Load Address: 0x08000000
+     Entry Point:  0x08000000
+     Hash algo:    sha256
+     Hash value:   ed1dbc4035768fd76cf8fe916a546bb0bade5b3c03920b4c5ec8979ccaa62281
+   Verifying Hash Integrity ... sha256+ OK
+## Loading fdt (any) from FIT Image at 02000000 ...
+   Using 'conf-rk3588s-rock-5a.dtb' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-fit+ OK
+   Trying 'fdt-rk3588s-rock-5a.dtb' fdt subimage
+     Description:  Flattened Device Tree blob
+     Type:         Flat Device Tree
+     Compression:  uncompressed
+     Data Start:   0x0472f61c
+     Data Size:    86300 Bytes = 84.3 KiB
+     Architecture: AArch64
+     Hash algo:    sha256
+     Hash value:   1dd8af31bb8f6fc1c9b4456c225bf98420d9997d8f0f533fb96b6b507e357bfa
+   Verifying Hash Integrity ... sha256+ OK
+   Booting using the fdt blob at 0xedf94700
+Working FDT set to edf94700
+ret=tpm@0, 0
+TPM: platform hierarchy disabled
+   Loading Kernel Image to 8000000
+   Loading Device Tree to 00000000ecec2000, end 00000000eceda11b ... OK
+Working FDT set to ecec2000
+
+Starting kernel ...
+
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] Linux version 6.18.54-yocto-standard-00167-ga95c9071bd51 (oe-user@oe-host) (aarch64-oe-linux-gcc (GCC) 15.3.0, GNU ld (GNU Binutils) 2.46.1.20260718) #1 SMP PREEMPT Mon Sep 28 17:58:49 UTC 2026
+[    0.000000] KASLR disabled due to lack of seed
+[    0.000000] Machine model: Radxa ROCK 5A
+[    0.000000] Kernel is locked down from command line; see man kernel_lockdown.7
+[    0.000000] efi: UEFI not found.
+[    0.000000] earlycon: uart0 at MMIO32 0x00000000feb50000 (options '1500000n8')
+[    0.000000] printk: legacy bootconsole [uart0] enabled
+[    0.000000] OF: reserved mem: 0x000000000010f000..0x000000000010f0ff (0 KiB) nomap non-reusable shmem@10f000
+[    0.000000] OF: reserved mem: 0x0000000018000000..0x00000000180fffff (1024 KiB) map non-reusable ramoops@18000000
+[    0.000000] OF: reserved mem: 0x0000000018100000..0x000000001810ffff (64 KiB) nomap non-reusable tpm-event-log@18100000
+[    0.000000] NUMA: Faking a node at [mem 0x0000000000200000-0x00000001ffffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x1ff77f340-0x1ff7819bf]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000200000-0x00000000ffffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   [mem 0x0000000100000000-0x00000001ffffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000200000-0x00000000180fffff]
+[    0.000000]   node   0: [mem 0x0000000018100000-0x000000001810ffff]
+[    0.000000]   node   0: [mem 0x0000000018110000-0x00000000efffffff]
+[    0.000000]   node   0: [mem 0x00000001f0000000-0x00000001ffffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000200000-0x00000001ffffffff]
+[    0.000000] On node 0, zone DMA: 512 pages in unavailable ranges
+[    0.000000] cma: Reserved 32 MiB at 0x00000000ee000000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] psci: SMC Calling Convention v1.2
+[    0.000000] percpu: Embedded 23 pages/cpu s53272 r8192 d32744 u94208
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: detected: GICv3 CPU interface
+[    0.000000] CPU features: detected: Virtualization Host Extensions
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p2 /dev/mmcblk0p2 4096 4096 114688 114688 sha256 94d1a535386a1893a72a44609ed463e15773cadc95f2982fc8b0aeacd4bbbd07 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=A
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] software IO TLB: area num 8.
+[    0.000000] software IO TLB: mapped [mem 0x00000000e8ec2000-0x00000000ecec2000] (64MB)
+[    0.000000] Fallback order for Node 0: 0
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 1048064
+[    0.000000] Policy zone: Normal
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu:     RCU event tracing is enabled.
+[    0.000000] rcu:     RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=8.
+[    0.000000]  Trampoline variant of Tasks RCU enabled.
+[    0.000000]  Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+[    0.000000] RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+[    0.000000] RCU Tasks Trace: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=8.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] GIC: enabling workaround for GICv3: non-coherent attribute
+[    0.000000] GICv3: GIC: Using split EOI/Deactivate mode
+[    0.000000] GICv3: 480 SPIs implemented
+[    0.000000] GICv3: 0 Extended SPIs implemented
+[    0.000000] GICv3: MBI range [424:479]
+[    0.000000] GICv3: Using MBI frame 0x00000000fe610000
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv3: GICv3 features: 16 PPIs
+[    0.000000] GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=1
+[    0.000000] GICv3: CPU0: found redistributor 0 region 0:0x00000000fe680000
+[    0.000000] ITS [mem 0xfe640000-0xfe65ffff]
+[    0.000000] GIC: enabling workaround for ITS: Rockchip erratum RK3588001
+[    0.000000] GIC: enabling workaround for ITS: non-coherent attribute
+[    0.000000] ITS@0x00000000fe640000: allocated 8192 Devices @1f0080000 (indirect, esz 8, psz 64K, shr 0)
+[    0.000000] ITS@0x00000000fe640000: allocated 32768 Interrupt Collections @1f0090000 (flat, esz 2, psz 64K, shr 0)
+[    0.000000] ITS: using cache flushing for cmd queue
+[    0.000000] ITS [mem 0xfe660000-0xfe67ffff]
+[    0.000000] GIC: enabling workaround for ITS: Rockchip erratum RK3588001
+[    0.000000] GIC: enabling workaround for ITS: non-coherent attribute
+[    0.000000] ITS@0x00000000fe660000: allocated 8192 Devices @1f00b0000 (indirect, esz 8, psz 64K, shr 0)
+[    0.000000] ITS@0x00000000fe660000: allocated 32768 Interrupt Collections @1f00c0000 (flat, esz 2, psz 64K, shr 0)
+[    0.000000] ITS: using cache flushing for cmd queue
+[    0.000000] GICv3: using LPI property table @0x00000001f00d0000
+[    0.000000] GIC: using cache flushing for LPI property table
+[    0.000000] GICv3: CPU0: using allocated LPI pending table @0x00000001f00e0000
+[    0.000000] GICv3: GIC: PPI partition interrupt-partition-0[0] { /cpus/cpu@0[0] /cpus/cpu@100[1] /cpus/cpu@200[2] /cpus/cpu@300[3] }
+[    0.000000] GICv3: GIC: PPI partition interrupt-partition-1[1] { /cpus/cpu@400[4] /cpus/cpu@500[5] /cpus/cpu@600[6] /cpus/cpu@700[7] }
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 24.00MHz (phys).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000000] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.006369] Console: colour dummy device 80x25
+[    0.006794] printk: legacy console [tty1] enabled
+[    0.009156] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.010134] pid_max: default: 32768 minimum: 301
+[    0.014007] LSM: initializing lsm=lockdown,capability,yama,selinux,ima,evm
+[    0.017555] Yama: becoming mindful.
+[    0.017908] SELinux:  Initializing.
+[    0.025713] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.026432] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.038717] rcu: Hierarchical SRCU implementation.
+[    0.039182] rcu:     Max phase no-delay instances is 1000.
+[    0.040078] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.041169] fsl-mc MSI: msi-controller@fe640000 domain created
+[    0.041746] fsl-mc MSI: msi-controller@fe660000 domain created
+[    0.050383] EFI services will not be available.
+[    0.051429] smp: Bringing up secondary CPUs ...
+[    0.052621] Detected VIPT I-cache on CPU1
+[    0.052911] GICv3: CPU1: found redistributor 100 region 0:0x00000000fe6a0000
+[    0.052929] GICv3: CPU1: using allocated LPI pending table @0x00000001f00f0000
+[    0.052978] CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+[    0.053901] Detected VIPT I-cache on CPU2
+[    0.054189] GICv3: CPU2: found redistributor 200 region 0:0x00000000fe6c0000
+[    0.054206] GICv3: CPU2: using allocated LPI pending table @0x00000001f0100000
+[    0.054255] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+[    0.055154] Detected VIPT I-cache on CPU3
+[    0.055440] GICv3: CPU3: found redistributor 300 region 0:0x00000000fe6e0000
+[    0.055456] GICv3: CPU3: using allocated LPI pending table @0x00000001f0110000
+[    0.055501] CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+[    0.056501] CPU features: detected: Spectre-v4
+[    0.056508] CPU features: detected: Spectre-BHB
+[    0.056515] CPU features: detected: Broken broadcast TLBI completion
+[    0.056517] CPU features: detected: SSBS not fully self-synchronizing
+[    0.056520] Detected PIPT I-cache on CPU4
+[    0.056656] GICv3: CPU4: found redistributor 400 region 0:0x00000000fe700000
+[    0.056665] GICv3: CPU4: using allocated LPI pending table @0x00000001f0120000
+[    0.056694] CPU4: Booted secondary processor 0x0000000400 [0x414fd0b0]
+[    0.057504] Detected PIPT I-cache on CPU5
+[    0.057650] GICv3: CPU5: found redistributor 500 region 0:0x00000000fe720000
+[    0.057660] GICv3: CPU5: using allocated LPI pending table @0x00000001f0130000
+[    0.057690] CPU5: Booted secondary processor 0x0000000500 [0x414fd0b0]
+[    0.058433] Detected PIPT I-cache on CPU6
+[    0.058576] GICv3: CPU6: found redistributor 600 region 0:0x00000000fe740000
+[    0.058585] GICv3: CPU6: using allocated LPI pending table @0x00000001f0140000
+[    0.058614] CPU6: Booted secondary processor 0x0000000600 [0x414fd0b0]
+[    0.059461] Detected PIPT I-cache on CPU7
+[    0.059605] GICv3: CPU7: found redistributor 700 region 0:0x00000000fe760000
+[    0.059615] GICv3: CPU7: using allocated LPI pending table @0x00000001f0150000
+[    0.059644] CPU7: Booted secondary processor 0x0000000700 [0x414fd0b0]
+[    0.059765] smp: Brought up 1 node, 8 CPUs
+[    0.078409] SMP: Total of 8 processors activated.
+[    0.078861] CPU: All CPU(s) started at EL2
+[    0.079272] CPU features: detected: 32-bit EL0 Support
+[    0.079763] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.080571] CPU features: detected: Common not Private translations
+[    0.081161] CPU features: detected: CRC32 instructions
+[    0.081650] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.082193] CPU features: detected: LSE atomic instructions
+[    0.082721] CPU features: detected: Privileged Access Never
+[    0.083244] CPU features: detected: PMUv3
+[    0.083654] CPU features: detected: RAS Extension Support
+[    0.084170] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.084900] alternatives: applying system-wide alternatives
+[    0.088616] CPU features: detected: Hardware dirty bit management on CPU4-7
+[    0.089977] Memory: 3964580K/4192256K available (17920K kernel code, 5416K rwdata, 13448K rodata, 3136K init, 732K bss, 189588K reserved, 32768K cma-reserved)
+[    0.093421] devtmpfs: initialized
+[    0.103377] posixtimers hash table entries: 4096 (order: 4, 65536 bytes, linear)
+[    0.104120] futex hash table entries: 2048 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+[    0.105195] 22544 pages in range for non-PLT usage
+[    0.105199] 514064 pages in range for PLT usage
+[    0.106315] pinctrl core: initialized pinctrl subsystem
+[    0.109618] DMI not present or invalid.
+[    0.112821] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.114362] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+[    0.115154] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.116096] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.116869] audit: initializing netlink subsys (disabled)
+[    0.117546] audit: type=2000 audit(0.108:1): state=initialized audit_enabled=0 res=1
+[    0.119535] thermal_sys: Registered thermal governor 'step_wise'
+[    0.119540] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.120154] cpuidle: using governor menu
+[    0.121370] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.122140] ASID allocator initialised with 65536 entries
+[    0.124639] Serial: AMBA PL011 UART driver
+[    0.125686] pstore: Using crash dump compression: deflate
+[    0.126210] printk: legacy console [ramoops-1] enabled
+[    0.127057] pstore: Registered ramoops as persistent store backend
+[    0.127638] ramoops: using 0x100000@0x18000000, ecc: 0
+[    0.148845] /vop@fdd90000: Fixed dependency cycle(s) with /hdmi@fde80000
+[    0.149522] /hdmi@fde80000: Fixed dependency cycle(s) with /vop@fdd90000
+[    0.161866] /pcie@fe190000: Fixed dependency cycle(s) with /pcie@fe190000/legacy-interrupt-controller
+[    0.168729] /i2c@fec90000/audio-codec@11: Fixed dependency cycle(s) with /i2s@fe470000
+[    0.174519] gpio gpiochip0: Static allocation of GPIO base is deprecated, use dynamic allocation.
+[    0.175922] rockchip-gpio fd8a0000.gpio: probed /pinctrl/gpio@fd8a0000
+[    0.176920] gpio gpiochip1: Static allocation of GPIO base is deprecated, use dynamic allocation.
+[    0.177937] rockchip-gpio fec20000.gpio: probed /pinctrl/gpio@fec20000
+[    0.178806] gpio gpiochip2: Static allocation of GPIO base is deprecated, use dynamic allocation.
+[    0.179765] rockchip-gpio fec30000.gpio: probed /pinctrl/gpio@fec30000
+[    0.180684] gpio gpiochip3: Static allocation of GPIO base is deprecated, use dynamic allocation.
+[    0.181654] rockchip-gpio fec40000.gpio: probed /pinctrl/gpio@fec40000
+[    0.182533] gpio gpiochip4: Static allocation of GPIO base is deprecated, use dynamic allocation.
+[    0.183490] rockchip-gpio fec50000.gpio: probed /pinctrl/gpio@fec50000
+[    0.185019] /hdmi@fde80000: Fixed dependency cycle(s) with /hdmi0-con
+[    0.185660] /hdmi0-con: Fixed dependency cycle(s) with /hdmi@fde80000
+[    0.194798] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.195443] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.196035] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.196682] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.197273] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.197912] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.198503] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.199142] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.206880] ACPI: Interpreter disabled.
+[    0.211648] iommu: Default domain type: Translated
+[    0.212106] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.213278] SCSI subsystem initialized
+[    0.213905] usbcore: registered new interface driver usbfs
+[    0.214449] usbcore: registered new interface driver hub
+[    0.214962] usbcore: registered new device driver usb
+[    0.217141] mc: Linux media interface: v0.10
+[    0.217566] videodev: Linux video capture interface: v2.00
+[    0.218098] pps_core: LinuxPPS API ver. 1 registered
+[    0.218564] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.219427] PTP clock support registered
+[    0.219925] EDAC MC: Ver: 3.0.0
+[    0.220732] scmi_core: SCMI protocol bus registered
+[    0.222513] FPGA manager framework
+[    0.223607] vgaarb: loaded
+[    0.224286] clocksource: Switched to clocksource arch_sys_counter
+[    0.226462] VFS: Disk quotas dquot_6.6.0
+[    0.226984] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.228003] pnp: PnP ACPI: disabled
+[    0.235868] NET: Registered PF_INET protocol family
+[    0.236478] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.240268] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.241166] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.241932] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.243035] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    0.244682] TCP: Hash tables configured (established 32768 bind 32768)
+[    0.245375] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.246179] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    0.247305] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.247862] PCI: CLS 0 bytes, default 64
+[    0.249496] Initialise system trusted keyrings
+[    0.250086] workingset: timestamp_bits=42 max_order=20 bucket_order=0
+[    0.255488] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.296111] Key type asymmetric registered
+[    0.296511] Asymmetric key parser 'x509' registered
+[    0.296974] Asymmetric key parser 'pkcs8' registered
+[    0.297624] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[    0.298322] io scheduler mq-deadline registered
+[    0.298750] io scheduler kyber registered
+[    0.299267] io scheduler bfq registered
+[    0.323319] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.354097] dma-pl330 fea10000.dma-controller: Loaded driver for PL330 DMAC-241330
+[    0.354819] dma-pl330 fea10000.dma-controller:       DBUFF-128x8bytes Num_Chans-8 Num_Peri-32 Num_Events-16
+[    0.356594] dma-pl330 fea30000.dma-controller: Loaded driver for PL330 DMAC-241330
+[    0.357313] dma-pl330 fea30000.dma-controller:       DBUFF-128x8bytes Num_Chans-8 Num_Peri-32 Num_Events-16
+[    0.359151] dma-pl330 fed10000.dma-controller: Loaded driver for PL330 DMAC-241330
+[    0.359867] dma-pl330 fed10000.dma-controller:       DBUFF-128x8bytes Num_Chans-8 Num_Peri-32 Num_Events-16
+[    0.377906] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.380356] printk: legacy console [ttyS2] disabled
+[    0.380995] feb50000.serial: ttyS2 at MMIO 0xfeb50000 (irq = 40, base_baud = 1500000) is a 16550A
+[    0.381887] printk: legacy console [ttyS2] enabled
+[    0.381887] printk: legacy console [ttyS2] enabled
+[    0.382759] printk: legacy bootconsole [uart0] disabled
+[    0.382759] printk: legacy bootconsole [uart0] disabled
+[    0.386862] msm_serial: driver initialized
+[    0.387800] SuperH (H)SCI(F) driver initialized
+[    0.388681] STM32 USART driver initialized
+[    0.392995] arm-smmu-v3 fc900000.iommu: ias 48-bit, oas 48-bit (features 0x001c1eaf)
+[    0.394363] arm-smmu-v3 fc900000.iommu: allocated 65536 entries for cmdq
+[    0.395408] arm-smmu-v3 fc900000.iommu: allocated 32768 entries for evtq
+[    0.396378] arm-smmu-v3 fc900000.iommu: msi_domain absent - falling back to wired irqs
+[    0.398882] platform fdb50000.video-codec: Adding to iommu group 0
+[    0.400352] platform fdba0000.video-codec: Adding to iommu group 1
+[    0.401735] platform fdba4000.video-codec: Adding to iommu group 2
+[    0.403158] platform fdba8000.video-codec: Adding to iommu group 3
+[    0.404549] platform fdbac000.video-codec: Adding to iommu group 4
+[    0.405853] platform fdd90000.vop: Adding to iommu group 5
+[    0.412174] loop: module loaded
+[    0.413744] megasas: 07.734.00.00-rc1
+[    0.420732] /spi@feb20000/pmic@0: Fixed dependency cycle(s) with /spi@feb20000/pmic@0/regulators/dcdc-reg7
+[    0.421619] /spi@feb20000/pmic@0: Fixed dependency cycle(s) with /spi@feb20000/pmic@0/dvs3-null-pins
+[    0.422426] /spi@feb20000/pmic@0: Fixed dependency cycle(s) with /spi@feb20000/pmic@0/dvs2-null-pins
+[    0.423232] /spi@feb20000/pmic@0: Fixed dependency cycle(s) with /spi@feb20000/pmic@0/dvs1-null-pins
+[    0.431607] tpm_tis_spi spi4.0: 2.0 TPM (device-id 0x1B, rev-id 22)
+[    0.460239] tun: Universal TUN/TAP device driver, 1.6
+[    0.462233] thunder_xcv, ver 1.0
+[    0.462553] thunder_bgx, ver 1.0
+[    0.462858] nicpf, ver 1.0
+[    0.464876] e1000: Intel(R) PRO/1000 Network Driver
+[    0.465310] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.465835] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.466272] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.466809] igb: Intel(R) Gigabit Ethernet Network Driver
+[    0.467170] random: crng init done
+[    0.467283] igb: Copyright (c) 2007-2014 Intel Corporation.
+[    0.467309] igbvf: Intel(R) Gigabit Virtual Function Network Driver
+[    0.468644] igbvf: Copyright (c) 2009 - 2012 Intel Corporation.
+[    0.469616] sky2: driver version 1.30
+[    0.472014] VFIO - User Level meta-driver version: 0.3
+[    0.494392] xhci-hcd xhci-hcd.0.auto: xHCI Host Controller
+[    0.494893] xhci-hcd xhci-hcd.0.auto: new USB bus registered, assigned bus number 1
+[    0.495664] xhci-hcd xhci-hcd.0.auto: hcc params 0x0220fe64 hci version 0x110 quirks 0x0000808002000010
+[    0.496520] xhci-hcd xhci-hcd.0.auto: irq 52, io mem 0xfc000000
+[    0.497133] xhci-hcd xhci-hcd.0.auto: xHCI Host Controller
+[    0.497621] xhci-hcd xhci-hcd.0.auto: new USB bus registered, assigned bus number 2
+[    0.498297] xhci-hcd xhci-hcd.0.auto: Host supports USB 3.0 SuperSpeed
+[    0.499245] hub 1-0:1.0: USB hub found
+[    0.499593] hub 1-0:1.0: 1 port detected
+[    0.500089] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    0.501095] hub 2-0:1.0: USB hub found
+[    0.501440] hub 2-0:1.0: 1 port detected
+[    0.501967] xhci-hcd xhci-hcd.1.auto: xHCI Host Controller
+[    0.502462] xhci-hcd xhci-hcd.1.auto: new USB bus registered, assigned bus number 3
+[    0.503217] xhci-hcd xhci-hcd.1.auto: hcc params 0x0220fe64 hci version 0x110 quirks 0x0000808002000010
+[    0.504061] xhci-hcd xhci-hcd.1.auto: irq 53, io mem 0xfcd00000
+[    0.504669] xhci-hcd xhci-hcd.1.auto: xHCI Host Controller
+[    0.505157] xhci-hcd xhci-hcd.1.auto: new USB bus registered, assigned bus number 4
+[    0.505832] xhci-hcd xhci-hcd.1.auto: Host supports USB 3.0 SuperSpeed
+[    0.506703] hub 3-0:1.0: USB hub found
+[    0.507049] hub 3-0:1.0: 1 port detected
+[    0.507531] usb usb4: We don't know the algorithms for LPM for this host, disabling LPM.
+[    0.508522] hub 4-0:1.0: USB hub found
+[    0.508866] hub 4-0:1.0: 1 port detected
+[    0.510078] usbcore: registered new interface driver usb-storage
+[    0.514963] i2c_dev: i2c /dev entries driver
+[    0.519416] /i2s@fe470000: Fixed dependency cycle(s) with /i2c@fec90000/audio-codec@11
+[    0.520148] /i2c@fec90000/audio-codec@11: Fixed dependency cycle(s) with /i2s@fe470000
+[    0.522393] usbcore: registered new interface driver uvcvideo
+[    0.529901] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    0.531121] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.533950] sdhci: Secure Digital Host Controller Interface driver
+[    0.534498] sdhci: Copyright(c) Pierre Ossman
+[    0.536372] Synopsys Designware Multimedia Card Interface Driver
+[    0.538584] sdhci-pltfm: SDHCI platform and OF driver helper
+[    0.543774] arm-scmi arm-scmi.2.auto: Using scmi_smc_transport
+[    0.544308] arm-scmi arm-scmi.2.auto: SCMI max-rx-timeout: 30ms / max-msg-size: 104bytes / max-msg: 20
+[    0.545204] scmi_protocol scmi_dev.1: Enabled polling mode TX channel - prot_id:16
+[    0.546011] arm-scmi arm-scmi.2.auto: SCMI Notifications - Core Enabled.
+[    0.546635] arm-scmi arm-scmi.2.auto: SCMI Protocol v2.0 'rockchip:' Firmware version 0x0
+[    0.547386] arm-scmi arm-scmi.2.auto: Enabling SCMI Quirk [quirk_clock_rates_triplet_out_of_spec]
+[    0.549467] SMCCC: SOC_ID: ARCH_SOC_ID not implemented, skipping ....
+[    0.551399] usbcore: registered new interface driver usbhid
+[    0.551893] usbhid: USB HID core driver
+[    0.558196] hw perfevents: enabled with armv8_cortex_a55 PMU driver, 7 (0,8000003f) counters available
+[    0.559917] hw perfevents: enabled with armv8_cortex_a76 PMU driver, 7 (0,8000003f) counters available
+[    0.568263] NET: Registered PF_PACKET protocol family
+[    0.572967] mmc0: SDHCI controller on fe2e0000.mmc [fe2e0000.mmc] using ADMA
+[    0.575164] registered taskstats version 1
+[    0.575651] Loading compiled-in X.509 certificates
+[    0.578192] Loaded X.509 cert 'TactiQ OS development module signing key: 50868375fd908030ab0768fa6cc988a3b2476903'
+[    0.580152] Loaded X.509 cert 'TactiQ OS DEVELOPMENT IMA CA - NOT FOR PRODUCTION: cbb9dc82b901127cfb13b5c6f8e5cbfd3ddd1360'
+[    0.587071] Demotion targets for Node 0: null
+[    0.587514] Key type encrypted registered
+[    0.587888] ima: Allocated hash algorithm: sha256
+[    0.627416] sdhci-dwcmshc fe2e0000.mmc: Can't reduce the clock below 52MHz in HS200/HS400 mode
+[    0.629169] mmc0: new HS400 Enhanced strobe MMC card at address 0001
+[    0.630614] mmcblk0: mmc0:0001 DA4032 29.1 GiB
+[    0.636230] GPT:Primary header thinks Alt. header is not at the end of the disk.
+[    0.636935] GPT:17850401 != 61071359
+[    0.637269] GPT:Alternate GPT header not at the end of the disk.
+[    0.637813] GPT:17850401 != 61071359
+[    0.638145] GPT: Use GNU Parted to correct GPT errors.
+[    0.638641]  mmcblk0: p1 p2 p3 p4 p5
+[    0.640793] mmcblk0boot0: mmc0:0001 DA4032 4.00 MiB
+[    0.643617] mmcblk0boot1: mmc0:0001 DA4032 4.00 MiB
+[    0.646407] mmcblk0rpmb: mmc0:0001 DA4032 16.0 MiB, chardev (508:0)
+[    0.646842] ima: No architecture policies found
+[    0.647425] evm: Initialising EVM extended attributes:
+[    0.647880] evm: security.selinux
+[    0.648176] evm: security.SMACK64 (disabled)
+[    0.648568] evm: security.SMACK64EXEC (disabled)
+[    0.648976] evm: security.SMACK64TRANSMUTE (disabled)
+[    0.649422] evm: security.SMACK64MMAP (disabled)
+[    0.649829] evm: security.apparmor (disabled)
+[    0.650215] evm: security.ima
+[    0.650479] evm: security.capability
+[    0.650796] evm: HMAC attrs: 0x1
+[    0.713322] rockchip-pm-domain fd8d8000.power-management:power-controller: Failed to create device link (0x180) with supplier spi2.0 for /power-management@fd8d8000/power-controller/power-domain@12
+[    0.732408] fan53555-regulator 0-0042: FAN53555 Option[10] Rev[1] Detected!
+[    0.733136] fan53555-regulator 2-0042: FAN53555 Option[10] Rev[1] Detected!
+[    0.733636] fan53555-regulator 0-0043: FAN53555 Option[10] Rev[1] Detected!
+[    0.740539] dwmmc_rockchip fe2c0000.mmc: IDMAC supports 32-bit address mode.
+[    0.741239] dwmmc_rockchip fe2c0000.mmc: Using internal DMA controller.
+[    0.741846] dwmmc_rockchip fe2c0000.mmc: Version ID is 270a
+[    0.742408] dwmmc_rockchip fe2c0000.mmc: DW MMC controller at irq 80,32 bit host data width,256 deep fifo
+[    0.744064] dwmmc_rockchip fe2c0000.mmc: Got CD GPIO
+[    0.748071] rockchip-dw-pcie a41000000.pcie: host bridge /pcie@fe190000 ranges:
+[    0.748807] rockchip-dw-pcie a41000000.pcie:       IO 0x00f4100000..0x00f41fffff -> 0x00f4100000
+[    0.749629] rockchip-dw-pcie a41000000.pcie:      MEM 0x00f4200000..0x00f4ffffff -> 0x00f4200000
+[    0.750435] rockchip-dw-pcie a41000000.pcie:      MEM 0x0a00000000..0x0a3fffffff -> 0x0a00000000
+[    0.751465] rockchip-dw-pcie a41000000.pcie: iATU: unroll T, 8 ob, 8 ib, align 64K, limit 8G
+[    0.756562] mmc_host mmc1: Bus speed (slot 0) = 400000Hz (slot req 400000Hz, actual 400000HZ div = 0)
+[    1.816396] rockchip-dw-pcie a41000000.pcie: Phy link never came up
+[    1.817340] rockchip-dw-pcie a41000000.pcie: PCI host bridge to bus 0004:40
+[    1.817988] pci_bus 0004:40: root bus resource [bus 40-4f]
+[    1.818499] pci_bus 0004:40: root bus resource [io  0x0000-0xfffff] (bus address [0xf4100000-0xf41fffff])
+[    1.819363] pci_bus 0004:40: root bus resource [mem 0xf4200000-0xf4ffffff]
+[    1.819989] pci_bus 0004:40: root bus resource [mem 0xa00000000-0xa3fffffff]
+[    1.820700] pci 0004:40:00.0: [1d87:3588] type 01 class 0x060400 PCIe Root Port
+[    1.821389] pci 0004:40:00.0: ROM [mem 0x00000000-0x0000ffff pref]
+[    1.821956] pci 0004:40:00.0: PCI bridge to [bus 01-ff]
+[    1.822442] pci 0004:40:00.0:   bridge window [io  0x0000-0x0fff]
+[    1.823001] pci 0004:40:00.0:   bridge window [mem 0x00000000-0x000fffff]
+[    1.823625] pci 0004:40:00.0:   bridge window [mem 0x00000000-0x000fffff 64bit pref]
+[    1.824410] pci 0004:40:00.0: supports D1 D2
+[    1.824808] pci 0004:40:00.0: PME# supported from D0 D1 D3hot
+[    1.826617] pci 0004:40:00.0: Adding to iommu group 6
+[    1.834794] pci 0004:40:00.0: Primary bus is hard wired to 0
+[    1.835324] pci 0004:40:00.0: bridge configuration invalid ([bus 01-ff]), reconfiguring
+[    1.836445] pci_bus 0004:41: busn_res: [bus 41-4f] end is updated to 41
+[    1.837082] pci 0004:40:00.0: ROM [mem 0xf4200000-0xf420ffff pref]: assigned
+[    1.837731] pci 0004:40:00.0: PCI bridge to [bus 41]
+[    1.838198] pci_bus 0004:40: resource 4 [io  0x0000-0xfffff]
+[    1.838719] pci_bus 0004:40: resource 5 [mem 0xf4200000-0xf4ffffff]
+[    1.839291] pci_bus 0004:40: resource 6 [mem 0xa00000000-0xa3fffffff]
+[    1.844042] pcieport 0004:40:00.0: PME: Signaling with IRQ 92
+[    1.845297] pcieport 0004:40:00.0: AER: enabled with IRQ 93
+[    1.855828] ehci-platform fc800000.usb: EHCI Host Controller
+[    1.856403] ehci-platform fc800000.usb: new USB bus registered, assigned bus number 5
+[    1.857268] ehci-platform fc800000.usb: irq 94, io mem 0xfc800000
+[    1.860061] ehci-platform fc880000.usb: EHCI Host Controller
+[    1.860123] ohci-platform fc840000.usb: Generic Platform OHCI controller
+[    1.860637] ehci-platform fc880000.usb: new USB bus registered, assigned bus number 6
+[    1.861186] ohci-platform fc840000.usb: new USB bus registered, assigned bus number 7
+[    1.861995] ehci-platform fc880000.usb: irq 95, io mem 0xfc880000
+[    1.862420] ohci-platform fc8c0000.usb: Generic Platform OHCI controller
+[    1.862431] ohci-platform fc8c0000.usb: new USB bus registered, assigned bus number 8
+[    1.862498] ohci-platform fc8c0000.usb: irq 97, io mem 0xfc8c0000
+[    1.862601] ohci-platform fc840000.usb: irq 96, io mem 0xfc840000
+[    1.867067] cpufreq: cpufreq_policy_online: CPU0: Running at unlisted initial frequency: 816000 kHz, changing to: 1008000 kHz
+[    1.868341] cpu cpu0: EM: created perf domain
+[    1.868395] ehci-platform fc800000.usb: USB 2.0 started, EHCI 1.00
+[    1.870113] hub 5-0:1.0: USB hub found
+[    1.870491] hub 5-0:1.0: 1 port detected
+[    1.872500] cpufreq: cpufreq_policy_online: CPU4: Running at unlisted initial frequency: 816000 kHz, changing to: 1200000 kHz
+[    1.873690] cpu cpu4: EM: created perf domain
+[    1.878145] cpufreq: cpufreq_policy_online: CPU6: Running at unlisted initial frequency: 816000 kHz, changing to: 1200000 kHz
+[    1.879287] cpu cpu6: EM: created perf domain
+[    1.880353] ehci-platform fc880000.usb: USB 2.0 started, EHCI 1.00
+[    1.880409] device-mapper: init: waiting for all devices to be available before creating mapped devices
+[    1.881123] hub 6-0:1.0: USB hub found
+[    1.882059] hub 6-0:1.0: 1 port detected
+[    1.920733] hub 8-0:1.0: USB hub found
+[    1.921085] hub 8-0:1.0: 1 port detected
+[    1.924572] hub 7-0:1.0: USB hub found
+[    1.924916] hub 7-0:1.0: 1 port detected
+[    1.925754] device-mapper: verity: sha256 using "sha256-lib"
+[    1.926871] device-mapper: ioctl: dm-0 (rootfs) is ready
+[    1.927542] Lockdown: swapper/0: hibernation is restricted; see man kernel_lockdown.7
+[    1.928267] clk: Disabling unused clocks
+[    1.929156] PM: genpd: Disabling unused power domains
+[    1.929948] dw-apb-uart feb50000.serial: forbid DMA for kernel console
+[    1.946138] EXT4-fs (dm-0): mounted filesystem 5e2f0d7a-1c3b-4f6e-9a8d-2b7c4e1f0a93 ro with ordered data mode. Quota mode: none.
+[    1.947186] VFS: Mounted root (ext4 filesystem) readonly on device 253:0.
+[    1.948090] devtmpfs: mounted
+[    1.950641] integrity: Loading X.509 certificate: /etc/keys/x509_ima.der
+[    1.951738] integrity: Loaded X.509 cert 'TactiQ OS DEVELOPMENT IMA Signer - NOT FOR PRODUCTION: a6922267259c91b678d888e98a74f7a1cc67b774'
+[    1.953521] Freeing unused kernel memory: 3136K
+[    1.976483] Run /sbin/init as init process
+[    2.092014] audit: type=1404 audit(2.076:2): enforcing=1 old_enforcing=0 auid=4294967295 ses=4294967295 enabled=1 old-enabled=1 lsm=selinux res=1
+[    2.116376] usb 5-1: new high-speed USB device number 2 using ehci-platform
+[    2.150340] SELinux:  policy capability network_peer_controls=1
+[    2.150876] SELinux:  policy capability open_perms=1
+[    2.151313] SELinux:  policy capability extended_socket_class=1
+[    2.151831] SELinux:  policy capability always_check_network=0
+[    2.152363] SELinux:  policy capability cgroup_seclabel=1
+[    2.152835] SELinux:  policy capability nnp_nosuid_transition=1
+[    2.153351] SELinux:  policy capability genfs_seclabel_symlinks=0
+[    2.153884] SELinux:  policy capability ioctl_skip_cloexec=0
+[    2.154379] SELinux:  policy capability userspace_initial_context=0
+[    2.154926] SELinux:  policy capability netlink_xperm=0
+[    2.155382] SELinux:  policy capability netif_wildcard=0
+[    2.155847] SELinux:  policy capability genfs_seclabel_wildcard=0
+[    2.156384] SELinux:  policy capability functionfs_seclabel=0
+[    2.215736] audit: type=1403 audit(2.200:3): auid=4294967295 ses=4294967295 lsm=selinux res=1
+[    2.220036] systemd[1]: Successfully loaded SELinux policy in 128.602ms.
+[    2.223266] audit: type=1807 audit(2.208:4): action=dont_appraise fsmagic=0x9fa0 res=1
+[    2.223427] systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    2.223961] audit: type=1807 audit(2.208:5): action=dont_appraise fsmagic=0x62656572 res=1
+[    2.224680] ima: policy update completed
+[    2.225370] audit: type=1807 audit(2.208:6): action=dont_appraise fsmagic=0x64626720 res=1
+[    2.226454] audit: type=1807 audit(2.208:7): action=dont_appraise fsmagic=0x01021994 func=FILE_CHECK res=1
+[    2.227297] audit: type=1807 audit(2.208:8): action=dont_appraise fsmagic=0x858458f6 func=FILE_CHECK res=1
+[    2.228140] audit: type=1807 audit(2.208:9): action=dont_appraise fsmagic=0x1cd1 res=1
+[    2.228843] audit: type=1807 audit(2.208:10): action=dont_appraise fsmagic=0x42494e4d res=1
+[    2.262037] hub 5-1:1.0: USB hub found
+[    2.262608] hub 5-1:1.0: 4 ports detected
+[    2.279647] systemd[1]: System time advanced to built-in epoch: Fri 2026-11-27 00:00:00 UTC
++q6E616D65[    2.644361] usb 5-1.1: new high-speed USB device number 3 using ehci-platform
+[    2.719868] NET: Registered PF_INET6 protocol family
+[    2.720910] Segment Routing with IPv6
+[    2.721248] In-situ OAM (IOAM) with IPv6
+[    2.849502] systemd[1]: Relabeled /dev/, /dev/shm/, /run/ in 7.518ms.
+[    2.862515] usb-storage 5-1.1:1.0: USB Mass Storage device detected
+[    2.863323] scsi host0: usb-storage 5-1.1:1.0
+[    2.872402] systemd[1]: systemd 259.5 running in system mode (+PAM +AUDIT +SELINUX -APPARMOR +IMA +IPE -SMACK +SECCOMP -GCRYPT -GNUTLS +OPENSSL +ACL +BLKID -CURL -ELFUTILS -FIDO2 -IDN2 -IDN +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK -PCRE2 -PWQUALITY -P11KIT -QRENCODE +TPM2 -BZIP2 -LZ4 -XZ -ZLIB +ZSTD -BPF_FRAMEWORK -BTF -XKBCOMMON +UTMP -SYSVINIT -LIBARCHIVE)
+[    2.875295] systemd[1]: Detected architecture arm64.
+
+Welcome to TactiQ OS 2.1.0 (hardened-edge)!
+
+[    2.886172] systemd[1]: Initializing machine ID from SMBIOS/DMI UUID.
+[    2.886864] systemd[1]: Installed transient '/etc/machine-id' file.
+[    2.888746] systemd[1]: Hostname set to <tactiq-rock5a>.
+[    2.929741] systemd[1]: Using hardware watchdog /dev/watchdog0: 'Synopsys DesignWare Watchdog', version 0.
+[    2.930604] systemd[1]: Watchdog running with a hardware timeout of 1min 29s.
+[    3.364948] systemd[1]: Queued start job for default target Multi-User System.
+[    3.395272] systemd[1]: Created slice Slice /system/getty.
+[  OK  ] Created slice Slice /system/getty.
+[    3.397827] systemd[1]: Created slice Slice /system/modprobe.
+[  OK  ] Created slice Slice /system/modprobe.
+[    3.405254] systemd[1]: Created slice Slice /system/serial-getty.
+[  OK  ] Created slice Slice /system/serial-getty.
+[    3.413048] systemd[1]: Created slice User and Session Slice.
+[  OK  ] Created slice User and Session Slice.
+[    3.414476] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Started Dispatch Password Requests to Console Directory Watch.
+[    3.420546] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+[  OK  ] Started Forward Password Requests to Wall Directory Watch.
+[    3.428446] systemd[1]: Expecting device /dev/disk/by-partlabel/data...
+         Expecting device /dev/disk/by-partlabel/data...
+[    3.429789] systemd[1]: Expecting device /dev/ttyS2...
+         Expecting device /dev/ttyS2...
+[    3.436432] systemd[1]: Reached target Local Encrypted Volumes.
+[  OK  ] Reached target Local Encrypted Volumes.
+[    3.444439] systemd[1]: Reached target Local Integrity Protected Volumes.
+[  OK  ] Reached target Local Integrity Protected Volumes.
+[    3.452447] systemd[1]: Reached target Path Units.
+[  OK  ] Reached target Path Units.
+[    3.460431] systemd[1]: Reached target Remote Encrypted Volumes.
+[  OK  ] Reached target Remote Encrypted Volumes.
+[    3.468436] systemd[1]: Reached target Remote File Systems.
+[  OK  ] Reached target Remote File Systems.
+[    3.469706] systemd[1]: Reached target Remote Integrity Protected Volumes.
+[  OK  ] Reached target Remote Integrity Protected Volumes.
+[    3.476423] systemd[1]: Reached target Remote Verity Protected Volumes.
+[  OK  ] Reached target Remote Verity Protected Volumes.
+[    3.484428] systemd[1]: Reached target Slice Units.
+[  OK  ] Reached target Slice Units.
+[    3.492439] systemd[1]: Reached target Swaps.
+[  OK  ] Reached target Swaps.
+[    3.500435] systemd[1]: Reached target System Time Set.
+[  OK  ] Reached target System Time Set.
+[    3.508439] systemd[1]: Reached target Local Verity Protected Volumes.
+[  OK  ] Reached target Local Verity Protected Volumes.
+[    3.519611] systemd[1]: Listening on Syslog Socket.
+[  OK  ] Listening on Syslog Socket.
+[    3.526991] systemd[1]: Listening on Query the User Interactively for a Password.
+[  OK  ] Listening on Query the User Interactively for a Password.
+[    3.538308] systemd[1]: Listening on Credential Encryption/Decryption.
+[  OK  ] Listening on Credential Encryption/Decryption.
+[    3.547622] systemd[1]: Listening on Factory Reset Management.
+[  OK  ] Listening on Factory Reset Management.
+[    3.571139] systemd[1]: Listening on Journal Audit Socket.
+[  OK  ] Listening on Journal Audit Socket.
+[    3.576642] systemd[1]: Listening on Journal Socket (/dev/log).
+[  OK  ] Listening on Journal Socket (/dev/log).
+[    3.584765] systemd[1]: Listening on Journal Sockets.
+[  OK  ] Listening on Journal Sockets.
+[    3.588784] systemd[1]: Listening on Console Output Muting Service Socket.
+[  OK  ] Listening on Console Output Muting Service Socket.
+[    3.597203] systemd[1]: Listening on Network Management Resolve Hook Socket.
+[  OK  ] Listening on Network Management Resolve Hook Socket.
+[    3.605146] systemd[1]: Listening on Network Management Varlink Socket.
+[  OK  ] Listening on Network Management Varlink Socket.
+[    3.612859] systemd[1]: Listening on Network Management Netlink Socket.
+[  OK  ] Listening on Network Management Netlink Socket.
+[    3.620460] systemd[1]: TPM PCR Measurements skipped, unmet condition check ConditionSecurity=tpm2
+[    3.621286] systemd[1]: Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=tpm2
+[    3.625774] systemd[1]: Listening on Disk Repartitioning Service Socket.
+[  OK  ] Listening on Disk Repartitioning Service Socket.
+[    3.633060] systemd[1]: Listening on Resolve Monitor Varlink Socket.
+[  OK  ] Listening on Resolve Monitor Varlink Socket.
+[    3.640678] systemd[1]: Listening on Resolve Service Varlink Socket.
+[  OK  ] Listening on Resolve Service Varlink Socket.
+[    3.651146] systemd[1]: Listening on udev Control Socket.
+[  OK  ] Listening on udev Control Socket.
+[    3.656819] systemd[1]: Listening on udev Kernel Socket.
+[  OK  ] Listening on udev Kernel Socket.
+[    3.658403] systemd[1]: Listening on udev Varlink Socket.
+[  OK  ] Listening on udev Varlink Socket.
+[    3.664933] systemd[1]: Listening on User Database Manager Socket.
+[  OK  ] Listening on User Database Manager Socket.
+[    3.684444] systemd[1]: Mounting Huge Pages File System...
+         Mounting Huge Pages File System...
+[    3.694470] systemd[1]: Mounting POSIX Message Queue File System...
+         Mounting POSIX Message Queue File System...
+[    3.702607] systemd[1]: Mounting Kernel Debug File System...
+         Mounting Kernel Debug File System...
+[    3.708618] systemd[1]: Kernel Trace File System skipped, unmet condition check ConditionPathExists=/sys/kernel/tracing
+[    3.710251] systemd[1]: tmp.mount: x-systemd.graceful-option=usrquota specified, but option is not available, suppressing.
+[    3.718155] systemd[1]: Mounting Temporary Directory /tmp...
+         Mounting Temporary Directory /tmp...
+[    3.724645] systemd[1]: Create List of Static Device Nodes skipped, unmet condition check ConditionFileNotEmpty=/lib/modules/6.18.54-yocto-standard-00167-ga95c9071bd51/modules.devname
+[    3.726179] systemd[1]: Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+[    3.729057] systemd[1]: Mounting Kernel Configuration File System...
+         Mounting Kernel Configuration File System...
+[    3.732079] systemd[1]: Starting Load Kernel Module drm...
+         Starting Load Kernel Module drm...
+[    3.742578] systemd[1]: Starting Load Kernel Module fuse...
+         Starting Load Kernel Module fuse...
+[    3.748450] systemd[1]: Clear SysFail Entry If The Boot Is Successful skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/LoaderEntrySysFail-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+[    3.750102] systemd[1]: Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[    3.755865] systemd[1]: Starting Journal Service...
+         Starting Journal Service...
+[    3.757601] systemd[1]: Load Kernel Modules skipped, no trigger condition checks were met.
+[    3.760198] systemd[1]: Starting Generate Network Units from Kernel Command Line...
+         Starting Generate Network Units from Kernel Command Line...
+[    3.772444] systemd[1]: TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=tpm2
+[    3.772530] systemd[1]: TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=tpm2
+[    3.776411] systemd[1]: Starting Remount Root and Kernel File Systems...
+         Starting Remount Root and Kernel File Systems...
+[    3.791428] systemd[1]: Starting Apply Kernel Variables...
+         Starting Apply Kernel Variables...
+[    3.798307] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+         Starting Create Static Device Nodes in /dev gracefully...
+[    3.804413] systemd[1]: Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=tpm2
+[    3.807094] systemd[1]: Starting Load udev Rules from Credentials...
+         Starting Load udev Rules from Credentials...
+[    3.820023] systemd[1]: Starting Coldplug All udev Devices...
+         Starting Coldplug All udev Devices...
+[    3.836412] EXT4-fs (dm-0): re-mounted 5e2f0d7a-1c3b-4f6e-9a8d-2b7c4e1f0a93.
+[    3.843546] systemd[1]: Mounted Huge Pages File System.
+[  OK  ] Mounted Huge Pages File System.
+[    3.851752] systemd-journald[165]: Collecting audit messages is enabled.
+[  OK  ] Mounted POSIX Message Queue File System.
+[  OK  ] Mounted Kernel Debug File System.
+[  OK  ] Mounted Temporary Directory /tmp.
+[  OK  ] Mounted Kernel Configuration File System.
+[  OK  ] Started Journal Service.
+[  OK  ] Finished Load Kernel Module drm.
+[  OK  ] Finished Load Kernel Module fuse.
+[  OK  ] Finished Generate Network Units from Kernel Command Line.
+[  OK  ] Finished Remount Root and Kernel File Systems.
+[  OK  ] Finished Apply Kernel Variables.
+[  OK  ] Finished Create Static Device Nodes in /dev gracefully.
+[  OK  ] Finished Load udev Rules from Credentials.
+         Starting Network Name Resolution...
+         Starting Create Static Device Nodes in /dev...
+         Starting User Database Manager...
+[  OK  ] Finished Create Static Device Nodes in /dev.
+[  OK  ] Reached target Preparation for Local File Systems.
+         Starting Rule-based Manager for Device Events and Files...
+[  OK  ] Started User Database Manager.
+[  OK  ] Started Rule-based Manager for Device Events and Files.
+[  OK  ] Started Network Name Resolution.
+[  OK  ] Reached target Host and Network Name Lookups.
+[  OK  ] Finished Coldplug All udev Devices.
+[  OK  ] Found device /dev/ttyS2.
+         Expecting device /dev/tpm0...
+[  OK  ] Found device /dev/disk/by-partlabel/data.
+[  OK  ] Found device /dev/tpm0.
+[  OK  ] Reached target Trusted Platform Module.
+         Starting Virtual Console Setup...
+         Mounting TactiQ data partition (vault, p5)...
+         Mounting /var/volatile...
+[  OK  ] Finished Virtual Console Setup.
+[  OK  ] Mounted /var/volatile.
+         Starting Bind mount volatile /var/cache...
+         Starting Bind mount volatile /var/lib...
+         Starting Bind mount volatile /var/spool...
+         Starting Bind mount volatile /srv...
+[  OK  ] Mounted TactiQ data partition (vault, p5).
+         Starting TactiQ Level 0 logging (data layout, crash-record recovery)...
+[  OK  ] Finished Bind mount volatile /srv.
+[  OK  ] Finished Bind mount volatile /var/spool.
+[  OK  ] Finished Bind mount volatile /var/cache.
+[  OK  ] Finished TactiQ Level 0 logging (data layout, crash-record recovery).
+[  OK  ] Finished Bind mount volatile /var/lib.
+[  OK  ] Reached target Local File Systems.
+[  OK  ] Listening on Boot Entries Service Socket.
+         Mounting Persistent audit log on the TactiQ data partition...
+         Mounting Persistent journal on the TactiQ data partition...
+         Starting Automatic Boot Loader Update...
+         Starting Load/Save OS Random Seed...
+         Starting Load JSON user/group Records from Credentials...
+         Starting Generate fw_env.config for the boot medium in use...
+[  OK  ] Mounted Persistent audit log on the TactiQ data partition.
+[  OK  ] Mounted Persistent journal on the TactiQ data partition.
+[  OK  ] Finished Automatic Boot Loader Update.
+         Starting Flush Journal to Persistent Storage...
+[  OK  ] Finished Load JSON user/group Records from Credentials.
+[  OK  ] Finished Load/Save OS Random Seed.
+[  OK  ] Finished Generate fw_env.config for the boot medium in use.
+[  OK  ] Finished Flush Journal to Persistent Storage.
+         Starting Create System Files and Directories...
+[  OK  ] Finished Create System Files and Directories.
+         Starting Security Audit Logging Service...
+[  OK  ] Started Security Audit Logging Service.
+         Starting Load Audit Rules...
+         Starting Record System Boot/Shutdown in UTMP...
+[  OK  ] Finished Load Audit Rules.
+[  OK  ] Finished Record System Boot/Shutdown in UTMP.
+[  OK  ] Reached target System Initialization.
+[  OK  ] Started Daily Cleanup of Temporary Directories.
+[  OK  ] Started Refresh the IMA list copy for the TactiQ attestation agent.
+[  OK  ] Reached target Boot Completion Check.
+[  OK  ] Reached target Timer Units.
+[  OK  ] Listening on D-Bus System Message Bus Socket.
+[  OK  ] Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+         Starting sshd.socket...
+[  OK  ] Listening on Hostname Service Socket.
+[  OK  ] Listening on User Login Management Varlink Socket.
+         Starting RAUC Good-marking Service...
+[  OK  ] Listening on sshd.socket.
+[  OK  ] Reached target Socket Units.
+[  OK  ] Reached target Basic System.
+[  OK  ] Started Kernel Logging Service.
+[  OK  ] Started System Logging Service.
+         Starting NTP client/server...
+         Starting Prepare TactiQ data partition layout...
+         Starting D-Bus System Message Bus...
+         Starting IPv6 Packet Filtering Framework...
+         Starting IPv4 Packet Filtering Framework...
+         Starting User Login Management...
+         Starting OpenSSH Key Generation...
+[  OK  ] Started NTP client/server.
+[  OK  ] Started User Login Management.
+[  OK  ] Finished IPv6 Packet Filtering Framework.
+[  OK  ] Finished IPv4 Packet Filtering Framework.
+[  OK  ] Reached target Preparation for Network.
+         Starting Network Management...
+[  OK  ] Started D-Bus System Message Bus.
+[  OK  ] Finished OpenSSH Key Generation.
+         Starting RAUC Update Service...
+[  OK  ] Started RAUC Update Service.
+[  OK  ] Started Network Management.
+[  OK  ] Reached target Network.
+         Starting Enable Persistent Storage in systemd-networkd...
+         Starting Permit User Sessions...
+[  OK  ] Finished RAUC Good-marking Service.
+[  OK  ] Finished Enable Persistent Storage in systemd-networkd.
+[  OK  ] Finished Permit User Sessions.
+[  OK  ] Started Getty on tty1.
+[  OK  ] Started Serial Getty on ttyS2.
+[  OK  ] Reached target Login Prompts.
+[  OK  ] Finished Prepare TactiQ data partition layout.
+         Starting Load TactiQ audit rules for the data partition...
+         Starting TactiQ: apply site network permission to tactiq-agent...
+[  OK  ] Finished Load TactiQ audit rules for the data partition.
+[  OK  ] Finished TactiQ: apply site network permission to tactiq-agent.
+         Starting TactiQ Attestation Agent...
+[  OK  ] Started TactiQ Attestation Agent.
+[  OK  ] Started TactiQ agent stop service (extAuthz for agentgateway).
+[  OK  ] Started agentgateway MCP/A2A traffic mediation (in-perimeter).
+[  OK  ] Reached target Multi-User System.
++q6E616D65
+TactiQ OS 2.1.0 tactiq-rock5a ttyS2
+
+Type 'root' to login with superuser privileges (no password will be asked).
+
+tactiq-rock5a login: root
+
+  ▀▀▀▀▀▀▀▀▀▀▀▄   release  TactiQ OS v2.1.0-rc15 (tactiq-image-dev)
+     █  █    █   board    Radxa ROCK 5A
+     █  █    █   slot     A
+     █  █   ▄█   root     dm-verity, dm-0 "rootfs" (as booted)
+     ▀   ▀▀▀▀▄   selinux  enforcing
+                 ima      policy: measure 8, appraise 4, 167 entries measured
+                 tpm      present, TPM 2.0, IFX, firmware 7.87.19691.2
+                 pcr 0-9  sha256 831db61d85f6...5e2135da6cd6
+                 agent    active, envelopes: 2880 complete
+
+  Reported by this device. Check it from outside with VERIFY-L3 for v2.1.0-rc15
+  and the signed release set; this screen is not a verification.
+
+root@tactiq-rock5a:~# lsblk -o NAME,SIZE,LABEL | grep -v mmcblk
+NAME          SIZE LABEL
+sda           3.6G
+`-sda1        3.6G QUMO DISK
+root@tactiq-rock5a:~# mkdir -p /run/usb; mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# df -h /run/usb
+Filesystem                Size      Used Available Use% Mounted on
+/dev/sda1                 3.6G      1.8G      1.8G  51% /run/usb
+root@tactiq-rock5a:~# mkdir -p /run/usb/one-image-20261212
+root@tactiq-rock5a:~# cp /data/tactiq/audit/run-20261212/* /run/usb/one-image-20261212/
+root@tactiq-rock5a:~# sha256sum /data/tactiq/audit/run-20261212/* /run/usb/one-image-20261212/*
+7533944022235cecceac8a245457b2a3e1a245a99a9442bf442815c8e5ce7da2  /data/tactiq/audit/run-20261212/138747576320.attest
+6684c6c91080732116564ba21ebe9eb98d198dd737872e4b3e04e7c5b71fe364  /data/tactiq/audit/run-20261212/138747576320.bundle
+19e04fc1730bdf20a183527026bdbccfbc6d680a4132a36251a9cd5419eee411  /data/tactiq/audit/run-20261212/138747576320.msg
+78b111b73dbc599320db3c10fa0ad44c2e0b5b069c4979d2c2d692774313e14b  /data/tactiq/audit/run-20261212/138747576320.sig
+2a71fb866f89c727f112be02eb014fc7e4e89f031562ee21bdc62492862b4891  /data/tactiq/audit/run-20261212/138747576320.tag
+7305eb2f5c44527681eefff026fcfbd86a98ecbe0565a2b12c721ecd3d4a04bd  /data/tactiq/audit/run-20261212/ak.pub
+b49249b5f4c12757b32512e04b771edd1e4bf8de2db9ba5cbd0885e6b4b39386  /data/tactiq/audit/run-20261212/boot.bios.log
+599a280d2902f6eeb98d27e5a028feed191377e93c63d4387a1a8737523d21db  /data/tactiq/audit/run-20261212/device_id
+a2e2a4e49d90cdced233ff3c8ecd12cc4fe4e921b949230e133b8a5506dba1d0  /data/tactiq/audit/run-20261212/ima-r0000000548.bin
+03e9ad9b226afe637bc40b87846f508df297cf820131388dfd72241116a8be23  /data/tactiq/audit/run-20261212/s1.tqsr
+f845c7390245e559ebd3901028d8943f1c84cc05e5f477eca433dbd33a0b989d  /data/tactiq/audit/run-20261212/tactiq-release
+7533944022235cecceac8a245457b2a3e1a245a99a9442bf442815c8e5ce7da2  /run/usb/one-image-20261212/138747576320.attest
+6684c6c91080732116564ba21ebe9eb98d198dd737872e4b3e04e7c5b71fe364  /run/usb/one-image-20261212/138747576320.bundle
+19e04fc1730bdf20a183527026bdbccfbc6d680a4132a36251a9cd5419eee411  /run/usb/one-image-20261212/138747576320.msg
+78b111b73dbc599320db3c10fa0ad44c2e0b5b069c4979d2c2d692774313e14b  /run/usb/one-image-20261212/138747576320.sig
+2a71fb866f89c727f112be02eb014fc7e4e89f031562ee21bdc62492862b4891  /run/usb/one-image-20261212/138747576320.tag
+7305eb2f5c44527681eefff026fcfbd86a98ecbe0565a2b12c721ecd3d4a04bd  /run/usb/one-image-20261212/ak.pub
+b49249b5f4c12757b32512e04b771edd1e4bf8de2db9ba5cbd0885e6b4b39386  /run/usb/one-image-20261212/boot.bios.log
+599a280d2902f6eeb98d27e5a028feed191377e93c63d4387a1a8737523d21db  /run/usb/one-image-20261212/device_id
+a2e2a4e49d90cdced233ff3c8ecd12cc4fe4e921b949230e133b8a5506dba1d0  /run/usb/one-image-20261212/ima-r0000000548.bin
+03e9ad9b226afe637bc40b87846f508df297cf820131388dfd72241116a8be23  /run/usb/one-image-20261212/s1.tqsr
+f845c7390245e559ebd3901028d8943f1c84cc05e5f477eca433dbd33a0b989d  /run/usb/one-image-20261212/tactiq-release
+root@tactiq-rock5a:~# sync
+root@tactiq-rock5a:~# umount /run/usb
+root@tactiq-rock5a:~# poweroff
+         Stopping Session c1 of User root...
+[  OK  ] Removed slice Slice /system/modprobe.
+[  OK  ] Stopped target Multi-User System.
+[  OK  ] Stopped target Login Prompts.
+[  OK  ] Stopped target Host and Network Name Lookups.
+[  OK  ] Stopped target Remote Encrypted Volumes.
+[  OK  ] Stopped target Remote Integrity Protected Volumes.
+[  OK  ] Stopped target Remote Verity Protected Volumes.
+[  OK  ] Stopped target System Time Set.
+[  OK  ] Stopped target Timer Units.
+[  OK  ] Stopped Daily Cleanup of Temporary Directories.
+[  OK  ] Stopped Refresh the IMA list copy for the TactiQ attestation agent.
+[  OK  ] Stopped target Trusted Platform Module.
+         Stopping agentgateway MCP/A2A traffic mediation (in-perimeter)...
+         Stopping Kernel Logging Service...
+         Stopping System Logging Service...
+         Stopping NTP client/server...
+         Stopping Getty on tty1...
+[  OK  ] Stopped RAUC Good-marking Service.
+[  OK  ] Stopped target Boot Completion Check.
+         Stopping RAUC Update Service...
+         Stopping Serial Getty on ttyS2...
+         Stopping Enable Persistent Storage in systemd-networkd...
+         Stopping Load/Save OS Random Seed...
+[  OK  ] Stopped Load udev Rules from Credentials.
+[  OK  ] Stopped Load TactiQ audit rules for the data partition.
+[  OK  ] Stopped OpenSSH Key Generation.
+[  OK  ] Stopped Kernel Logging Service.
+[  OK  ] Stopped System Logging Service.
+[  OK  ] Stopped NTP client/server.
+[  OK  ] Stopped RAUC Update Service.
+[  OK  ] Stopped Getty on tty1.
+[  OK  ] Stopped Serial Getty on ttyS2.
+                                                                                                                                                                                            [  OK  ] Stopped agentgateway MCP/A2A traffic mediation (in-perimeter).
+[  OK  ] Stopped Session c1 of User root.
+[  OK  ] Removed slice Slice /system/getty.
+[  OK  ] Removed slice Slice /system/serial-getty.
+         Stopping Permit User Sessions...
+[  OK  ] Stopped Generate fw_env.config for the boot medium in use.
+         Stopping TactiQ agent stop service (extAuthz for agentgateway)...
+         Stopping User Manager for UID 0...
+[  OK  ] Stopped TactiQ agent stop service (extAuthz for agentgateway).
+[  OK  ] Stopped Enable Persistent Storage in systemd-networkd.
+[  OK  ] Stopped Load/Save OS Random Seed.
+[  OK  ] Stopped Permit User Sessions.
+[  OK  ] Stopped User Manager for UID 0.
+[  OK  ] Stopped target Network.
+[  OK  ] Stopped target Remote File Systems.
+         Stopping Network Management...
+[  OK  ] Stopped Load JSON user/group Records from Credentials.
+         Stopping TactiQ Attestation Agent...
+         Stopping User Runtime Directory /run/user/0...
+[  OK  ] Stopped Network Management.
+[  OK  ] Stopped TactiQ Attestation Agent.
+[  OK  ] Stopped target Preparation for Network.
+[  OK  ] Stopped IPv6 Packet Filtering Framework.
+[  OK  ] Stopped IPv4 Packet Filtering Framework.
+[  OK  ] Stopped Generate Network Units from Kernel Command Line.
+[  OK  ] Stopped TactiQ: apply site network permission to tactiq-agent.
+[  OK  ] Stopped Prepare TactiQ data partition layout.
+[  OK  ] Unmounted /run/user/0.
+[  OK  ] Stopped User Runtime Directory /run/user/0.
+[  OK  ] Removed slice User Slice of UID 0.
+         Stopping D-Bus System Message Bus...
+         Stopping User Login Management...
+[  OK  ] Stopped D-Bus System Message Bus.
+[  OK  ] Stopped User Login Management.
+[  OK  ] Stopped target Basic System.
+[  OK  ] Stopped target Path Units.
+[  OK  ] Stopped target Slice Units.
+[  OK  ] Removed slice User and Session Slice.
+[  OK  ] Stopped target Socket Units.
+[  OK  ] Closed D-Bus System Message Bus Socket.
+[  OK  ] Closed OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+[  OK  ] Closed sshd.socket.
+[  OK  ] Closed Syslog Socket.
+[  OK  ] Closed Hostname Service Socket.
+[  OK  ] Closed User Login Management Varlink Socket.
+[  OK  ] Stopped target System Initialization.
+[  OK  ] Stopped target Local Encrypted Volumes.
+[  OK  ] Stopped Dispatch Password Requests to Console Directory Watch.
+[  OK  ] Stopped Forward Password Requests to Wall Directory Watch.
+[  OK  ] Stopped target Local Integrity Protected Volumes.
+[  OK  ] Stopped target Local Verity Protected Volumes.
+[  OK  ] Closed Console Output Muting Service Socket.
+[  OK  ] Closed Network Management Resolve Hook Socket.
+[  OK  ] Closed Network Management Varlink Socket.
+[  OK  ] Closed Network Management Netlink Socket.
+[  OK  ] Closed Disk Repartitioning Service Socket.
+[  OK  ] Stopped Automatic Boot Loader Update.
+         Stopping Network Name Resolution...
+         Stopping Record System Boot/Shutdown in UTMP...
+[  OK  ] Stopped Network Name Resolution.
+[  OK  ] Closed Resolve Monitor Varlink Socket.
+[  OK  ] Closed Resolve Service Varlink Socket.
+[  OK  ] Stopped Apply Kernel Variables.
+[  OK  ] Stopped Record System Boot/Shutdown in UTMP.
+         Stopping Security Audit Logging Service...
+[  OK  ] Stopped Security Audit Logging Service.
+         Unmounting Persistent audit log on the TactiQ data partition...
+[  OK  ] Stopped Create System Files and Directories.
+[  OK  ] Stopped target Local File Systems.
+         Unmounting /etc/machine-id...
+         Unmounting /srv...
+         Unmounting Temporary Directory /tmp...
+         Unmounting /var/cache...
+         Unmounting /var/lib...
+         Unmounting /var/spool...
+         Stopping Flush Journal to Persistent Storage...
+         Stopping Bind mount volatile /var/cache...
+         Stopping Bind mount volatile /var/lib...
+         Stopping Bind mount volatile /var/spool...
+         Stopping Bind mount volatile /srv...
+[  OK  ] Unmounted Persistent audit log on the TactiQ data partition.
+[  OK  ] Unmounted /etc/machine-id.
+[  OK  ] Unmounted /srv.
+[  OK  ] Unmounted Temporary Directory /tmp.
+[  OK  ] Unmounted /var/cache.
+[  OK  ] Unmounted /var/lib.
+[  OK  ] Unmounted /var/spool.
+[  OK  ] Stopped Flush Journal to Persistent Storage.
+[  OK  ] Stopped Bind mount volatile /var/cache.
+[  OK  ] Stopped Bind mount volatile /var/lib.
+[  OK  ] Stopped Bind mount volatile /var/spool.
+[  OK  ] Stopped Bind mount volatile /srv.
+         Unmounting Persistent journal on the TactiQ data partition...
+[  OK  ] Unmounted Persistent journal on the TactiQ data partition.
+         Unmounting /var/volatile...
+[  OK  ] Stopped TactiQ Level 0 logging (data layout, crash-record recovery).
+         Unmounting TactiQ data partition (vault, p5)...
+[  OK  ] Unmounted /var/volatile.
+[  OK  ] Stopped target Swaps.
+[  OK  ] Unmounted TactiQ data partition (vault, p5).
+[  OK  ] Stopped target Preparation for Local File Systems.
+[  OK  ] Reached target Unmount All Filesystems.
+[  OK  ] Stopped Remount Root and Kernel File Systems.
+[  OK  ] Stopped Create Static Device Nodes in /dev.
+[  OK  ] Stopped Create Static Device Nodes in /dev gracefully.
+[  OK  ] Reached target System Shutdown.
+[  OK  ] Reached target Late Shutdown Services.
+[  OK  ] Finished System Power Off.
+[  OK  ] Reached target System Power Off.
+[   85.981491] systemd-udevd[197]: Failed to remove file descriptor "config-serialization" from the store, ignoring: Connection refused
+[   86.028879] systemd-shutdown[1]: Unable to finalize remaining DM devices, ignoring.
+[   86.142453] reboot: Power down
