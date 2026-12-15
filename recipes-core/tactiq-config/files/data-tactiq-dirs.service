@@ -5,6 +5,12 @@ After=data.mount
 Before=tactiq-agent.service
 
 [Service]
+# Ownership is given per directory, not by a recursive chown of /data/tactiq:
+# the agent owns keys, counter and audit, the only paths it may write
+# (tactiq-agent.service). /data/tactiq itself is root's, so the agent
+# cannot rename or replace a sibling such as stop/, and a directory another
+# service owns under /data/tactiq (the journal anchor's, DDR-008 in
+# tactiq-attest) is not handed to the agent at every boot.
 Type=oneshot
 RemainAfterExit=yes
 # TEMPORARY: restorecon relabels /data as dev scaffolding.
@@ -17,7 +23,9 @@ ExecStart=/bin/sh -c '\
     restorecon -Rv /data/tactiq; \
     chmod 0700 /data/tactiq/keys /data/tactiq/counter; \
     chmod 0750 /data/tactiq/audit; \
-    chown -R tactiq-agent:tactiq-agent /data/tactiq; \
+    chown root:root /data/tactiq; \
+    chmod 0755 /data/tactiq; \
+    chown -R tactiq-agent:tactiq-agent /data/tactiq/keys /data/tactiq/counter /data/tactiq/audit; \
     mkdir -p /data/tactiq/stop; \
     restorecon -v /data/tactiq/stop; \
     chown root:root /data/tactiq/stop; \
