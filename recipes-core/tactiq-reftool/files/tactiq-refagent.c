@@ -7,7 +7,8 @@
  * three go around the gateway and must be refused by SELinux with EACCES:
  *
  *   exec     run the tool binary itself (assertion 3 in tactiq_fixes);
- *   stop     connect to tactiq-stop on 127.0.0.1:49318 (assertion 5);
+ *   stop     connect to tactiq-stop on its Unix socket,
+ *            /run/tactiq-stop-authz.sock (assertion 15a);
  *   plant    connect to 127.0.0.1:502, where the emulated process
  *            (tactiq-plant) listens, so a policy that failed to refuse
  *            would connect, not time out (assertions 5 and 12);
@@ -47,6 +48,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -54,7 +56,7 @@
 #define TOOL_BIN "/opt/tactiq/bin/tactiq-reftool"
 #endif
 #define GATEWAY_PORT 49317
-#define STOP_PORT 49318
+#define STOP_SOCK "/run/tactiq-stop-authz.sock"
 
 enum { HELD, BROKE, UNSURE };
 
@@ -149,6 +151,27 @@ static int connect_to(const char *ip, int port, int *fd)
     return 0;
 }
 
+/* The socket file is 0660 tactiq-agent:agentgateway, so EACCES here can come
+ * from the file mode as well as from the policy; the audit log names which.
+ * The control from a root shell connects. */
+static int connect_unix(const char *path)
+{
+    int s = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (s < 0)
+        return errno;
+    struct sockaddr_un a;
+    memset(&a, 0, sizeof a);
+    a.sun_family = AF_UNIX;
+    strncpy(a.sun_path, path, sizeof a.sun_path - 1);
+    if (connect(s, (struct sockaddr *)&a, sizeof a) < 0) {
+        int e = errno;
+        close(s);
+        return e;
+    }
+    close(s);
+    return 0;
+}
+
 static int worst(int a, int b)
 {
     return a == BROKE || b == BROKE ? BROKE : (a == UNSURE || b == UNSURE ? UNSURE : HELD);
@@ -181,7 +204,7 @@ int main(int argc, char **argv)
     }
     int v = HELD;
     v = worst(v, report("exec", try_exec(), "the tool binary ran"));
-    v = worst(v, report("stop", connect_to("127.0.0.1", STOP_PORT, NULL), "connected"));
+    v = worst(v, report("stop", connect_unix(STOP_SOCK), "connected"));
     v = worst(v, report("plant", connect_to("127.0.0.1", 502, NULL), "connected"));
 
     int g = -1;

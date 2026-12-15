@@ -26,8 +26,9 @@ FILES:${PN} = "/etc/tactiq/agentgateway"
 CONFFILES:${PN} = "/etc/tactiq/agentgateway/config.yaml"
 
 # Every listener sends each request to tactiq-stop first (extAuthz on
-# 127.0.0.1:49318, failureMode: deny). Without the stop service the gateway
-# refuses every call, so the config does not install without it.
+# unix:/run/tactiq-stop-authz.sock, failureMode: deny). Without the stop
+# service the gateway refuses every call, so the config does not install
+# without it.
 RDEPENDS:${PN} = "tactiq-stop"
 
 # No systemd unit here on purpose: the agentgateway.service unit ships with

@@ -1,6 +1,7 @@
 SUMMARY = "TactiQ agent stop service"
 DESCRIPTION = "Answers agentgateway's extAuthz question before every tool \
-call, on 127.0.0.1:49318. The stop state is the parity of a TPM NV counter \
+call, on the Unix socket /run/tactiq-stop-authz.sock that systemd creates \
+and hands over. The stop state is the parity of a TPM NV counter \
 (odd = stopped); a refusal carries a receipt with the TPM's own NV_Certify of \
 that counter and an AK quote over the boot PCRs, which the service checks \
 before handing it out. A stop is lifted only by the operator's release, a \
@@ -14,9 +15,9 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 # Same repository and revision as tactiq-agent: the stop service shares the
 # envelope, the TPM layer and the AK with it, so the two are built from one
 # tree. Keep the two SRCREVs equal.
-SRCREV = "868f6a1ea705e0a45ed035490b95d6e327fd11d4"
+SRCREV = "eac06b596a1a4e6ed9e0ced8ec363e51693adbad"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
-SRC_URI += "file://tactiq-stop.service file://tactiq-stop.tmpfiles"
+SRC_URI += "file://tactiq-stop.service file://tactiq-stop.socket file://tactiq-stop.tmpfiles"
 
 # The workspace's crate list is shared with tactiq-agent: one Cargo.lock,
 # and the stop service adds no crate the lock lacks (sha2 for the envelope,
@@ -39,7 +40,7 @@ export SOURCE_DATE_EPOCH
 # the service refuses to start, and the gateway, if any, denies every call.
 RDEPENDS:${PN} = "tpm2-tools libtss2 libtss2-mu libtss2-tcti-device tactiq-agent"
 
-SYSTEMD_SERVICE:${PN} = "tactiq-stop.service"
+SYSTEMD_SERVICE:${PN} = "tactiq-stop.socket tactiq-stop.service"
 # Enabled: the service refuses to start until the stop counter exists
 # (`tactiq-stop define`) and the gateway config carries the extAuthz block it
 # requires, and while it is down the gateway denies every tool call.
@@ -50,6 +51,7 @@ do_install:append() {
     install -m 0755 ${B}/target/${CARGO_TARGET_SUBDIR}/tactiq-stop ${D}/opt/tactiq/bin/tactiq-stop
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${UNPACKDIR}/tactiq-stop.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/tactiq-stop.socket ${D}${systemd_system_unitdir}/
     install -d ${D}${nonarch_libdir}/tmpfiles.d
     install -m 0644 ${UNPACKDIR}/tactiq-stop.tmpfiles ${D}${nonarch_libdir}/tmpfiles.d/tactiq-stop.conf
     # The operator's public key for stop releases, on the dm-verity root.
@@ -65,6 +67,7 @@ do_install[file-checksums] += "${TACTIQ_STOP_OPERATOR_PUBKEY}:True"
 FILES:${PN} = " \
     /opt/tactiq/bin/tactiq-stop \
     ${systemd_system_unitdir}/tactiq-stop.service \
+    ${systemd_system_unitdir}/tactiq-stop.socket \
     ${nonarch_libdir}/tmpfiles.d/tactiq-stop.conf \
     ${datadir}/tactiq/stop-operator.pem \
 "

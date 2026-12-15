@@ -14,7 +14,7 @@ is checked here, with a real parser, on the file the image ships:
     route under it is covered, including routes added later;
   - no route, backend or top-level policy carries an extAuthz of its own
     (one that could point elsewhere or fail open);
-  - the extAuthz targets 127.0.0.1:49318 over http, fails closed, has a
+  - the extAuthz targets unix:/run/tactiq-stop-authz.sock over http, fails closed, has a
     requestTimeout of at least 3 s, sends the body with an explicit
     maxRequestBytes in 1..1048576 and allowPartialMessage false;
   - the file has no inline mappings (tactiq-stop's line check refuses them)
@@ -31,7 +31,7 @@ import yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONFIG = os.path.join(ROOT, "recipes-connectivity", "agentgateway-config", "files", "config.yaml")
-LISTEN = "127.0.0.1:49318"
+LISTEN = "unix:/run/tactiq-stop-authz.sock"
 BODY_MAX = 1024 * 1024
 MIN_TIMEOUT_MS = 3000
 

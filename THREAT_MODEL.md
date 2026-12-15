@@ -120,9 +120,14 @@ running production image (see the verification status below).
   Where it is installed it is confined to loopback by systemd
   (`IPAddressAllow=localhost`, `IPAddressDeny=any` in
   `agentgateway.service`); its listener binds `0.0.0.0:49317` by design
-  of the engine. Its SELinux domain `agentgateway_t` holds one
-  `name_connect`, to `tactiq_stop_port_t` (49318), and no DNS
-  resolution.
+  of the engine. Its SELinux domain `agentgateway_t` holds no
+  `name_connect` and no DNS resolution; it asks `tactiq-stop` on the
+  Unix socket `/run/tactiq-stop-authz.sock`, which systemd creates
+  (`tactiq-stop.socket`, mode 0660, group `agentgateway`) and hands to
+  the service, so no process can take the address first and answer in
+  its place. Among the TactiQ domains only `agentgateway_t` connects to
+  it, and none creates or removes the file (assertion 15 in
+  `tactiq_fixes`).
 - An AI agent's SELinux domain (attribute `tactiq_ai_agent_domain`)
   connects over TCP to the gateway's port only, opens no UDP, raw,
   packet, SCTP or ICMP socket, and changes no file that governs it:
