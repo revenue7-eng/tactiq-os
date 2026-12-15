@@ -2,8 +2,8 @@
 Description=TactiQ agent stop service (extAuthz for agentgateway)
 Documentation=https://github.com/revenue7-eng/tactiq-attest
 # Needs the identity the agent provisioned (device_id, ak.pub).
-After=data-tactiq-dirs.service tactiq-agent.service
-Requires=data-tactiq-dirs.service
+After=data-tactiq-dirs.service tactiq-agent.service tactiq-stop.socket
+Requires=data-tactiq-dirs.service tactiq-stop.socket
 RequiresMountsFor=/data
 # The gateway asks this service before every tool call; start first.
 Before=agentgateway.service
@@ -76,9 +76,9 @@ MemoryDenyWriteExecute=yes
 # No RemoveIPC: the user is shared with tactiq-agent, and RemoveIPC acts per
 # user, not per unit.
 
-# Listens on loopback, connects nowhere.
-RestrictAddressFamilies=AF_UNIX AF_INET
-IPAddressAllow=localhost
+# Answers on the Unix socket systemd hands over (tactiq-stop.socket); no inet
+# socket at all, so it cannot go back to a port, and connects nowhere.
+RestrictAddressFamilies=AF_UNIX
 IPAddressDeny=any
 
 SystemCallFilter=@system-service

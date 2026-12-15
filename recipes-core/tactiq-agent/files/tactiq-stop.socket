@@ -1,0 +1,29 @@
+[Unit]
+Description=TactiQ agent stop service socket (extAuthz for agentgateway)
+Documentation=https://github.com/revenue7-eng/tactiq-attest
+
+# systemd creates the socket in sockets.target, before any service starts,
+# and hands it to tactiq-stop (LISTEN_FDS). The service never binds one
+# itself, so no process can take the address first and answer the gateway in
+# its place: when the stop service was on TCP 127.0.0.1:49318, any local
+# process that bound the port first did (audit of tactiq-attest 24395dd).
+# The file is the gateway's and the service user's only: mode 0660, owner
+# tactiq-agent (the service), group agentgateway (the one client). SELinux
+# labels the file tactiq_stop_sock_t and the socket tactiq_stop_t, and lets
+# only agentgateway_t connect among the TactiQ domains (tactiq-os-selinux,
+# tactiq_fixes.te 15).
+#
+# If the service is down the socket stays, a connection waits unanswered, and
+# the gateway denies after its extAuthz timeout (failureMode: deny); if the
+# service cannot be started at all, systemd stops activating it and the
+# gateway's connect fails, which is also a deny.
+
+[Socket]
+ListenStream=/run/tactiq-stop-authz.sock
+SocketUser=tactiq-agent
+SocketGroup=agentgateway
+SocketMode=0660
+Accept=no
+
+[Install]
+WantedBy=sockets.target

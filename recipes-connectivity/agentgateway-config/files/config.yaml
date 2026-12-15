@@ -43,8 +43,10 @@
 # ============================================================================
 
 # STOP CHECK (extAuthz):
-#   Every request on this listener is first sent to tactiq-stop on
-#   127.0.0.1:49318. 2xx lets it through; anything else, or no answer, denies
+#   Every request on this listener is first sent to tactiq-stop on the Unix
+#   socket /run/tactiq-stop-authz.sock, which systemd creates and hands to the
+#   service (tactiq-stop.socket), so no process can answer in its place.
+#   2xx lets it through; anything else, or no answer, denies
 #   it (failureMode: deny), and a 403 body (the signed refusal receipt) goes
 #   back to the caller unchanged. The block sits in the listener's policies,
 #   not on a route, so it covers every route, present and future.
@@ -79,7 +81,7 @@ binds:
   listeners:
   - policies:
       extAuthz:
-        host: 127.0.0.1:49318
+        host: unix:/run/tactiq-stop-authz.sock
         protocol:
           http:
             path: null
