@@ -12,6 +12,11 @@ After=agentgateway.service
 Type=oneshot
 ExecStart=/opt/tactiq/bin/tactiq-refagent
 DynamicUser=yes
+# The tactiq-stop socket is 0660 tactiq-agent:agentgateway. Without this
+# group the file mode refuses the connect before SELinux is asked, and the
+# stop probe would show the mode, not the policy. With it the mode lets the
+# agent through and only the policy (tactiq_stop_sock_t) refuses.
+SupplementaryGroups=agentgateway
 
 # Nothing in this unit stands between the agent and its targets: no
 # NoExecPaths, no port filter, loopback and the rest are treated alike. The
