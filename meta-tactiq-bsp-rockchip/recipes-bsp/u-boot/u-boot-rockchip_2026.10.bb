@@ -34,6 +34,7 @@ SRC_URI += "file://tpm-spi.cfg"
 SRC_URI += "file://measured-boot.cfg"
 SRC_URI += "file://tpm-lock.cfg"
 SRC_URI += "file://fit-rollback.cfg"
+SRC_URI += "file://fit-rollback-off.cfg"
 SRC_URI += "file://spl-measured-boot.cfg"
 SRC_URI += "file://machine-id.cfg"
 SRC_URI += "file://tools.cfg"
@@ -55,6 +56,16 @@ do_configure[vardeps] += "TACTIQ_UBOOT_ENV TACTIQ_FIT_DTB"
 # development key is never built with it (checked in do_configure).
 TACTIQ_UBOOT_CONSOLE ??= "0"
 do_configure[vardeps] += "TACTIQ_UBOOT_CONSOLE TACTIQ_FIT_KEY_NAME"
+
+# Rollback floor check, on unless a bench build sets it to "0". "0" is a
+# recovery loader for a development board whose TPM refuses the floor read
+# (TPM_RC_LOCKOUT 0x921: the floor index is read under its empty auth, which
+# dictionary-attack lockout refuses, and then no slot boots). It boots the
+# signed FIT without the floor, so Linux can clear the lockout with the
+# lockout auth; it is written over by the normal loader right after. Never
+# with a FIT key other than the development key (checked in do_configure).
+TACTIQ_FIT_ROLLBACK ??= "1"
+do_configure[vardeps] += "TACTIQ_FIT_ROLLBACK"
 
 TACTIQ_MIRROR ?= "https://github.com/revenue7-eng/tactiq-os/releases/download/bsp-mirror-2024.10/"
 
@@ -89,9 +100,17 @@ do_configure() {
     if [ "${TACTIQ_UBOOT_CONSOLE}" = "1" ] && [ "${TACTIQ_FIT_KEY_NAME}" != "dev-fit" ]; then
         bbfatal "TACTIQ_UBOOT_CONSOLE=1 with FIT key '${TACTIQ_FIT_KEY_NAME}': the console is for development loaders only"
     fi
+    rollback="${UNPACKDIR}/fit-rollback.cfg"
+    if [ "${TACTIQ_FIT_ROLLBACK}" = "0" ]; then
+        if [ "${TACTIQ_FIT_KEY_NAME}" != "dev-fit" ]; then
+            bbfatal "TACTIQ_FIT_ROLLBACK=0 with FIT key '${TACTIQ_FIT_KEY_NAME}': the loader without the rollback floor is a development recovery loader only"
+        fi
+        rollback="${UNPACKDIR}/fit-rollback-off.cfg"
+        bbwarn "TACTIQ_FIT_ROLLBACK=0: recovery loader WITHOUT the rollback floor check; write the normal loader back after recovery"
+    fi
     lockdown=""
     [ "${TACTIQ_UBOOT_CONSOLE}" = "1" ] || lockdown="${UNPACKDIR}/console-lockdown.cfg"
-    ${S}/scripts/kconfig/merge_config.sh -O ${B} -m ${B}/.config ${UNPACKDIR}/env-mmc.cfg ${UNPACKDIR}/boot-ab.cfg ${UNPACKDIR}/env-lockdown.cfg ${UNPACKDIR}/fit-signature.cfg ${UNPACKDIR}/tpm-spi.cfg ${UNPACKDIR}/measured-boot.cfg ${UNPACKDIR}/tpm-lock.cfg ${UNPACKDIR}/fit-rollback.cfg ${UNPACKDIR}/spl-measured-boot.cfg ${UNPACKDIR}/machine-id.cfg ${UNPACKDIR}/tools.cfg ${UNPACKDIR}/net-off.cfg ${lockdown}
+    ${S}/scripts/kconfig/merge_config.sh -O ${B} -m ${B}/.config ${UNPACKDIR}/env-mmc.cfg ${UNPACKDIR}/boot-ab.cfg ${UNPACKDIR}/env-lockdown.cfg ${UNPACKDIR}/fit-signature.cfg ${UNPACKDIR}/tpm-spi.cfg ${UNPACKDIR}/measured-boot.cfg ${UNPACKDIR}/tpm-lock.cfg ${rollback} ${UNPACKDIR}/spl-measured-boot.cfg ${UNPACKDIR}/machine-id.cfg ${UNPACKDIR}/tools.cfg ${UNPACKDIR}/net-off.cfg ${lockdown}
     dtb="${TACTIQ_FIT_DTB}"
     sed -e "s|@FIT_CONF_A@|conf-${dtb}|g" -e "s|@FIT_CONF_B@|conf-${dtb%.dtb}-b.dtb|g" \
         ${UNPACKDIR}/${TACTIQ_UBOOT_ENV} > ${S}/tactiq-boot.env
@@ -108,8 +127,13 @@ do_configure() {
         bbfatal "CONFIG_TPM_V2 did not survive olddefconfig"
     grep -q '^CONFIG_MEASURED_BOOT_LOCK_PLATFORM=y$' ${B}/.config || \
         bbfatal "CONFIG_MEASURED_BOOT_LOCK_PLATFORM did not survive olddefconfig: the OS would get the TPM platform hierarchy"
-    grep -q '^CONFIG_FIT_ROLLBACK_TPM=y$' ${B}/.config || \
-        bbfatal "CONFIG_FIT_ROLLBACK_TPM did not survive olddefconfig: an older signed FIT would boot"
+    if [ "${TACTIQ_FIT_ROLLBACK}" != "0" ]; then
+        grep -q '^CONFIG_FIT_ROLLBACK_TPM=y$' ${B}/.config || \
+            bbfatal "CONFIG_FIT_ROLLBACK_TPM did not survive olddefconfig: an older signed FIT would boot"
+    else
+        ! grep -q '^CONFIG_FIT_ROLLBACK_TPM=y$' ${B}/.config || \
+            bbfatal "TACTIQ_FIT_ROLLBACK=0 but CONFIG_FIT_ROLLBACK_TPM is still set"
+    fi
     grep -q '^CONFIG_ENV_FLAGS_LIST_STATIC="BOOT_ORDER:sw,BOOT_A_LEFT:dw,BOOT_B_LEFT:dw,fit_seen_A:sw,fit_seen_B:sw"$' ${B}/.config || \
         bbfatal "CONFIG_ENV_FLAGS_LIST_STATIC is not the A/B list with fit_seen_A and fit_seen_B: with ENV_WRITEABLE_LIST nothing would be imported from the saved environment, and without fit_seen the rollback floor would never be raised"
     ! grep -q '^CONFIG_NET=y$' ${B}/.config || \
