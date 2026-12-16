@@ -1,0 +1,35 @@
+root@tactiq-rock5a:~# tpm2_getcap properties-variable | grep -i lockout
+  lockoutAuthSet:            1
+  inLockout:                 0
+TPM2_PT_LOCKOUT_COUNTER: 0x4
+TPM2_PT_LOCKOUT_INTERVAL: 0x1C20
+TPM2_PT_LOCKOUT_RECOVERY: 0x15180
+root@tactiq-rock5a:~# lsblk -o NAME,SIZE,LABEL | grep -v mmcblk
+NAME          SIZE LABEL
+sda           3.6G
+`-sda1        3.6G QUMO DISK
+root@tactiq-rock5a:~# mkdir -p /run/usb
+root@tactiq-rock5a:~# mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# cd /run/usb
+root@tactiq-rock5a:/run/usb# sha256sum -c idbloader-floor-20261216.img.sha256
+idbloader-floor-20261216.img: OK
+root@tactiq-rock5a:/run/usb# sha256sum -c uboot-floor-20261216.itb.sha256
+uboot-floor-20261216.itb: OK
+root@tactiq-rock5a:/run/usb# sha256sum -c idbloader-norm-20261216.img.sha256
+idbloader-norm-20261216.img: OK
+root@tactiq-rock5a:/run/usb# sha256sum -c uboot-norm-20261216.itb.sha256
+uboot-norm-20261216.itb: OK
+root@tactiq-rock5a:/run/usb# dd if=idbloader-floor-20261216.img of=/dev/mmcblk0 bs=512 seek=64
+460+0 records in
+460+0 records out
+root@tactiq-rock5a:/run/usb# dd if=uboot-floor-20261216.itb of=/dev/mmcblk0 bs=512 seek=16384
+2475+0 records in
+2475+0 records out
+root@tactiq-rock5a:/run/usb# sync
+root@tactiq-rock5a:/run/usb# dd if=/dev/mmcblk0 bs=512 skip=64 count=460 2>/dev/null | sha256sum
+bf89bbb3aac6362d39eda97086202eb397a5b8927482a35e20949054fac8b90e  -
+root@tactiq-rock5a:/run/usb# dd if=/dev/mmcblk0 bs=512 skip=16384 count=2475 2>/dev/null | sha256sum
+20d2c84d6fdd4f18090dac4c1d477d2613ae3f5a6aff88e087b1e63e8e3f4d9f  -
+root@tactiq-rock5a:/run/usb# cd /
+root@tactiq-rock5a:/# umount /run/usb
+root@tactiq-rock5a:/# poweroff

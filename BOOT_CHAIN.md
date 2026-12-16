@@ -178,6 +178,12 @@ slot that has just been written never raises the floor on its first
 boot, whoever wrote it. The index is raised at a declared security
 boundary, not with every release.
 
+U-Boot reads the floor under platform authorization, which the TPM's
+dictionary-attack lockout does not cover. Up to v2.1.0-rc15 it read the
+floor under the index's own empty authorization, and a TPM in lockout
+left both slots unbootable. Lockout still stops the attestation agent and
+the stop service (`measurements/floor-read-platform-board-20261216.md`).
+
 Separately, RAUC refuses to install a bundle older than the installed
 release (`min-bundle-version` in `system.conf`). That check is on
 installation; the floor is on boot, and also covers an older image

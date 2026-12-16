@@ -1,0 +1,124 @@
+U-Boot SPL 2026.10 (Oct 05 2026 - 21:35:33 +0000)
+Trying to boot from MMC1
+## Checking hash(es) for config config-1 ... OK
+## Checking hash(es) for Image atf-1 ... sha256+ OK
+SPL measure: TPM reset
+SPL measure: event log started
+SPL measure: atf-1 -> PCR 0
+## Checking hash(es) for Image u-boot ... sha256+ OK
+SPL measure: u-boot -> PCR 4
+## Checking hash(es) for Image fdt-1 ... sha256+ OK
+SPL measure: fdt-1 -> PCR 6
+## Checking hash(es) for Image atf-2 ... sha256+ OK
+SPL measure: atf-2 -> PCR 0
+## Checking hash(es) for Image atf-3 ... sha256+ OK
+SPL measure: atf-3 -> PCR 0
+INFO:    Preloader serial: 2
+NOTICE:  BL31: v2.3():v2.3-831-g92b1674a5:derrick.huang, fwver: v1.47
+NOTICE:  BL31: Built : 16:18:39, Sep  4 2024
+INFO:    spec: 0x13
+INFO:    code: 0x88
+INFO:    ext 32k is not valid
+INFO:    ddr: stride-en 4CH
+INFO:    GICv3 without legacy support detected.
+INFO:    ARM GICv3 driver initialized in EL3
+INFO:    valid_cpu_msk=0xff bcore0_rst = 0x0, bcore1_rst = 0x0
+INFO:    l3 cache partition cfg-0
+INFO:    system boots from cpu-hwid-0
+INFO:    disable memory repair
+INFO:    idle_st=0x21fff, pd_st=0x11fff9, repair_st=0xfff70001
+INFO:    dfs DDR fsp_params[0].freq_mhz= 2112MHz
+INFO:    dfs DDR fsp_params[1].freq_mhz= 528MHz
+INFO:    dfs DDR fsp_params[2].freq_mhz= 1068MHz
+INFO:    dfs DDR fsp_params[3].freq_mhz= 1560MHz
+INFO:    BL31: Initialising Exception Handling Framework
+INFO:    BL31: Initializing runtime services
+WARNING: No OPTEE provided by BL2 boot loader, Booting device without OPTEE initialization. SMC`s destined for OPTEE will return SMC_UNK
+ERROR:   Error initializing runtime service opteed_fast
+INFO:    BL31: Preparing for EL3 exit to normal world
+INFO:    Entry point address = 0x800000
+INFO:    SPSR = 0x3c9
+
+
+U-Boot 2026.10 (Oct 05 2026 - 21:35:33 +0000)
+
+Model: Radxa ROCK 5A
+SoC:   RK3588S
+DRAM:  4 GiB
+Core:  740 devices, 31 uclasses, devicetree: separate
+MMC:   mmc@fe2c0000: 1, mmc@fe2e0000: 0
+Reading from MMC(0)... Loading Environment from MMC... OK
+In:    serial@feb50000
+Out:   serial@feb50000
+Err:   serial@feb50000
+Model: Radxa ROCK 5A
+SoC:   RK3588S
+Saving Environment to MMC... Writing to MMC(0)... OK
+TactiQ: booting slot A (BOOT_A_LEFT now 2, raise 1)
+41179351 bytes read in 755 ms (52 MiB/s)
+## Loading kernel (any) from FIT Image at 02000000 ...
+   Using 'conf-rk3588s-rock-5a.dtb' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-fit+ OK
+   Rollback index 2, floor 2 ... OK
+   Trying 'kernel-1' kernel subimage
+     Description:  Linux kernel
+     Type:         Kernel Image
+     Compression:  uncompressed
+     Data Start:   0x02000108
+     Data Size:    41001472 Bytes = 39.1 MiB
+     Architecture: AArch64
+     OS:           Linux
+     Load Address: 0x08000000
+     Entry Point:  0x08000000
+     Hash algo:    sha256
+     Hash value:   ed1dbc4035768fd76cf8fe916a546bb0bade5b3c03920b4c5ec8979ccaa62281
+   Verifying Hash Integrity ... sha256+ OK
+## Loading fdt (any) from FIT Image at 02000000 ...
+   Using 'conf-rk3588s-rock-5a.dtb' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-fit+ OK
+   Trying 'fdt-rk3588s-rock-5a.dtb' fdt subimage
+     Description:  Flattened Device Tree blob
+     Type:         Flat Device Tree
+     Compression:  uncompressed
+     Data Start:   0x0472f61c
+     Data Size:    86300 Bytes = 84.3 KiB
+     Architecture: AArch64
+     Hash algo:    sha256
+     Hash value:   ab5a9fb710bcf5dd0f0b012968a1a1df833caa701994e0456f9307ba641bc986
+   Verifying Hash Integrity ... sha256+ OK
+   Booting using the fdt blob at 0xedf94700
+Working FDT set to edf94700
+ret=tpm@0, 0
+TPM: platform hierarchy disabled
+   Loading Kernel Image to 8000000
+   Loading Device Tree to 00000000ecec2000, end 00000000eceda11b ... OK
+Working FDT set to ecec2000
+
+Starting kernel ...
+[...]
+tactiq-rock5a login: root
+
+  ▀▀▀▀▀▀▀▀▀▀▀▄   release  TactiQ OS v2.1.0-rc15 (tactiq-image-dev)
+     █  █    █   board    Radxa ROCK 5A
+     █  █    █   slot     A
+     █  █   ▄█   root     dm-verity, dm-0 "rootfs" (as booted)
+     ▀   ▀▀▀▀▄   selinux  enforcing
+                 ima      policy: measure 8, appraise 4, 232 entries measured
+                 tpm      present, TPM 2.0, IFX, firmware 7.87.19691.2
+                 pcr 0-9  sha256 2eb4c83ea331...c18076775bca
+                 agent    active, envelopes: 2880 complete
+
+  Reported by this device. Check it from outside with VERIFY-L3 for v2.1.0-rc15
+  and the signed release set; this screen is not a verification.
+
+root@tactiq-rock5a:~# tpm2_getcap properties-variable | grep -E 'LOCKOUT|AUTH_FAIL|inLockout'
+  inLockout:                 0
+TPM2_PT_LOCKOUT_COUNTER: 0x0
+TPM2_PT_MAX_AUTH_FAIL: 0x20
+TPM2_PT_LOCKOUT_INTERVAL: 0x1C20
+TPM2_PT_LOCKOUT_RECOVERY: 0x15180
+root@tactiq-rock5a:~# systemctl is-active tactiq-agent tactiq-stop agentgateway
+active
+active
+active
+root@tactiq-rock5a:~#

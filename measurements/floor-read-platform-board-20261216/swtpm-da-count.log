@@ -1,0 +1,19 @@
+attrs 0x60050021
+T0 start counter 0
+T1 5 dirty cuts, index not read: 0  (expect 0)
+T2 5x authread+dirty: 5  (expect 5)
+T3 5x authread+clean: 5 -> 5 (expect no growth)
+T4 5x platform read+dirty: 5 -> 5 (expect no growth)
+T5 locked after 27 more; counter 32 inLockout 1
+T5 authread in lockout: (0x00000921) (expect 0x921)
+T5 platform read in lockout:  00 00 00 00 00 00 00 03 (expect 03)
+T5 raise in lockout: rc 0, now  00 00 00 00 00 00 00 07
+define stop-like counter: ok
+T6 stop counter increment in lockout: (0x00000921)
+cleared: 0
+T7 floor via platform, stop counter read, 3 dirty: 3 (expect 3)
+T8 same with no_da counter: 0 (expect 0)
+attributes:
+  value: fixedtpm|fixedparent|sensitivedataorigin|userwithauth|restricted|sign
+before AK: 0
+T9 3x quote by AK without noda + dirty: 3 (expect 3)

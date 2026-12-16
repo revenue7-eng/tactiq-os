@@ -314,3 +314,12 @@ e63f81f7ef049043293cea6d0bc2ab377bd9c696dd34779a67f3153b3619403a  operator-keys-
 1e180515c77e7ca4da7a6b5df9b06263fc53e121a499bc50a0b72ccc75aac5c1  operator-keys-board-20261215/operator-ima-ca.pem
 05a83973e64cf42b1458ebc61df8cc507e3e22cd7f41b4424411f65bf63fbc9f  operator-keys-board-20261215/operator-ima-signer.pem
 ee59854d11ff443df3c0b7116e36b70624b46c0cbcc36bd83315bb5bfd26989f  operator-keys-board-20261215/operator-module-signing.crt
+16af173497e74b767d829a5374d241fbe263f19e5f9636a0087ceef6fc7ec23e  floor-read-platform-board-20261216.md
+98c73a8dd900151db91a5fb0c3fac398bf6891761c300b615452723a63a95b60  floor-read-platform-board-20261216/pcr-match.txt
+a4720171b41e8a0a0c188db3310d9abf5c01c9061d013aea621a9b3a72b701cc  floor-read-platform-board-20261216/step1-loader-write.log
+ade743b7b87eb32abbe883b2d4388f69c12b50e69952e1f5a92a2885bf40b666  floor-read-platform-board-20261216/step2-normal-boot.log
+f020788aee83bd67afb28450a3dc57f72578a6864882581bdeace61c3dc457a3  floor-read-platform-board-20261216/step3-lockout-set.log
+f847b6888e80a8e3edb12bdbe60b5cdb60270888352871f5dfe225cddf6d5b74  floor-read-platform-board-20261216/step4-boot-in-lockout.log
+8ff5542312631bdd8a8fa81a7a4a2c2714caeca2478bd246c4bad442bd550796  floor-read-platform-board-20261216/step5-boot-after-restore.log
+0826a04ae742580d169f4055afaa1bb468a8a1d4aad43d82e5ea4675cdfc7998  floor-read-platform-board-20261216/swtpm-da-count.log
+57d0ec025440465262e0c9286e141e02626dd8c9a0a1688bc3a683bb49f11270  floor-read-platform-board-20261216/swtpm-da-count.sh

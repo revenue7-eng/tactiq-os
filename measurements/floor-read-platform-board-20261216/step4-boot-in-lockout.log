@@ -1,0 +1,135 @@
+U-Boot 2026.10 (Oct 05 2026 - 21:35:33 +0000)
+
+Model: Radxa ROCK 5A
+SoC:   RK3588S
+DRAM:  4 GiB
+Core:  740 devices, 31 uclasses, devicetree: separate
+MMC:   mmc@fe2c0000: 1, mmc@fe2e0000: 0
+Reading from MMC(0)... Loading Environment from MMC... OK
+In:    serial@feb50000
+Out:   serial@feb50000
+Err:   serial@feb50000
+Model: Radxa ROCK 5A
+SoC:   RK3588S
+Saving Environment to MMC... Writing to MMC(0)... OK
+TactiQ: booting slot A (BOOT_A_LEFT now 2, raise 1)
+41179351 bytes read in 755 ms (52 MiB/s)
+## Loading kernel (any) from FIT Image at 02000000 ...
+   Using 'conf-rk3588s-rock-5a.dtb' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-fit+ OK
+   Rollback index 2, floor 2 ... OK
+   Trying 'kernel-1' kernel subimage
+     Description:  Linux kernel
+     Type:         Kernel Image
+     Compression:  uncompressed
+     Data Start:   0x02000108
+     Data Size:    41001472 Bytes = 39.1 MiB
+     Architecture: AArch64
+     OS:           Linux
+     Load Address: 0x08000000
+     Entry Point:  0x08000000
+     Hash algo:    sha256
+     Hash value:   ed1dbc4035768fd76cf8fe916a546bb0bade5b3c03920b4c5ec8979ccaa62281
+   Verifying Hash Integrity ... sha256+ OK
+## Loading fdt (any) from FIT Image at 02000000 ...
+   Using 'conf-rk3588s-rock-5a.dtb' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-fit+ OK
+   Trying 'fdt-rk3588s-rock-5a.dtb' fdt subimage
+     Description:  Flattened Device Tree blob
+     Type:         Flat Device Tree
+     Compression:  uncompressed
+     Data Start:   0x0472f61c
+     Data Size:    86300 Bytes = 84.3 KiB
+     Architecture: AArch64
+     Hash algo:    sha256
+     Hash value:   ab5a9fb710bcf5dd0f0b012968a1a1df833caa701994e0456f9307ba641bc986
+   Verifying Hash Integrity ... sha256+ OK
+   Booting using the fdt blob at 0xedf94700
+Working FDT set to edf94700
+ret=tpm@0, 0
+TPM: platform hierarchy disabled
+   Loading Kernel Image to 8000000
+   Loading Device Tree to 00000000ecec2000, end 00000000eceda11b ... OK
+Working FDT set to ecec2000
+
+Starting kernel ...
+[...]
+tactiq-rock5a login: root
+
+  ▀▀▀▀▀▀▀▀▀▀▀▄   release  TactiQ OS v2.1.0-rc15 (tactiq-image-dev)
+     █  █    █   board    Radxa ROCK 5A
+     █  █    █   slot     A
+     █  █   ▄█   root     dm-verity, dm-0 "rootfs" (as booted)
+     ▀   ▀▀▀▀▄   selinux  enforcing
+                 ima      policy: measure 8, appraise 4, 232 entries measured
+                 tpm      present, TPM 2.0, IFX, firmware 7.87.19691.2
+                 pcr 0-9  sha256 2eb4c83ea331...c18076775bca
+                 agent    failed, envelopes: 2880 complete
+
+  Reported by this device. Check it from outside with VERIFY-L3 for v2.1.0-rc15
+  and the signed release set; this screen is not a verification.
+
+root@tactiq-rock5a:~# tpm2_getcap properties-variable | grep -E 'LOCKOUT|AUTH_FAIL|inLockout'
+  inLockout:                 1
+TPM2_PT_LOCKOUT_COUNTER: 0x4
+TPM2_PT_MAX_AUTH_FAIL: 0x1
+TPM2_PT_LOCKOUT_INTERVAL: 0x1C20
+TPM2_PT_LOCKOUT_RECOVERY: 0x15180
+root@tactiq-rock5a:~# systemctl is-active tactiq-agent tactiq-stop agentgateway
+failed
+failed
+active
+root@tactiq-rock5a:~# journalctl -b -u tactiq-agent --no-pager | tail -n 15
+Nov 27 00:00:27 tactiq-rock5a systemd[1]: Started TactiQ Attestation Agent.
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: tactiq-agent: attest failed: tpm2_nvincrement 0x1500016 -C 0x1500016 failed (exit status: 1): WARNING:esys:/usr/src/debug/tpm2-tss/4.1.3/src/tss2-esys/api/Esys_NV_Increment.c:307:Esys_NV_Increment_Finish() Received TPM Error
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: ERROR:esys:/usr/src/debug/tpm2-tss/4.1.3/src/tss2-esys/api/Esys_NV_Increment.c:109:Esys_NV_Increment() Esys Finish ErrorCode (0x00000921)
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: ERROR: Failed to increment NV counter at index 0x1500016
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: ERROR: Unable to run tpm2_nvincrement
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: tactiq-agent: tpm2_nvincrement 0x1500016 -C 0x1500016 failed (exit status: 1): WARNING:esys:/usr/src/debug/tpm2-tss/4.1.3/src/tss2-esys/api/Esys_NV_Increment.c:307:Esys_NV_Increment_Finish() Received TPM Error
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: ERROR:esys:/usr/src/debug/tpm2-tss/4.1.3/src/tss2-esys/api/Esys_NV_Increment.c:109:Esys_NV_Increment() Esys Finish ErrorCode (0x00000921)
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: ERROR: Failed to increment NV counter at index 0x1500016
+Nov 27 00:00:27 tactiq-rock5a tactiq-agent[534]: ERROR: Unable to run tpm2_nvincrement
+Nov 27 00:00:27 tactiq-rock5a systemd[1]: tactiq-agent.service: Main process exited, code=exited, status=1/FAILURE
+Nov 27 00:00:27 tactiq-rock5a systemd[1]: tactiq-agent.service: Failed with result 'exit-code'.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: tactiq-agent.service: Scheduled restart job, restart counter is at 3.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: tactiq-agent.service: Start request repeated too quickly.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: tactiq-agent.service: Failed with result 'exit-code'.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: Failed to start TactiQ Attestation Agent.
+root@tactiq-rock5a:~# journalctl -b -u tactiq-stop --no-pager | tail -n 15
+Nov 27 00:00:17 tactiq-rock5a systemd[1]: tactiq-stop.service: Main process exited, code=exited, status=1/FAILURE
+Nov 27 00:00:17 tactiq-rock5a systemd[1]: tactiq-stop.service: Failed with result 'exit-code'.
+Nov 27 00:00:27 tactiq-rock5a systemd[1]: tactiq-stop.service: Scheduled restart job, restart counter is at 2.
+Nov 27 00:00:27 tactiq-rock5a systemd[1]: Started TactiQ agent stop service (extAuthz for agentgateway).
+Nov 27 00:00:28 tactiq-rock5a tactiq-stop[540]: tactiq-stop: tpm2_nvread 0x1500017 -C 0x1500017 --size 8 failed (exit status: 1): WARNING:esys:/usr/src/debug/tpm2-tss/4.1.3/src/tss2-esys/api/Esys_NV_Read.c:315:Esys_NV_Read_Finish() Received TPM Error
+Nov 27 00:00:28 tactiq-rock5a tactiq-stop[540]: ERROR:esys:/usr/src/debug/tpm2-tss/4.1.3/src/tss2-esys/api/Esys_NV_Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x00000921)
+Nov 27 00:00:28 tactiq-rock5a tactiq-stop[540]: ERROR: Esys_NV_Read(0x921) - tpm:warn(2.0): authorizations for objects subject to DA protection are not allowed at this time because the TPM is in DA lockout mode
+Nov 27 00:00:28 tactiq-rock5a tactiq-stop[540]: ERROR: Failed to read NVRAM area at index 0x1500017
+Nov 27 00:00:28 tactiq-rock5a tactiq-stop[540]: ERROR: Unable to run tpm2_nvread
+Nov 27 00:00:28 tactiq-rock5a systemd[1]: tactiq-stop.service: Main process exited, code=exited, status=1/FAILURE
+Nov 27 00:00:28 tactiq-rock5a systemd[1]: tactiq-stop.service: Failed with result 'exit-code'.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: tactiq-stop.service: Scheduled restart job, restart counter is at 3.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: tactiq-stop.service: Start request repeated too quickly.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: tactiq-stop.service: Failed with result 'exit-code'.
+Nov 27 00:00:38 tactiq-rock5a systemd[1]: Failed to start TactiQ agent stop service (extAuthz for agentgateway).
+root@tactiq-rock5a:~# ^C
+root@tactiq-rock5a:~# curl -s -m 20 -w ' HTTP %{http_code}\n' -d '{}' http://127.0.0.1:49317/mcp
+external authorization failed HTTP 403
+root@tactiq-rock5a:~# mkdir -p /run/usb
+root@tactiq-rock5a:~# mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# tpm2_dictionarylockout -s -n 32 -t 7200 -l 86400 -p file:/run/usb/lockout.auth
+root@tactiq-rock5a:~# tpm2_dictionarylockout -c -p file:/run/usb/lockout.auth
+root@tactiq-rock5a:~# tpm2_getcap properties-variable | grep -E 'LOCKOUT|AUTH_FAIL|inLockout'
+  inLockout:                 0
+TPM2_PT_LOCKOUT_COUNTER: 0x0
+TPM2_PT_MAX_AUTH_FAIL: 0x20
+TPM2_PT_LOCKOUT_INTERVAL: 0x1C20
+TPM2_PT_LOCKOUT_RECOVERY: 0x15180
+root@tactiq-rock5a:~# systemctl is-active tactiq-agent tactiq-stop
+failed
+failed
+root@tactiq-rock5a:~# rm /run/usb/lockout.auth
+root@tactiq-rock5a:~# sync
+root@tactiq-rock5a:~# ls -l /run/usb
+[...]
+root@tactiq-rock5a:~# umount /run/usb
+root@tactiq-rock5a:~# poweroff
