@@ -58,9 +58,10 @@ TACTIQ_UBOOT_CONSOLE ??= "0"
 do_configure[vardeps] += "TACTIQ_UBOOT_CONSOLE TACTIQ_FIT_KEY_NAME"
 
 # Rollback floor check, on unless a bench build sets it to "0". "0" is a
-# recovery loader for a development board whose TPM refuses the floor read
-# (TPM_RC_LOCKOUT 0x921: the floor index is read under its empty auth, which
-# dictionary-attack lockout refuses, and then no slot boots). It boots the
+# recovery loader for a development board whose TPM refuses the floor read:
+# a loader up to v2.1.0-rc15 reads the floor index under its empty auth, which
+# dictionary-attack lockout refuses (TPM_RC_LOCKOUT 0x921), and then no slot
+# boots. Patch 0010 now reads it under platform authorization. It boots the
 # signed FIT without the floor, so Linux can clear the lockout with the
 # lockout auth; it is written over by the normal loader right after. Never
 # with a FIT key other than the development key (checked in do_configure).
