@@ -1,0 +1,6 @@
+root@tactiq-rock5a:~# tpm2_getcap properties-variable | grep -E 'LOCKOUT|AUTH_FAIL|inLockout'
+  inLockout:                 0
+TPM2_PT_LOCKOUT_COUNTER: 0x2
+TPM2_PT_MAX_AUTH_FAIL: 0x20
+TPM2_PT_LOCKOUT_INTERVAL: 0x1C20
+TPM2_PT_LOCKOUT_RECOVERY: 0x15180

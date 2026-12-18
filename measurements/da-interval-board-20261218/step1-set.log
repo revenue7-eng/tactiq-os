@@ -1,0 +1,14 @@
+root@tactiq-rock5a:~# mkdir -p /run/usb
+root@tactiq-rock5a:~# mount -t vfat /dev/sda1 /run/usb
+root@tactiq-rock5a:~# sha256sum /run/usb/lockout.auth
+244abbdd0dcf5735478126c0094f34ada7a6fb06d202c0d13ad50c5c8ab3ac03  /run/usb/lockout.auth
+root@tactiq-rock5a:~# tpm2_dictionarylockout -s -n 32 -t 10 -l 86400 -p file:/run/usb/lockout.auth
+root@tactiq-rock5a:~# tpm2_getcap properties-variable | grep -E 'LOCKOUT|AUTH_FAIL|inLockout'
+  inLockout:                 0
+TPM2_PT_LOCKOUT_COUNTER: 0x0
+TPM2_PT_MAX_AUTH_FAIL: 0x20
+TPM2_PT_LOCKOUT_INTERVAL: 0xA
+TPM2_PT_LOCKOUT_RECOVERY: 0x15180
+root@tactiq-rock5a:~# rm /run/usb/lockout.auth
+root@tactiq-rock5a:~# sync
+root@tactiq-rock5a:~# umount /run/usb
