@@ -323,3 +323,7 @@ f847b6888e80a8e3edb12bdbe60b5cdb60270888352871f5dfe225cddf6d5b74  floor-read-pla
 8ff5542312631bdd8a8fa81a7a4a2c2714caeca2478bd246c4bad442bd550796  floor-read-platform-board-20261216/step5-boot-after-restore.log
 0826a04ae742580d169f4055afaa1bb468a8a1d4aad43d82e5ea4675cdfc7998  floor-read-platform-board-20261216/swtpm-da-count.log
 57d0ec025440465262e0c9286e141e02626dd8c9a0a1688bc3a683bb49f11270  floor-read-platform-board-20261216/swtpm-da-count.sh
+d3336f9a202f8a547995e385734a3a4110b66e8fac5c3dfc1b4d35823e9dcb8d  da-interval-board-20261218.md
+d847b59f217b68d5f0f5b11f6014ac11a5e4613c4b3deee57ea87814547c72d6  da-interval-board-20261218/step0-before.log
+d91ee0bc84255888f69009b58dadfe852becb0f5d80a028ef1f03ec55e8d7e08  da-interval-board-20261218/step1-set.log
+4fb40b3c8af5d1df6358440625dc3893ada3b0b41a5b34be3a6d2ab85ef33d0a  da-interval-board-20261218/step2-boot-after-cut.log
