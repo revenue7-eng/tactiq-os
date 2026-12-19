@@ -1,8 +1,9 @@
 [Unit]
 Description=TactiQ Attestation Agent
 Documentation=file:///usr/share/doc/tactiq-os/ATTESTATION.md
-After=data-tactiq-dirs.service
+After=data-tactiq-dirs.service tactiq-operator-media.service
 Requires=data-tactiq-dirs.service
+Wants=tactiq-operator-media.service
 RequiresMountsFor=/data
 
 # An unprovisioned device fails to start, three times, and then stops. That is
@@ -70,6 +71,13 @@ ExecStartPre=-+/bin/cp /sys/kernel/security/ima/binary_runtime_measurements /run
 ExecStartPre=-+/bin/chown tactiq-agent:tactiq-agent /run/tactiq-agent/ima.bin
 Environment=TACTIQ_IMA_LOG=/run/tactiq-agent/ima.bin
 
+# The verifier's nonce for this boot, copied off the operator's flash drive by
+# tactiq-operator-media before the agent starts. Read once at start; every
+# envelope of this start answers it. No file: envelopes without a nonce, which
+# a verifier that asked for one rejects as not fresh. A malformed file stops
+# the unit before any envelope is written.
+Environment=TACTIQ_NONCE_FILE=/run/tactiq-operator/nonce
+
 # Resource limits
 MemoryMax=128M
 CPUQuota=25%
@@ -100,7 +108,8 @@ ProtectHome=yes
 PrivateTmp=yes
 PrivateMounts=yes
 ReadWritePaths=/data/tactiq/keys /data/tactiq/counter /data/tactiq/audit
-ReadOnlyPaths=/etc/tactiq
+# '-': without the operator media directory the agent starts as before.
+ReadOnlyPaths=/etc/tactiq -/run/tactiq-operator
 ProtectProc=invisible
 ProcSubset=pid
 

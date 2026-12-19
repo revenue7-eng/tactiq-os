@@ -1,0 +1,71 @@
+From: TactiQ OS BSP <bsp@tactiqedge.com>
+Date: Sun, 13 Dec 2026 00:00:00 +0000
+Subject: [PATCH] arm64: dts: rk3588s-rock-5a: agent stop input on GPIO1_B3
+
+Add the physical stop input of the operator channel: GPIO1_B3 (header
+pin 7, gpiochip1 line 11) as a gpio-keys key with KEY_STOP, pulled up,
+active low, so a button or jumper to ground (pin 9) reports a press.
+
+gpio-keys holds the line in the kernel: a request for it through the
+GPIO character device fails, and no process can drive it. The press
+reaches tactiq-stop as an input event on the device named
+"tactiq-stop-input"; with CONFIG_INPUT_UINPUT off, no process can
+produce that event without the wire.
+
+On the bench (13.12.2026, v2.1.0-rc15 development image) the pin was
+free: "pin 43 (gpio1-11): (MUX UNCLAIMED) (GPIO UNCLAIMED)".
+
+Upstream-Status: Inappropriate [TactiQ BSP integration, board-specific
+ wiring; not intended for mainline submission]
+Signed-off-by: TactiQ OS BSP <bsp@tactiqedge.com>
+---
+--- a/arch/arm64/boot/dts/rockchip/rk3588s-rock-5a.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3588s-rock-5a.dts
+@@ -3,6 +3,7 @@
+ /dts-v1/;
+ 
+ #include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
+ #include <dt-bindings/leds/common.h>
+ #include <dt-bindings/pinctrl/rockchip.h>
+ #include <dt-bindings/soc/rockchip,vop2.h>
+@@ -907,3 +908,39 @@
+ 		line-name = "tpm-reset";
+ 	};
+ };
++
++/*
++ * Agent stop input (operator channel, E1). GPIO1_B3, header pin 7, with
++ * ground on pin 9: a button or a jumper between 7 and 9 pulls the line
++ * low. Any person at the board may stop the agent; nothing lifts the stop
++ * except the operator's signed release (tactiq-stop, release.rs).
++ *
++ * The line belongs to gpio-keys, so the kernel holds it: userspace cannot
++ * request it through the GPIO character device or drive it as an output.
++ * The press reaches tactiq-stop as an input event on the device named
++ * "tactiq-stop-input". CONFIG_INPUT_UINPUT is off, so no process can
++ * inject that event without the wire.
++ */
++&pinctrl {
++	tactiq-stop {
++		tactiq_stop_in: tactiq-stop-in {
++			rockchip,pins = <1 RK_PB3 RK_FUNC_GPIO &pcfg_pull_up>;
++		};
++	};
++};
++
++/ {
++	tactiq-stop-input {
++		compatible = "gpio-keys";
++		label = "tactiq-stop-input";
++		pinctrl-names = "default";
++		pinctrl-0 = <&tactiq_stop_in>;
++
++		key-stop {
++			label = "agent-stop";
++			gpios = <&gpio1 RK_PB3 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_STOP>;
++			debounce-interval = <20>;
++		};
++	};
++};

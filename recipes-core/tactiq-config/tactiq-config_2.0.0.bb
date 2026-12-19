@@ -15,6 +15,8 @@ SRC_URI = "file://agent.yaml \
            file://tactiq-log-setup.sh \
            file://var-volatile-log-journal.mount \
            file://var-volatile-log-audit.mount \
+           file://tactiq-operator-media.service \
+           file://tactiq-operator-media.sh \
           "
 
 UNPACKDIR = "${WORKDIR}/sources"
@@ -22,7 +24,11 @@ S = "${UNPACKDIR}"
 
 inherit systemd
 
-SYSTEMD_SERVICE:${PN} = "data.mount data-tactiq-dirs.service tactiq-log-setup.service var-volatile-log-journal.mount var-volatile-log-audit.mount"
+SYSTEMD_SERVICE:${PN} = "data.mount data-tactiq-dirs.service tactiq-log-setup.service var-volatile-log-journal.mount var-volatile-log-audit.mount tactiq-operator-media.service"
+
+# tactiq-operator-media mounts the operator's flash drive read-only and copies
+# the verifier nonce and a stop release off it (see the script).
+RDEPENDS:${PN} += "util-linux-mount util-linux-umount"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 do_install() {
@@ -49,6 +55,8 @@ do_install() {
     install -m 0644 ${UNPACKDIR}/20-tactiq-journal.conf ${D}${systemd_unitdir}/journald.conf.d/20-tactiq-journal.conf
     install -d ${D}${sbindir}
     install -m 0755 ${UNPACKDIR}/tactiq-log-setup.sh ${D}${sbindir}/tactiq-log-setup
+    install -m 0755 ${UNPACKDIR}/tactiq-operator-media.sh ${D}${sbindir}/tactiq-operator-media
+    install -m 0644 ${UNPACKDIR}/tactiq-operator-media.service ${D}${systemd_system_unitdir}/tactiq-operator-media.service
 
     # Console log level (see the file for why)
     install -d ${D}${sysconfdir}/sysctl.d
@@ -71,6 +79,8 @@ FILES:${PN} = " \
     ${systemd_system_unitdir}/systemd-journal-flush.service.d/10-tactiq-journal-bind.conf \
     ${systemd_unitdir}/journald.conf.d/20-tactiq-journal.conf \
     ${sbindir}/tactiq-log-setup \
+    ${sbindir}/tactiq-operator-media \
+    ${systemd_system_unitdir}/tactiq-operator-media.service \
     ${systemd_unitdir}/system.conf.d/10-tactiq-watchdog.conf \
     ${sysconfdir}/sysctl.d/10-tactiq-printk.conf \
     ${sysconfdir}/sysctl.d/10-tactiq-hardening.conf \

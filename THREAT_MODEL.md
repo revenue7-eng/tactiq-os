@@ -428,6 +428,13 @@ implementation.
   servers and verifiers. mTLS provides authenticated and confidential
   channels; the endpoints themselves are out of TCB scope.
 - USB-attached peripherals at any time, including during development.
+  One USB interface is read on purpose: at boot, tactiq-operator-media
+  mounts a FAT drive labelled TQ-OPERATOR read-only and copies at most
+  three small files off it (the verifier's nonce, a stop release and its
+  signature). Whoever holds such a drive at power-on can keep the agent
+  stopped or its attestation down for that boot, and offers the kernel's
+  FAT and USB storage code a file system of their choosing; lifting a stop
+  still needs the operator's signature.
 - The physical environment of the device.
 
 The TCB will shrink as more of the boot chain is brought into a

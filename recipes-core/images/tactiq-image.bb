@@ -123,14 +123,24 @@ tactiq_ima_release_sign_policy() {
 }
 do_image[postfuncs] += "tactiq_ima_release_sign_policy"
 do_image[file-checksums] += "${@'${IMA_EVM_PRIVKEY}:%s' % os.path.exists('${IMA_EVM_PRIVKEY}')}"
-# No agentgateway here. The tool path (agentgateway, its config, tactiq-stop)
-# is installed in the development image only, until a release image has an
-# operator channel to stop and resume tool calls: without one the gateway
-# could only refuse every call. Without the gateway no process reaches a tool
-# (the neverallow in tactiq_fixes), so its absence closes the path, it does
-# not open one. Up to v2.1.0-rc14 the gateway shipped here disabled, and was
-# never run in its domain; its first run on the bench (26.10.2026) found seven
-# defects.
+# Tool path: agentgateway, asking tactiq-stop before every tool call.
+# The three come as one: agentgateway needs its config, and the config sends
+# every call to tactiq-stop (RDEPENDS in their recipes). Up to the release
+# after v2.1.0-rc15 they were in the development image only, because a
+# release image had no operator channel: trip and recover needed a shell.
+# The channel needs none now. The operator stops the agent with the physical
+# stop input (tactiq-stop-input.service, gpio-keys KEY_STOP, the device tree
+# patch 0007), and lifts the stop with a signed release on a USB flash drive
+# read at boot (tactiq-operator-media in tactiq-config,
+# tactiq-stop-recover.service). The same drive carries the verifier's nonce
+# for the agent (TACTIQ_NONCE_FILE). Without the gateway no process reaches a
+# tool (the neverallow in tactiq_fixes); with it every call is asked first and
+# the gateway denies when the service is down (failureMode: deny).
+#
+# Provisioning stays a development-image step, as for the agent's AK: the stop
+# counter is defined (tactiq-stop define) under the development image, and a
+# release slot finds it in the TPM, with the identity in /data.
+IMAGE_INSTALL:append = " agentgateway agentgateway-config tactiq-stop"
 
 # ---------------------------------------------------------------------------
 # OTA Updates (RAUC A/B)
