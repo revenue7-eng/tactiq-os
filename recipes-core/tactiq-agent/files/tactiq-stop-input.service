@@ -1,0 +1,70 @@
+[Unit]
+Description=Physical stop input of the agent (gpio-keys KEY_STOP)
+Documentation=https://github.com/revenue7-eng/tactiq-attest
+# Every press of the stop input (GPIO1_B3, header pin 7, ground on pin 9 on
+# the reference board) moves the TPM stop counter to the next odd value, and
+# the gateway refuses every tool call after it. A missing, unopenable or
+# failing input is a stop too: the watcher trips, exits non-zero and systemd
+# starts it again, for as long as it takes (StartLimitIntervalSec=0).
+# After the release from the flash drive, so the receipt it writes at start
+# shows the state this boot begins with.
+After=tactiq-operator-media.service tactiq-stop-recover.service data-tactiq-dirs.service tactiq-agent.service tactiq-stop.socket
+Requires=data-tactiq-dirs.service
+RequiresMountsFor=/data
+StartLimitIntervalSec=0
+# The gateway is bound to this unit (agentgateway.service.d drop-in): it
+# stops when this stops and is brought back while this runs.
+Upholds=agentgateway.service
+
+[Service]
+Type=simple
+ExecStart=/opt/tactiq/bin/tactiq-stop watch-input
+Restart=always
+RestartSec=5
+Environment=TPM2TOOLS_TCTI=device:/dev/tpmrm0
+MemoryMax=32M
+CPUQuota=10%
+
+# Same user as tactiq-stop.service. The input node is root:input 0660
+# (systemd's udev rules), so the group is added here; the TPM node and the
+# input nodes are the only devices this unit sees.
+User=tactiq-agent
+Group=tactiq-agent
+SupplementaryGroups=input
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateMounts=yes
+# '-': a missing receipts directory or operator media must not keep the
+# watcher from starting; it then trips without a receipt.
+ReadWritePaths=/run/tactiq-stop -/data/tactiq/stop/receipts
+ReadOnlyPaths=/data/tactiq/keys /etc/tactiq/agentgateway -/run/tactiq-operator
+InaccessiblePaths=-/data/tactiq/audit -/data/tactiq/counter
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+DevicePolicy=closed
+DeviceAllow=/dev/tpmrm0 rw
+DeviceAllow=char-input r
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+SystemCallFilter=@system-service ioctl
+SystemCallFilter=~@privileged @resources @debug @mount @swap @raw-io @reboot @cpu-emulation @obsolete @module
+SystemCallArchitectures=native
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

@@ -11,6 +11,14 @@ Before=tactiq-agent.service
 # cannot rename or replace a sibling such as stop/, and a directory another
 # service owns under /data/tactiq (the journal anchor's, DDR-008 in
 # tactiq-attest) is not handed to the agent at every boot.
+#
+# stop/ and stop/receipts are the stop service's: with no shell on a release
+# image, tactiq-stop-recover.service installs the operator's release there
+# and the stop services leave their receipts there, both under the service
+# user tactiq-agent. The agent runs under the same uid; what keeps it out is
+# its unit (ProtectSystem=strict, stop/ not among its ReadWritePaths) and
+# SELinux, as for keys/ in the other direction. A release the agent could
+# write would still have to verify under the operator key.
 Type=oneshot
 RemainAfterExit=yes
 # TEMPORARY: restorecon relabels /data as dev scaffolding.
@@ -26,10 +34,10 @@ ExecStart=/bin/sh -c '\
     chown root:root /data/tactiq; \
     chmod 0755 /data/tactiq; \
     chown -R tactiq-agent:tactiq-agent /data/tactiq/keys /data/tactiq/counter /data/tactiq/audit; \
-    mkdir -p /data/tactiq/stop; \
-    restorecon -v /data/tactiq/stop; \
-    chown root:root /data/tactiq/stop; \
-    chmod 0755 /data/tactiq/stop; \
+    mkdir -p /data/tactiq/stop/receipts; \
+    restorecon -Rv /data/tactiq/stop; \
+    chown tactiq-agent:tactiq-agent /data/tactiq/stop /data/tactiq/stop/receipts; \
+    chmod 0755 /data/tactiq/stop /data/tactiq/stop/receipts; \
     sync'
 TimeoutStartSec=60
 

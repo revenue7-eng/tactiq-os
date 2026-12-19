@@ -208,10 +208,14 @@ DEPENDS += "gzip-native"
 #   - 0006-...hog-tpm-reset.patch : holds the TPM reset line (GPIO1_B5)
 #     as a gpio-hog driven high, so a process in the running system
 #     cannot request it and pulse the TPM reset (SF-006).
+#   - 0007-...agent-stop-input.patch : the physical stop input of the
+#     operator channel, GPIO1_B3 (header pin 7) as a gpio-keys KEY_STOP,
+#     held by the kernel; tactiq-stop reads it as an input event.
 SRC_URI:append:tactiq-rock5a = " file://0002-arm64-dts-rk3588s-rock-5a-add-tpm-on-spi4.patch"
 SRC_URI:append:tactiq-rock5a = " file://0004-arm64-dts-rk3588s-rock-5a-add-ramoops.patch"
 SRC_URI:append:tactiq-rock5a = " file://0005-arm64-dts-rk3588s-rock-5a-expose-tpm-event-log.patch"
 SRC_URI:append:tactiq-rock5a = " file://0006-arm64-dts-rk3588s-rock-5a-hog-tpm-reset.patch"
+SRC_URI:append:tactiq-rock5a = " file://0007-arm64-dts-rk3588s-rock-5a-agent-stop-input.patch"
 
 # =============================================================================
 # 7. Kernel driver fixes (machine-neutral)

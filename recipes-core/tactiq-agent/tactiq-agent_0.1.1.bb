@@ -34,7 +34,7 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 # 8d77e2ac) and a "must match" comment masked it. Version-parity is the real
 # invariant; a rev mismatch under one envelope version is expected.
 # Keep equal to tactiq-stop's SRCREV: one tree, one Cargo.lock.
-SRCREV = "eac06b596a1a4e6ed9e0ced8ec363e51693adbad"
+SRCREV = "b44c582e11bf4c74b9068459272dc18dd6829212"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
 SRC_URI += "file://tactiq-agent.service file://tactiq-ima-log.service file://tactiq-ima-log.timer"
 

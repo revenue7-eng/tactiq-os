@@ -146,9 +146,9 @@ in the script. Without this step `bitbake tactiq-image` fails in
 was introduced in #115 and first documented here after the `v2.1.0-rc9`
 cold builds failed on it.
 
-The release image `tactiq-image` no longer contains agentgateway (see
-`recipes-core/images/tactiq-image.bb`); the step is needed for
-`tactiq-image-dev` and does no harm otherwise.
+The release image `tactiq-image` contains agentgateway again, since it has
+an operator channel without a shell (see `recipes-core/images/tactiq-image.bb`);
+the step is needed for both images.
 
 The hashed tarball carries file modes, and `cargo vendor` creates files
 with the caller's umask. The script sets `umask 022` itself. Copies of it
