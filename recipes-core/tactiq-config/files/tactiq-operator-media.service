@@ -1,0 +1,36 @@
+[Unit]
+Description=Read the operator's USB flash drive (verifier nonce, stop release)
+Documentation=https://github.com/revenue7-eng/tactiq-os
+# The drive goes in before power-on. udev names it by label; the script
+# waits up to 10 s for the name, then goes on without it.
+After=systemd-udev-trigger.service systemd-udevd.service
+Before=tactiq-agent.service tactiq-stop-recover.service tactiq-stop-input.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/tactiq-operator-media
+TimeoutStartSec=30
+
+# Mounting needs CAP_SYS_ADMIN and nothing else. The mount lives only in this
+# unit's namespace and is gone when the script ends.
+CapabilityBoundingSet=CAP_SYS_ADMIN
+NoNewPrivileges=yes
+PrivateMounts=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run
+DevicePolicy=closed
+DeviceAllow=block-sd r
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

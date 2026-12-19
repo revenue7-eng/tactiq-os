@@ -15,9 +15,13 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 # Same repository and revision as tactiq-agent: the stop service shares the
 # envelope, the TPM layer and the AK with it, so the two are built from one
 # tree. Keep the two SRCREVs equal.
-SRCREV = "eac06b596a1a4e6ed9e0ced8ec363e51693adbad"
+SRCREV = "b44c582e11bf4c74b9068459272dc18dd6829212"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
 SRC_URI += "file://tactiq-stop.service file://tactiq-stop.socket file://tactiq-stop.tmpfiles"
+# The operator channel without a shell: the physical stop input, and the
+# release read from the operator's flash drive at boot (tactiq-config
+# copies it off the drive, tactiq-operator-media).
+SRC_URI += "file://tactiq-stop-input.service file://tactiq-stop-recover.service file://agentgateway-stop-input.conf"
 
 # The workspace's crate list is shared with tactiq-agent: one Cargo.lock,
 # and the stop service adds no crate the lock lacks (sha2 for the envelope,
@@ -38,9 +42,16 @@ export SOURCE_DATE_EPOCH
 # the dependency runs the other way (agentgateway-config requires this
 # service), and a cycle would hide which one needs which. Without the config
 # the service refuses to start, and the gateway, if any, denies every call.
-RDEPENDS:${PN} = "tpm2-tools libtss2 libtss2-mu libtss2-tcti-device tactiq-agent"
+RDEPENDS:${PN} = "tpm2-tools libtss2 libtss2-mu libtss2-tcti-device tactiq-agent tactiq-config"
 
-SYSTEMD_SERVICE:${PN} = "tactiq-stop.socket tactiq-stop.service"
+SYSTEMD_SERVICE:${PN} = "tactiq-stop.socket tactiq-stop.service tactiq-stop-recover.service"
+# The physical stop input exists where the device tree declares it (patch
+# 0007, Rock 5A). The watcher treats a missing input as a stop, so it is
+# enabled only there: on another board it would hold the agent stopped. The
+# unit is installed everywhere and enabled where the machine sets
+# TACTIQ_STOP_INPUT = "1" (tactiq-rock5a.conf).
+TACTIQ_STOP_INPUT ??= "0"
+SYSTEMD_SERVICE:${PN} += "${@'tactiq-stop-input.service' if d.getVar('TACTIQ_STOP_INPUT') == '1' else ''}"
 # Enabled: the service refuses to start until the stop counter exists
 # (`tactiq-stop define`) and the gateway config carries the extAuthz block it
 # requires, and while it is down the gateway denies every tool call.
@@ -52,6 +63,14 @@ do_install:append() {
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${UNPACKDIR}/tactiq-stop.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${UNPACKDIR}/tactiq-stop.socket ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/tactiq-stop-input.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${UNPACKDIR}/tactiq-stop-recover.service ${D}${systemd_system_unitdir}/
+    # Where the board has the stop input, the gateway runs only while its
+    # watcher runs (see the drop-in).
+    if [ "${TACTIQ_STOP_INPUT}" = "1" ]; then
+        install -d ${D}${systemd_system_unitdir}/agentgateway.service.d
+        install -m 0644 ${UNPACKDIR}/agentgateway-stop-input.conf ${D}${systemd_system_unitdir}/agentgateway.service.d/10-tactiq-stop-input.conf
+    fi
     install -d ${D}${nonarch_libdir}/tmpfiles.d
     install -m 0644 ${UNPACKDIR}/tactiq-stop.tmpfiles ${D}${nonarch_libdir}/tmpfiles.d/tactiq-stop.conf
     # The operator's public key for stop releases, on the dm-verity root.
@@ -68,6 +87,9 @@ FILES:${PN} = " \
     /opt/tactiq/bin/tactiq-stop \
     ${systemd_system_unitdir}/tactiq-stop.service \
     ${systemd_system_unitdir}/tactiq-stop.socket \
+    ${systemd_system_unitdir}/tactiq-stop-input.service \
+    ${systemd_system_unitdir}/tactiq-stop-recover.service \
+    ${systemd_system_unitdir}/agentgateway.service.d \
     ${nonarch_libdir}/tmpfiles.d/tactiq-stop.conf \
     ${datadir}/tactiq/stop-operator.pem \
 "

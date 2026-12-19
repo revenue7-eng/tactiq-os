@@ -97,8 +97,8 @@ binds:
     # server on stdio, by absolute path, as the BACKENDS rule above requires.
     # statefulMode stateless: the gateway starts the tool for each request and
     # stops it after, so no tool process outlives a call, and a caller needs
-    # no session. Where the package is absent (a release has no gateway yet)
-    # the start fails and the call is refused.
+    # no session. Where the package is absent (a release image) the start
+    # fails and the call is refused.
     - backends:
       - mcp:
           statefulMode: stateless

@@ -1,0 +1,57 @@
+[Unit]
+Description=Lift the agent stop with the operator's release from the flash drive
+Documentation=https://github.com/revenue7-eng/tactiq-attest
+# tactiq-operator-media copied the release off the drive, if there was one.
+# recover-from checks it against this device, the operator key on the
+# dm-verity root and the next running epoch before it writes anything; a
+# release that does not verify changes nothing and the agent stays stopped.
+ConditionPathExists=/run/tactiq-operator/stop/release
+After=tactiq-operator-media.service data-tactiq-dirs.service tactiq-agent.service tactiq-stop.socket
+Requires=data-tactiq-dirs.service
+RequiresMountsFor=/data
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/tactiq/bin/tactiq-stop recover-from /run/tactiq-operator/stop
+Environment=TPM2TOOLS_TCTI=device:/dev/tpmrm0
+
+# Same user and sandbox as tactiq-stop.service, plus write access to the
+# release it installs and the receipt it leaves.
+User=tactiq-agent
+Group=tactiq-agent
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateMounts=yes
+ReadWritePaths=/run/tactiq-stop /data/tactiq/stop -/data/tactiq/stop/receipts
+ReadOnlyPaths=/data/tactiq/keys /etc/tactiq/agentgateway -/run/tactiq-operator
+InaccessiblePaths=-/data/tactiq/audit -/data/tactiq/counter
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+PrivateDevices=yes
+DeviceAllow=/dev/tpmrm0 rw
+BindPaths=/dev/tpmrm0
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @debug @mount @swap @raw-io @reboot @cpu-emulation @obsolete @module
+SystemCallArchitectures=native
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

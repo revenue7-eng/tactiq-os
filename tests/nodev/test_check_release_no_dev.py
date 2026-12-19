@@ -99,14 +99,17 @@ class NoDevTest(unittest.TestCase):
             os.unlink(f.name)
         self.assertEqual(unknown, ['image feature tools-debug'])
 
-    def test_rc14_manifest_has_no_dev_packages_but_the_tool_path(self):
+    def test_rc14_manifest_has_no_dev_packages(self):
         # v2.1.0-rc14 shipped agentgateway and its config, disabled. They
-        # moved to the development image after it (27.10.2026), so the
-        # check names exactly those two in rc14 and nothing else.
-        self.assertEqual(nd.check_manifest(RC14_MANIFEST, self.dev['packages']), [
-            'development package in the release image: agentgateway',
-            'development package in the release image: agentgateway-config',
-        ])
+        # were development-only from 27.10.2026 until the release image got
+        # an operator channel without a shell; the tool path is part of the
+        # release image again, so rc14 has no development package.
+        self.assertEqual(nd.check_manifest(RC14_MANIFEST, self.dev['packages']), [])
+
+    def test_tool_path_is_not_a_dev_package(self):
+        for p in ('agentgateway', 'agentgateway-config', 'tactiq-stop'):
+            self.assertNotIn(p, self.dev['packages'])
+        self.assertIn('tactiq-reftool', self.dev['packages'])
 
     def test_dev_package_in_manifest(self):
         with tempfile.NamedTemporaryFile('w', delete=False) as f:
