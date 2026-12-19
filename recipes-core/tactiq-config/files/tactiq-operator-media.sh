@@ -30,6 +30,12 @@ WAIT=${TACTIQ_OPERATOR_WAIT:-10}
 
 mkdir -p "$OUT/stop"
 chmod 0755 "$OUT" "$OUT/stop"
+# Label the directory before any exit below. Created here, it carries this
+# unit's runtime type, which neither reader may search: without a drive the
+# agent then cannot tell "no nonce" from "unreadable nonce" and refuses to
+# start. Files copied in later take the directory's type; the restorecon at
+# the end is kept for them all the same.
+restorecon -R "$OUT"
 
 i=0
 while [ ! -e "$DEV" ] && [ "$i" -lt "$WAIT" ]; do
