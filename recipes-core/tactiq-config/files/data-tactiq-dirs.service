@@ -19,6 +19,10 @@ Before=tactiq-agent.service
 # its unit (ProtectSystem=strict, stop/ not among its ReadWritePaths) and
 # SELinux, as for keys/ in the other direction. A release the agent could
 # write would still have to verify under the operator key.
+#
+# anchor/ is the journal anchor's (DDR-008), made only where its user exists
+# (the development image, for now): its ledger and lock, 0700, written by no
+# one else (SELinux, tactiq_fixes.te 16a).
 Type=oneshot
 RemainAfterExit=yes
 # TEMPORARY: restorecon relabels /data as dev scaffolding.
@@ -38,6 +42,12 @@ ExecStart=/bin/sh -c '\
     restorecon -Rv /data/tactiq/stop; \
     chown tactiq-agent:tactiq-agent /data/tactiq/stop /data/tactiq/stop/receipts; \
     chmod 0755 /data/tactiq/stop /data/tactiq/stop/receipts; \
+    if id -u tactiq-anchor >/dev/null 2>&1; then \
+        mkdir -p /data/tactiq/anchor; \
+        restorecon -Rv /data/tactiq/anchor; \
+        chown tactiq-anchor:tactiq-anchor /data/tactiq/anchor; \
+        chmod 0700 /data/tactiq/anchor; \
+    fi; \
     sync'
 TimeoutStartSec=60
 

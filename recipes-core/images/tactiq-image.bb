@@ -142,6 +142,36 @@ do_image[file-checksums] += "${@'${IMA_EVM_PRIVKEY}:%s' % os.path.exists('${IMA_
 # release slot finds it in the TPM, with the identity in /data.
 IMAGE_INSTALL:append = " agentgateway agentgateway-config tactiq-stop"
 
+# The journal anchor's peer table (tactiq-attest DDR-008): which uid may hand
+# a head for which journal, by uid, as the service reads it. uids are given
+# by useradd at build time, so the table is written from this rootfs's
+# passwd, by name. One entry per writer, user=journal[+seal][+epoch]; a layer
+# that adds a writer (the witness, in the Edge layer) appends its entry. The
+# hook does nothing in an image without tactiq-anchor (the release, until the
+# service is moved there), and fails the build when a named user is missing,
+# rather than leave a writer out of the table.
+TACTIQ_ANCHOR_PEERS ?= "agentgateway=gateway+seal+epoch"
+ROOTFS_POSTPROCESS_COMMAND += "tactiq_anchor_peers"
+tactiq_anchor_peers() {
+    [ -e "${IMAGE_ROOTFS}/opt/tactiq/bin/tactiq-anchor" ] || return 0
+    dir="${IMAGE_ROOTFS}${sysconfdir}/tactiq/anchor"
+    install -d -m 0755 "$dir"
+    out="$dir/peers"
+    echo "# uid journal [seal] [epoch]; written at image build from TACTIQ_ANCHOR_PEERS" > "$out"
+    for e in ${TACTIQ_ANCHOR_PEERS}; do
+        user="${e%%=*}"
+        rest="${e#*=}"
+        journal="${rest%%+*}"
+        flags=""
+        case "$rest" in *+*) flags=$(echo "${rest#*+}" | tr '+' ' ') ;; esac
+        uid=$(awk -F: -v u="$user" '$1 == u { print $3 }' "${IMAGE_ROOTFS}${sysconfdir}/passwd")
+        [ -n "$uid" ] || bbfatal "TACTIQ_ANCHOR_PEERS names user $user, who is not in this image"
+        [ "$uid" != "0" ] || bbfatal "TACTIQ_ANCHOR_PEERS names $user with uid 0; the service refuses it"
+        echo "$uid $journal $flags" >> "$out"
+    done
+    chmod 0644 "$out"
+}
+
 # ---------------------------------------------------------------------------
 # OTA Updates (RAUC A/B)
 # ---------------------------------------------------------------------------

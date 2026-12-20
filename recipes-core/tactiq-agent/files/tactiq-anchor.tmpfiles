@@ -1,0 +1,6 @@
+# /run/tactiq-anchor: the anchor service's socket and its work directory.
+# Created at boot with the service owner, labelled from policy
+# (tactiq_anchor_runtime_t), so an operator command (check, define) run
+# before the service does not create it with root's owner and label.
+d /run/tactiq-anchor 0755 tactiq-anchor tactiq-anchor -
+d /run/tactiq-anchor/work 0700 tactiq-anchor tactiq-anchor -
