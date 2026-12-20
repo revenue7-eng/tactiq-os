@@ -14,8 +14,8 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 
 # Same repository and revision as tactiq-agent: the stop service shares the
 # envelope, the TPM layer and the AK with it, so the two are built from one
-# tree. Keep the two SRCREVs equal.
-SRCREV = "b44c582e11bf4c74b9068459272dc18dd6829212"
+# tree. Keep the SRCREVs of tactiq-agent, tactiq-stop and tactiq-anchor equal.
+SRCREV = "02c8c5e93a68ffd223fb96e22ccb0d049e4fd4bf"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
 SRC_URI += "file://tactiq-stop.service file://tactiq-stop.socket file://tactiq-stop.tmpfiles"
 # The operator channel without a shell: the physical stop input, and the

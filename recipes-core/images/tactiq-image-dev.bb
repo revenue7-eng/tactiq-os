@@ -100,6 +100,13 @@ IMAGE_INSTALL:append = " tactiq-status"
 # refuses the package in a release.
 IMAGE_INSTALL:append = " tactiq-reftool"
 
+# The journal anchor service (tactiq-attest DDR-008). Here only until a board
+# run shows it with a writer; then it moves to tactiq-image.bb, as
+# tactiq-stop did. Its peer table is written by tactiq_anchor_peers in
+# tactiq-image.bb. Provisioning is a development-image step, as for the stop
+# counter: tactiq-anchor define, with the owner secret.
+IMAGE_INSTALL:append = " tactiq-anchor"
+
 # ---------------------------------------------------------------------------
 # Debug tools — enable per bring-up session, never in a release
 # ---------------------------------------------------------------------------

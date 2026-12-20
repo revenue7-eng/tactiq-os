@@ -33,8 +33,8 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 # History note: these revs previously drifted (recipe on 84362d3, Custinel on
 # 8d77e2ac) and a "must match" comment masked it. Version-parity is the real
 # invariant; a rev mismatch under one envelope version is expected.
-# Keep equal to tactiq-stop's SRCREV: one tree, one Cargo.lock.
-SRCREV = "b44c582e11bf4c74b9068459272dc18dd6829212"
+# Keep equal to tactiq-stop's and tactiq-anchor's SRCREV: one tree, one Cargo.lock.
+SRCREV = "02c8c5e93a68ffd223fb96e22ccb0d049e4fd4bf"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
 SRC_URI += "file://tactiq-agent.service file://tactiq-ima-log.service file://tactiq-ima-log.timer"
 
