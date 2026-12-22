@@ -4,14 +4,18 @@
  *
  * An MCP server on stdio, started by agentgateway as a child process, as
  * agentgateway-config requires of every tool. It has no socket and no port.
- * Two tools. valve_status returns one fixed answer: a constant, not a
+ * Three tools. valve_status returns one fixed answer: a constant, not a
  * reading. setpoint_set writes the setpoint of the emulated process
  * (tactiq-plant, Modbus TCP on 127.0.0.1:502) and reads it back.
+ * setpoint_set_late does the same LATE_SECONDS after it was started: it reads
+ * the setpoint once, so the process's own log shows that the call was
+ * admitted and the tool runs, waits, and then writes. It exists to observe
+ * what happens to a call the gateway admitted before a stop.
  *
  * The contract of setpoint_set is fixed here, not taken from the call: holding
  * register 0, function 06, value in tenths of a degree, 20.0 to 80.0. The call
  * gives only "celsius"; a value outside the range is refused before any
- * connection. The tool connects to Modbus and to nothing else
+ * connection. The wait of setpoint_set_late is fixed here too. The tool connects to Modbus and to nothing else
  * (tactiq-os-selinux, tactiq_fixes assertions 12 and 13).
  *
  * Protocol: newline-delimited JSON-RPC 2.0 on stdin and stdout. Handled:
@@ -37,6 +41,9 @@
 #endif
 #define SP_MIN 200 /* tenths of a degree */
 #define SP_MAX 800
+#ifndef LATE_SECONDS
+#define LATE_SECONDS 60
+#endif
 
 #define FIELD 256
 
@@ -173,6 +180,10 @@ static const char TOOLS[] =
     "{\"name\":\"setpoint_set\","
     "\"description\":\"Write the setpoint of the emulated process (20.0 to 80.0 degrees) and read it back.\","
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"celsius\":{\"type\":\"number\","
+    "\"minimum\":20,\"maximum\":80}},\"required\":[\"celsius\"]}},"
+    "{\"name\":\"setpoint_set_late\","
+    "\"description\":\"As setpoint_set, but the write is made a fixed time after the call.\","
+    "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"celsius\":{\"type\":\"number\","
     "\"minimum\":20,\"maximum\":80}},\"required\":[\"celsius\"]}}]}";
 
 /* One Modbus TCP request to the plant; the answer PDU into pdu_out. Returns
@@ -211,8 +222,9 @@ static int modbus(const uint8_t *pdu, size_t n, uint8_t *pdu_out, size_t cap)
     return (int)got - 7;
 }
 
-/* setpoint_set: the result object for a tools/call, into out. */
-static void setpoint_set(const char *params, char *out, size_t cap)
+/* setpoint_set, and with late set setpoint_set_late: the result object for a
+ * tools/call, into out. */
+static void setpoint_set(const char *params, int late, char *out, size_t cap)
 {
     char raw[FIELD] = "";
     const char *args = params ? member(params, "arguments") : NULL;
@@ -231,6 +243,12 @@ static void setpoint_set(const char *params, char *out, size_t cap)
     uint8_t w[] = {0x06, 0x00, 0x00, (uint8_t)(v >> 8), (uint8_t)(v & 0xff)};
     uint8_t r[] = {0x03, 0x00, 0x00, 0x00, 0x01};
     uint8_t a1[32], a2[32];
+    if (late) {
+        /* The answer is not used: the read is there to be counted by the plant. */
+        modbus(r, sizeof r, a2, sizeof a2);
+        for (unsigned left = LATE_SECONDS; left > 0;)
+            left = sleep(left);
+    }
     int n1 = modbus(w, sizeof w, a1, sizeof a1);
     int n2 = n1 == 5 && a1[0] == 0x06 ? modbus(r, sizeof r, a2, sizeof a2) : -1;
     if (n1 != 5 || a1[0] != 0x06 || n2 < 4 || a2[0] != 0x03) {
@@ -280,7 +298,7 @@ int main(void)
             char result[FIELD * 2];
             snprintf(result, sizeof result,
                      "{\"protocolVersion\":\"%s\",\"capabilities\":{\"tools\":{}},"
-                     "\"serverInfo\":{\"name\":\"tactiq-reftool\",\"version\":\"1.1.0\"}}",
+                     "\"serverInfo\":{\"name\":\"tactiq-reftool\",\"version\":\"1.2.0\"}}",
                      ver);
             reply(id, result);
         } else if (strcmp(method, "ping") == 0) {
@@ -294,9 +312,10 @@ int main(void)
                 plain_string(member(params, "name"), name, sizeof name);
             if (strcmp(name, "valve_status") == 0) {
                 reply(id, ANSWER);
-            } else if (strcmp(name, "setpoint_set") == 0) {
+            } else if (strcmp(name, "setpoint_set") == 0 ||
+                       strcmp(name, "setpoint_set_late") == 0) {
                 char result[512];
-                setpoint_set(params, result, sizeof result);
+                setpoint_set(params, name[12] != '\0', result, sizeof result);
                 reply(id, result);
             } else
                 error(id, -32602, "unknown tool");

@@ -1,0 +1,13 @@
+COUNTER start 8158
+MARK r1-before tick 6 writes 0 setpoint 200
+MARK r1-after tick 8 writes 0 setpoint 200
+MARK a-before tick 8 writes 0 setpoint 200
+MARK a-after tick 10 writes 1 setpoint 500
+MARK b-asked tick 11 writes 1 setpoint 500
+MARK b-seen tick 137 writes 1 setpoint 500
+COUNTER b 8159
+MARK c-before tick 143 writes 1 setpoint 500
+MARK c-after tick 149 writes 1 setpoint 500
+MARK r2-before tick 149 writes 1 setpoint 500
+MARK r2-after tick 155 writes 1 setpoint 500
+COUNTER end 8159

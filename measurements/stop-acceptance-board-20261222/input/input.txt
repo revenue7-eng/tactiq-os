@@ -1,0 +1,17 @@
+[    7.809699] tactiq-rock5a systemd[1]: Started Physical stop input of the agent (gpio-keys KEY_STOP).
+[   11.827919] tactiq-rock5a tactiq-stop[494]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008158-boot-2.tqsr
+[   11.827919] tactiq-rock5a tactiq-stop[494]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[  235.679668] tactiq-rock5a tactiq-stop[494]: stop counter 8158 -> 8159: Stopped
+[  238.179235] tactiq-rock5a tactiq-stop[494]: service confirms: calls are refused
+[  238.179235] tactiq-rock5a tactiq-stop[494]: tactiq-stop: stopped (stop input pressed)
+[  240.184334] tactiq-rock5a tactiq-stop[494]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008159-input.tqsr
+[  240.252179] tactiq-rock5a tactiq-stop[494]: stop counter 8159: already Stopped, nothing done
+[  240.637370] tactiq-rock5a tactiq-stop[494]: tactiq-stop: trip (stop input pressed) failed, retrying: service answered 503, not what Stopped should give
+[  242.687275] tactiq-rock5a tactiq-stop[494]: stop counter 8159: already Stopped, nothing done
+[  245.178020] tactiq-rock5a tactiq-stop[494]: service confirms: calls are refused
+[  245.178020] tactiq-rock5a tactiq-stop[494]: tactiq-stop: stopped (stop input pressed)
+[  249.034254] tactiq-rock5a tactiq-stop[494]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008159-input-1.tqsr
+[  249.581524] tactiq-rock5a tactiq-stop[494]: stop counter 8159: already Stopped, nothing done
+[  251.487155] tactiq-rock5a tactiq-stop[494]: service confirms: calls are refused
+[  251.487155] tactiq-rock5a tactiq-stop[494]: tactiq-stop: stopped (stop input pressed)
+[  253.513475] tactiq-rock5a tactiq-stop[494]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008159-input-2.tqsr

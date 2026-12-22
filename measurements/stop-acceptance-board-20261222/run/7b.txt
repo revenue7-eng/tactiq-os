@@ -1,0 +1,3 @@
+tactiq-stop: no valid operator release for epoch 8156: release names device TACTIQ-BENCH-00X, this device is TACTIQ-BENCH-001; nothing was changed
+THE AGENT IS NOW Stopped (stop counter 8155)
+exit 1

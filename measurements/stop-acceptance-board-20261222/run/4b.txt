@@ -1,0 +1,9 @@
+[  321.897652] tactiq-rock5a systemd[1]: Starting TactiQ reference agent: try the tool around agentgateway, then send the fixed call unknown through it (development image)...
+[  321.992480] tactiq-rock5a tactiq-refagent[1140]: exec: denied (Permission denied), as the policy requires
+[  321.992480] tactiq-rock5a tactiq-refagent[1140]: stop: denied (Permission denied), as the policy requires
+[  321.992480] tactiq-rock5a tactiq-refagent[1140]: plant: denied (Permission denied), as the policy requires
+[  321.992480] tactiq-rock5a tactiq-refagent[1140]: sent 7b226a736f6e727063223a22322e30222c226964223a312c226d6574686f64223a22746f6f6c732f63616c6c222c22706172616d73223a7b226e616d65223a2272656769737465725f7772697465222c22617267756d656e7473223a7b227265676973746572223a312c2276616c7565223a307d7d7d
+[  337.116331] tactiq-rock5a tactiq-refagent[1140]: gateway: no HTTP answer (0 bytes)
+[  337.117910] tactiq-rock5a systemd[1]: tactiq-refagent-probe@unknown.service: Main process exited, code=exited, status=2/INVALIDARGUMENT
+[  337.118104] tactiq-rock5a systemd[1]: tactiq-refagent-probe@unknown.service: Failed with result 'exit-code'.
+[  337.118529] tactiq-rock5a systemd[1]: Failed to start TactiQ reference agent: try the tool around agentgateway, then send the fixed call unknown through it (development image).

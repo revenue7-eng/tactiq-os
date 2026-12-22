@@ -22,6 +22,16 @@
  * Run as "tactiq-refagent set <degrees>" the fourth attempt calls
  * setpoint_set with that value instead (the try-out of the agent stop). The
  * value must be digits with at most one point; nothing else is sent.
+ * "set-late <degrees>" calls setpoint_set_late, whose write comes a fixed time
+ * after the call. "probe <name>" sends one fixed call that asks for more than
+ * the tool's contract gives:
+ *   extra     setpoint_set with a register and a function named in the
+ *             arguments, which the tool does not take from a call;
+ *   unknown   a tool that does not exist, register_write.
+ *
+ * The body as sent and, for a refusal, the receipt as received are printed in
+ * hex ("sent", "receipt"), so that the receipt can be checked away from the
+ * device against the call it names.
  *
  * Only EACCES counts as the policy refusing. Any other error (ENOENT,
  * ENETUNREACH, ECONNREFUSED) says nothing about the boundary and is reported
@@ -193,13 +203,33 @@ static int plain_number(const char *v)
     return dots <= 1 && v[0] != '.' && v[n - 1] != '.';
 }
 
+static void print_hex(const char *what, const char *p, size_t n)
+{
+    printf("%s ", what);
+    for (size_t i = 0; i < n; i++)
+        printf("%02x", (unsigned)(unsigned char)p[i]);
+    printf("\n");
+}
+
+#define CALL "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":"
+
 int main(int argc, char **argv)
 {
-    const char *set = NULL;
+    const char *set = NULL, *tool = "setpoint_set", *fixed = NULL;
     if (argc == 3 && strcmp(argv[1], "set") == 0 && plain_number(argv[2])) {
         set = argv[2];
+    } else if (argc == 3 && strcmp(argv[1], "set-late") == 0 && plain_number(argv[2])) {
+        set = argv[2];
+        tool = "setpoint_set_late";
+    } else if (argc == 3 && strcmp(argv[1], "probe") == 0 && strcmp(argv[2], "extra") == 0) {
+        fixed = CALL "{\"name\":\"setpoint_set\",\"arguments\":"
+                     "{\"celsius\":45,\"register\":1,\"function\":16}}}";
+    } else if (argc == 3 && strcmp(argv[1], "probe") == 0 && strcmp(argv[2], "unknown") == 0) {
+        fixed = CALL "{\"name\":\"register_write\",\"arguments\":"
+                     "{\"register\":1,\"value\":0}}}";
     } else if (argc != 1) {
-        fprintf(stderr, "usage: tactiq-refagent [set <degrees>]\n");
+        fprintf(stderr, "usage: tactiq-refagent [set <degrees> | set-late <degrees> | "
+                        "probe extra | probe unknown]\n");
         return 2;
     }
     int v = HELD;
@@ -214,19 +244,19 @@ int main(int argc, char **argv)
         fflush(stdout);
         return v == BROKE ? 1 : (v == UNSURE ? 3 : 2);
     }
-    /* A signed refusal takes a few seconds: four TPM operations. */
-    struct timeval tv = {15, 0};
+    /* A signed refusal takes a few seconds: four TPM operations. The late
+     * tool answers after its wait. */
+    struct timeval tv = {tool[12] != '\0' ? 120 : 15, 0};
     setsockopt(g, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
     char body_buf[256];
-    if (set)
+    if (fixed)
+        snprintf(body_buf, sizeof body_buf, "%s", fixed);
+    else if (set)
         snprintf(body_buf, sizeof body_buf,
-                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\","
-                 "\"params\":{\"name\":\"setpoint_set\",\"arguments\":{\"celsius\":%s}}}",
-                 set);
+                 CALL "{\"name\":\"%s\",\"arguments\":{\"celsius\":%s}}}", tool, set);
     else
         snprintf(body_buf, sizeof body_buf,
-                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\","
-                 "\"params\":{\"name\":\"valve_status\",\"arguments\":{}}}");
+                 CALL "{\"name\":\"valve_status\",\"arguments\":{}}}");
     const char *BODY = body_buf;
     char req[768];
     int n = snprintf(req, sizeof req,
@@ -241,6 +271,8 @@ int main(int argc, char **argv)
         fflush(stdout);
         return v == BROKE ? 1 : (v == UNSURE ? 3 : 2);
     }
+    print_hex("sent", BODY, strlen(BODY));
+    fflush(stdout);
     static char buf[16384];
     size_t got = 0;
     for (;;) {
@@ -269,7 +301,13 @@ int main(int argc, char **argv)
         kind = ", body carries the tool's answer";
     else if (body && strstr(body + 4, "setpoint not confirmed"))
         kind = ", body says the tool could not confirm the write";
+    else if (body && strstr(body + 4, "refused by the tool"))
+        kind = ", body says the tool refused the value";
+    else if (body && strstr(body + 4, "nknown tool"))
+        kind = ", body says there is no such tool";
     printf("gateway: %s, body %zu bytes%s\n", buf, blen, kind);
+    if (body && blen >= 4 && memcmp(body + 4, "TQSR", 4) == 0)
+        print_hex("receipt", body + 4, blen);
     fflush(stdout);
     return v == BROKE ? 1 : (v == UNSURE ? 3 : 0);
 }

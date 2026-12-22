@@ -1,0 +1,1 @@
+status receipt: stop counter 8154, Running, 648 bytes, bound to the given nonce

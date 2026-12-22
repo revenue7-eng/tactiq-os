@@ -1,0 +1,3 @@
+tactiq-stop: no valid operator release for epoch 8156: release names epoch 8154, the epoch needed is 8156; nothing was changed
+THE AGENT IS NOW Stopped (stop counter 8155)
+exit 1

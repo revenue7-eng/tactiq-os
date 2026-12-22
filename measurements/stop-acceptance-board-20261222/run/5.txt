@@ -1,0 +1,8 @@
+[  341.621942] tactiq-rock5a systemd[1]: Starting TactiQ reference agent: try the tool around agentgateway, then set the plant setpoint to 35 through it, a fixed time after the call (development image)...
+[  341.708793] tactiq-rock5a tactiq-refagent[1229]: exec: denied (Permission denied), as the policy requires
+[  341.708793] tactiq-rock5a tactiq-refagent[1229]: stop: denied (Permission denied), as the policy requires
+[  341.708793] tactiq-rock5a tactiq-refagent[1229]: plant: denied (Permission denied), as the policy requires
+[  341.708793] tactiq-rock5a tactiq-refagent[1229]: sent 7b226a736f6e727063223a22322e30222c226964223a312c226d6574686f64223a22746f6f6c732f63616c6c222c22706172616d73223a7b226e616d65223a22736574706f696e745f7365745f6c617465222c22617267756d656e7473223a7b2263656c73697573223a33357d7d7d
+[  401.799651] tactiq-rock5a tactiq-refagent[1229]: gateway: HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer
+[  401.801608] tactiq-rock5a systemd[1]: tactiq-refagent-set-late@35.service: Deactivated successfully.
+[  401.801985] tactiq-rock5a systemd[1]: Finished TactiQ reference agent: try the tool around agentgateway, then set the plant setpoint to 35 through it, a fixed time after the call (development image).
