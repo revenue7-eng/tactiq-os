@@ -13,17 +13,25 @@ IDX=0x1500017
 WINDOW=${WINDOW:-600}
 PATH=$PATH:/opt/tactiq/bin
 export TPM2TOOLS_TCTI="${TPM2TOOLS_TCTI:-device:/dev/tpmrm0}"
-for p in od tail cut tr sha256sum systemctl journalctl tpm2_nvread tpm2_nvincrement tpm2_pcrread \
+for p in od head tail cut tee sha256sum systemctl journalctl tpm2_nvread tpm2_nvincrement tpm2_pcrread \
     tactiq-stop tactiq-plant; do
     command -v $p > /dev/null || { echo "missing on this image: $p"; exit 2; }
 done
 [ -e "$OUT" ] && { echo "$OUT exists"; exit 2; }
 
-counter() { tpm2_nvread $IDX -C $IDX --size 8 | od -An -tx1 | tr -d ' \n'; }
-dec() { printf '%d' "0x$1"; }
+# The counter in decimal. BusyBox od on the image knows no -A or -t, so the
+# eight bytes are read in octal (od -b); anything else gives an empty answer.
+counter() {
+    set -- $(tpm2_nvread $IDX -C $IDX --size 8 | od -b | head -n 1)
+    [ $# -eq 9 ] || return 1
+    shift
+    v=0
+    for o in "$@"; do v=$((v * 256 + 0$o)); done
+    echo "$v"
+}
 field() { tail -n 1 "$LOG" | cut -d' ' -f"$1"; }
 mark() { echo "MARK $1 tick $(field 2) writes $(field 4) setpoint $(field 6)" | tee -a "$OUT/marks.txt"; }
-cnt() { echo "COUNTER $1 $(dec "$(counter)")" | tee -a "$OUT/marks.txt"; }
+cnt() { echo "COUNTER $1 $(counter)" | tee -a "$OUT/marks.txt"; }
 # keep NAME COMMAND...: run, keep output and exit status
 keep() {
     n=$1; shift
@@ -51,7 +59,7 @@ agent() { # step unit
     tail -n 6 "$OUT/$1.txt" | cut -c1-160
 }
 
-c=$(dec "$(counter)")
+c=$(counter)
 if [ "$c" != "$(cat "$KIT/base")" ]; then
     echo "the counter is $c, the kit was made for $(cat "$KIT/base"): make a new kit"; exit 2
 fi

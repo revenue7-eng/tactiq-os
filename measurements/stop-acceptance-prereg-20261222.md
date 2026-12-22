@@ -67,6 +67,12 @@ having seen the mechanism:
   error (15 s for the agent, 70 s with curl). No write followed. The step
   therefore judges the write and only reports the answer.
 
+Changed before the run (2026-12-22): on the board `od` is the BusyBox one, which
+has no `-A` or `-t`, so `run.sh` could not have read the counter. It now reads
+it with `od -b`. A fifth rehearsal ran the corrected script in full under
+BusyBox 1.37 built with the configuration of oe-core, with the same results.
+Nothing else in the plan changed.
+
 `check.py` was also run on that record altered in eleven ways (among them one
 write added inside the window, one tick removed, a receipt replaced, one bit
 changed, a refusal receipt of another call) and refused each.
