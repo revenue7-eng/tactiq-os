@@ -112,12 +112,11 @@ accepts. Every individual request can be within policy.
 and the SELinux policy source. None of them has yet been observed on a
 running production image (see the verification status below).
 
-- The production image does not install `agentgateway`, the mediator
-  for agent tool calls. It is in the development image together with
-  `tactiq-stop`, which it asks before every call, until a production
-  image has an operator channel to stop and resume calls. Without the
-  gateway no process reaches a tool (`neverallow` in `tactiq_fixes`).
-  Where it is installed it is confined to loopback by systemd
+- The production image installs `agentgateway`, the mediator for agent
+  tool calls, together with `tactiq-stop`, which it asks before every
+  call. It installs no AI agent and no tool, so nothing on it calls the
+  gateway. No process reaches a tool past the gateway (`neverallow` in
+  `tactiq_fixes`). The gateway is confined to loopback by systemd
   (`IPAddressAllow=localhost`, `IPAddressDeny=any` in
   `agentgateway.service`); its listener binds `0.0.0.0:49317` by design
   of the engine. Its SELinux domain `agentgateway_t` holds no
@@ -159,8 +158,9 @@ reference AI agent it has run on a development image (Rock 5A,
 tool, to connect to `tactiq-stop` and to connect to `10.0.0.1:502` were
 each refused with an AVC, and through `agentgateway` a call was answered
 403 with a stop receipt while stopped and 200 while running. That run
-says nothing about a production image, which does not install the
-gateway or the reference agent.
+says nothing about a production image: it installs the gateway and
+`tactiq-stop`, but neither the reference agent nor the reference tool, so
+a refused call cannot be shown on it, only the state of the stop.
 
 **Known gaps at this stage.**
 
