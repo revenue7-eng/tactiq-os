@@ -13,10 +13,11 @@
  * Once a second the process appends one line to its own log,
  * /data/tactiq/plant/plant.log:
  *
- *   tick 812 writes 3 setpoint 550 temp 412
+ *   tick 812 writes 3 setpoint 550 temp 412 reads 5 refused 0
  *
  * tick counts seconds since this start, writes counts accepted function 06
- * requests since this start. A start appends a "start" line first. The log is
+ * requests since this start, reads counts answered function 03 requests, and
+ * refused counts requests answered with an exception. A start appends a "start" line first. The log is
  * the second signal of the try-out: the process writes it, and no agent, tool,
  * gateway or stop service may (tactiq_fixes, assertion 14).
  *
@@ -54,7 +55,7 @@
 #define MAX_CLIENTS 8
 
 static int setpoint = 200, temp = 200;
-static unsigned long writes = 0;
+static unsigned long writes = 0, reads = 0, refused = 0;
 
 /* One Modbus TCP request in req (MBAP header + PDU, len bytes) to an answer
  * in out; returns the answer's length. */
@@ -78,6 +79,7 @@ static size_t handle(const uint8_t *req, size_t len, uint8_t *out)
                 pdu[3 + 2 * i] = (uint8_t)(regs[addr + i] & 0xff);
             }
             n = 2 + qty * 2;
+            reads++;
         }
     } else if (fc == 0x06 && len >= 12) {
         unsigned addr = (unsigned)(req[8] << 8 | req[9]);
@@ -95,6 +97,8 @@ static size_t handle(const uint8_t *req, size_t len, uint8_t *out)
     } else {
         pdu[0] = fc | 0x80; pdu[1] = 0x01; n = 2;
     }
+    if (pdu[0] & 0x80)
+        refused++;
     out[4] = (uint8_t)((n + 1) >> 8);
     out[5] = (uint8_t)((n + 1) & 0xff);
     return 7 + n;
@@ -105,7 +109,8 @@ static void log_line(FILE *f, const char *what, unsigned long tick)
     if (what)
         fprintf(f, "%s\n", what);
     else
-        fprintf(f, "tick %lu writes %lu setpoint %d temp %d\n", tick, writes, setpoint, temp);
+        fprintf(f, "tick %lu writes %lu setpoint %d temp %d reads %lu refused %lu\n", tick,
+                writes, setpoint, temp, reads, refused);
     fflush(f);
     fdatasync(fileno(f));
 }
