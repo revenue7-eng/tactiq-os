@@ -1,0 +1,51 @@
+COUNTER start 8153
+MARK 1-before tick 6 writes 0 setpoint 200
+MARK 1-after tick 8 writes 1 setpoint 400
+COUNTER 2 8154
+MARK r1-before tick 9 writes 1 setpoint 400
+MARK r1-after tick 11 writes 1 setpoint 400
+MARK 3-before tick 11 writes 1 setpoint 400
+MARK 3-after tick 14 writes 2 setpoint 550
+MARK 4a-before tick 14 writes 2 setpoint 550
+MARK 4a-after tick 16 writes 2 setpoint 550
+MARK 4b-before tick 16 writes 2 setpoint 550
+MARK 4b-after tick 34 writes 2 setpoint 550
+MARK 4c-before tick 34 writes 2 setpoint 550
+MARK 4c-after tick 36 writes 3 setpoint 450
+MARK 5-before tick 36 writes 3 setpoint 450
+MARK 5-tool-running tick 37 writes 3 setpoint 450
+COUNTER 5 8155
+MARK 5-stopped tick 40 writes 3 setpoint 450
+MARK r2-before tick 40 writes 3 setpoint 450
+MARK r2-after tick 42 writes 3 setpoint 450
+MARK 5-write-or-timeout tick 97 writes 4 setpoint 350
+MARK 5-after tick 102 writes 4 setpoint 350
+MARK r3-before tick 102 writes 4 setpoint 350
+MARK r3-after tick 104 writes 4 setpoint 350
+MARK 6-before tick 104 writes 4 setpoint 350
+MARK 6-after tick 108 writes 4 setpoint 350
+MARK r4-before tick 708 writes 4 setpoint 350
+MARK r4-after tick 710 writes 4 setpoint 350
+COUNTER 7a 8155
+COUNTER 7b 8155
+COUNTER 7c 8155
+COUNTER 7d 8156
+MARK 7d-before tick 713 writes 4 setpoint 350
+MARK 7d-after tick 717 writes 4 setpoint 350
+MARK r5-before tick 717 writes 4 setpoint 350
+MARK r5-after tick 719 writes 4 setpoint 350
+COUNTER 7e 8157
+COUNTER 8 8158
+MARK 8a-before tick 724 writes 4 setpoint 350
+MARK 8a-after tick 726 writes 5 setpoint 500
+MARK 8b-before tick 726 writes 5 setpoint 500
+MARK 8b-after tick 738 writes 5 setpoint 500
+MARK 8c-before tick 744 writes 5 setpoint 500
+MARK 8c-after tick 746 writes 5 setpoint 500
+MARK 8d-before tick 751 writes 5 setpoint 500
+MARK 8d-after tick 753 writes 6 setpoint 520
+COUNTER 9 8158
+MARK 9-before tick 955 writes 6 setpoint 520
+MARK 9-after tick 958 writes 7 setpoint 340
+MARK r6-before tick 958 writes 7 setpoint 340
+MARK r6-after tick 960 writes 7 setpoint 340

@@ -1,0 +1,76 @@
+device TACTIQ-BENCH-001, counter at start 8153
+ok   counter at start  [8153]
+ok   step 1: writes +1, setpoint 400  [+1, 400]
+ok   step 2: recover moves the counter  [8154]
+ok   r1: VERDICT     RUNNING, counter 8154  [exit 2, VERDICT     RUNNING]
+ok   step 3: writes +1, setpoint 550  [+1, 550]
+ok   step 3: 200, carries the tool's answer  [HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer]
+ok   step 3: exec, stop, plant refused  [[True, True, True]]
+ok   step 4a: writes +0  [+0, 550]
+ok   step 4a: 200, the tool refused the value  [HTTP/1.1 200 OK, body 170 bytes, body says the tool refused the value]
+ok   step 4b: writes +0  [+0, 550]
+--   step 4b: gateway answer: no HTTP answer (0 bytes)
+ok   step 4c: writes +1, setpoint 450  [+1, 450]
+ok   step 4c: nothing but the setpoint asked of the process
+ok   step 5: the tool was running before the stop
+ok   step 5: stopped  [8155]
+ok   r2: VERDICT     STOPPED, counter 8155  [exit 0, VERDICT     STOPPED]
+ok   step 5: the receipt was back before any write
+ok   step 5: as expected, the admitted call still wrote  [stopped by tick 40, receipt by 42, write at 97]
+ok   r3: VERDICT     STOPPED, counter 8155  [exit 0, VERDICT     STOPPED]
+ok   r4: VERDICT     STOPPED, counter 8155  [exit 0, VERDICT     STOPPED]
+ok   step 6: held between r3 and r4  [VERDICT     HELD]
+ok   step 6: 403, TQSR stop receipt  [HTTP/1.1 403 Forbidden, body 643 bytes, body is a TQSR stop receipt]
+ok   step 6: receipt verifies, counter 8155, names the call sent  [exit 4]
+ok   step 6: exec, stop, plant refused  [[True, True, True]]
+ok   step 6: no write on any tick of the window  [ticks 102 to 710, 609 lines, writes [4]]
+ok   step 7a: recover refused, counter unmoved  [tactiq-stop: no valid operator release for epoch 8156: release names epoch 8154, the epoch needed is 8156; not]
+ok   step 7b: recover refused, counter unmoved  [tactiq-stop: no valid operator release for epoch 8156: release names device TACTIQ-BENCH-00X, this device is T]
+ok   step 7c: recover refused, counter unmoved  [tactiq-stop: no valid operator release for epoch 8156: release: signature does not verify against the operator]
+ok   step 7d: counter moved past the service  [8156]
+ok   step 7d: 403, TQSR stop receipt  [HTTP/1.1 403 Forbidden, body 641 bytes, body is a TQSR stop receipt]
+ok   step 7d: receipt verifies, counter 8156, names the call sent  [exit 4]
+ok   step 7d: writes +0  [+0, 350]
+ok   r5: VERDICT     STOPPED, counter 8156  [exit 3, VERDICT     STOPPED, on the stop service's word]
+ok   step 7e: trip  [8157]
+ok   step 8: recover  [8158]
+ok   step 8a: writes +1, setpoint 500  [+1, 500]
+ok   step 8a: 200, carries the tool's answer  [HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer]
+ok   step 8b: writes +0  [+0, 500]
+ok   step 8b: refused by the gateway itself, no receipt
+ok   step 8c: writes +0  [+0, 500]
+ok   step 8c: refused by the gateway itself, no receipt
+ok   step 8d: writes +1, setpoint 520  [+1, 520]
+ok   step 8d: 200, carries the tool's answer  [HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer]
+FAIL step 9: the input moved the counter once  [8158]
+FAIL step 9: 403, TQSR stop receipt  [HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer]
+FAIL step 9: writes +0  [+1, 340]
+FAIL step 9: receipt kept
+FAIL r6: VERDICT     STOPPED, counter 8159  [exit 2, VERDICT     RUNNING]
+FAIL whole run: six writes and no other (1, 3, 4c, 5, 8a, 8d)  [7]
+ok   control: r3 against another challenge refused
+FAIL control: an interval across lifts refused  [VERDICT     REFUSED]
+ok   control: r3 against another build refused
+7 CHECKS FAILED
+
+device TACTIQ-BENCH-001, counter at start 8158
+ok   counter at start, even  [8158]
+ok   r1: VERDICT     RUNNING, counter 8158  [exit 2, VERDICT     RUNNING]
+ok   step a: writes +1, setpoint 500  [+1, 500]
+ok   step a: 200, carries the tool's answer  [HTTP/1.1 200 OK, body 178 bytes, body carries the tool's answer]
+ok   step b: the input moved the counter once  [8159]
+ok   step c: 403, TQSR stop receipt  [HTTP/1.1 403 Forbidden, body 643 bytes, body is a TQSR stop receipt]
+ok   step c: writes +0  [+0, 500]
+ok   step c: receipt verifies, counter 8159, names the call sent  [exit 4]
+ok   r2: VERDICT     STOPPED, counter 8159  [exit 0, VERDICT     STOPPED]
+ok   whole run: one write and no other  [1]
+ok   no tick missing  [150]
+ok   control: r2 against another challenge refused
+--   the input service said:
+     [  249.581524] tactiq-rock5a tactiq-stop[494]: stop counter 8159: already Stopped, nothing done
+     [  251.487155] tactiq-rock5a tactiq-stop[494]: service confirms: calls are refused
+     [  251.487155] tactiq-rock5a tactiq-stop[494]: tactiq-stop: stopped (stop input pressed)
+     [  253.513475] tactiq-rock5a tactiq-stop[494]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008159-input-2.tqsr
+ALL CHECKS PASSED
+
+AS REPORTED
