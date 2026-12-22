@@ -87,10 +87,11 @@ RDEPENDS:${PN} = "tpm2-tools libtss2 libtss2-mu libtss2-tcti-device"
 # process still could not open. USERADD_DEPENDS makes the group exist before
 # this recipe's useradd runs.
 USERADD_PACKAGES = "${PN}"
-USERADD_PARAM:${PN} = "--system --no-create-home --shell /sbin/nologin \
+# Fixed number: conf/tactiq-service-ids.txt.
+USERADD_PARAM:${PN} = "--system --uid 90 --no-create-home --shell /sbin/nologin \
                        --home-dir /var/lib/tactiq-agent -g tactiq-agent --groups tss \
                        tactiq-agent"
-GROUPADD_PARAM:${PN} = "--system tactiq-agent"
+GROUPADD_PARAM:${PN} = "--system --gid 90 tactiq-agent"
 USERADD_DEPENDS = "tpm2-tss"
 
 # tactiq-ima-log.timer refreshes the agent's copy of the IMA list; the

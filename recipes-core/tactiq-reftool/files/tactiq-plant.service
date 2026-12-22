@@ -11,8 +11,9 @@ RequiresMountsFor=/data
 Type=simple
 # The log directory, labelled tactiq_plant_log_t by tactiq_plant.fc. Made
 # the way data-tactiq-dirs.service makes the other /data directories; "+"
-# runs it outside the sandbox below.
-ExecStartPre=+/bin/sh -c 'mkdir -p /data/tactiq/plant; restorecon -v /data/tactiq/plant'
+# runs it outside the sandbox below. The log can carry a number from an
+# earlier image (#376), and this service has no capability to write past it.
+ExecStartPre=+/bin/sh -c 'mkdir -p /data/tactiq/plant; chown -Rh root:root /data/tactiq/plant; restorecon -v /data/tactiq/plant'
 ExecStart=/opt/tactiq/bin/tactiq-plant
 Restart=no
 

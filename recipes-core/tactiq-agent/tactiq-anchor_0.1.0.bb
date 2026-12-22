@@ -35,10 +35,11 @@ RDEPENDS:${PN} = "tpm2-tools libtss2 libtss2-mu libtss2-tcti-device tactiq-confi
 
 # A user of its own (DDR-008 decision 6), in group tss for /dev/tpmrm0.
 USERADD_PACKAGES = "${PN}"
-USERADD_PARAM:${PN} = "--system --no-create-home --shell /sbin/nologin \
+# Fixed number: conf/tactiq-service-ids.txt.
+USERADD_PARAM:${PN} = "--system --uid 92 --no-create-home --shell /sbin/nologin \
                        --home-dir /nonexistent -g tactiq-anchor --groups tss \
                        tactiq-anchor"
-GROUPADD_PARAM:${PN} = "--system tactiq-anchor"
+GROUPADD_PARAM:${PN} = "--system --gid 92 tactiq-anchor"
 USERADD_DEPENDS = "tpm2-tss"
 
 SYSTEMD_SERVICE:${PN} = "tactiq-anchor.service"

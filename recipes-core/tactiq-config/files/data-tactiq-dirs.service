@@ -20,6 +20,13 @@ Before=tactiq-agent.service
 # SELinux, as for keys/ in the other direction. A release the agent could
 # write would still have to verify under the operator key.
 #
+# Each service's directories are given back with their contents, at every
+# boot: /data outlives the image, and files on it can carry the number the
+# service user had in an earlier image (#376). The numbers are fixed now
+# (conf/tactiq-service-ids.txt); this moves the files of boards that ran an
+# image from before that. -h: a symbolic link left there is changed itself,
+# never the file it points to.
+#
 # anchor/ is the journal anchor's (DDR-008), made only where its user exists
 # (the development image, for now): its ledger and lock, 0700, written by no
 # one else (SELinux, tactiq_fixes.te 16a).
@@ -37,15 +44,15 @@ ExecStart=/bin/sh -c '\
     chmod 0750 /data/tactiq/audit; \
     chown root:root /data/tactiq; \
     chmod 0755 /data/tactiq; \
-    chown -R tactiq-agent:tactiq-agent /data/tactiq/keys /data/tactiq/counter /data/tactiq/audit; \
+    chown -Rh tactiq-agent:tactiq-agent /data/tactiq/keys /data/tactiq/counter /data/tactiq/audit; \
     mkdir -p /data/tactiq/stop/receipts; \
     restorecon -Rv /data/tactiq/stop; \
-    chown tactiq-agent:tactiq-agent /data/tactiq/stop /data/tactiq/stop/receipts; \
+    chown -Rh tactiq-agent:tactiq-agent /data/tactiq/stop; \
     chmod 0755 /data/tactiq/stop /data/tactiq/stop/receipts; \
     if id -u tactiq-anchor >/dev/null 2>&1; then \
         mkdir -p /data/tactiq/anchor; \
         restorecon -Rv /data/tactiq/anchor; \
-        chown tactiq-anchor:tactiq-anchor /data/tactiq/anchor; \
+        chown -Rh tactiq-anchor:tactiq-anchor /data/tactiq/anchor; \
         chmod 0700 /data/tactiq/anchor; \
     fi; \
     sync'

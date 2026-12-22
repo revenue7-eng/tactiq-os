@@ -1,0 +1,22 @@
+# Fixed numbers of the TactiQ service users: <user> <uid and gid> <where>
+#
+# /data outlives the image, and a file there keeps the number of its owner,
+# not the name. A number given by useradd at build time moves when a service
+# user is added, and the files of one service then belong to another (#376).
+#
+# 90 to 99 only. useradd --system gives numbers from 101 to 999 (SYS_UID_MIN
+# and SYS_UID_MAX in oe-core's login.defs), so it never takes one of these,
+# and base-passwd of the pinned oe-core uses none of them. Inside 101 to 999 a
+# fixed number would also move every number useradd gives after it.
+#
+# A number is never given to another user, also after its user is gone: files
+# on a board in the field may still carry it.
+#
+# "here" is a user of a recipe in this repository; "other" is reserved for a
+# layer that is not. scripts/check-service-ids.py checks the recipes against
+# this file, and the image build checks the image (tactiq-image.bb).
+tactiq-agent   90  here
+agentgateway   91  here
+tactiq-anchor  92  here
+tactiq-edge    93  other
+tactiq-witness 94  other
