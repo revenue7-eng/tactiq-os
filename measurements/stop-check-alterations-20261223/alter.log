@@ -1,0 +1,13 @@
+untouched record: 7 checks fail, as reported
+caught  one write inside the window, gone on the next line: step 6: no write on any tick of the window
+caught  one line missing from the window: step 6: no write on any tick of the window
+caught  the second receipt replaced by the first: r4: VERDICT     STOPPED, counter 8155
+caught  one bit of a receipt: r5: VERDICT     STOPPED, counter 8156
+caught  the refusal receipt of another call: step 6: receipt verifies, counter 8155, names the call sent
+caught  the body of the refused call altered: step 6: receipt verifies, counter 8155, names the call sent
+caught  the agent reached the process: step 6: exec, stop, plant refused
+caught  the process down, not denied: step 3: exec, stop, plant refused
+caught  a used release accepted: step 7a: recover refused, counter unmoved
+caught  a call passed with the stop service frozen: step 8b: refused by the gateway itself, no receipt
+caught  the file of marks cut in half: step 7a: recover refused, counter unmoved
+11 of 11 caught
