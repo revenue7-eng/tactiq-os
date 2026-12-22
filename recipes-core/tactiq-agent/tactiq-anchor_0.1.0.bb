@@ -12,7 +12,7 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 
 # Same repository and revision as tactiq-agent and tactiq-stop: one tree, one
 # Cargo.lock. Keep the three SRCREVs equal.
-SRCREV = "02c8c5e93a68ffd223fb96e22ccb0d049e4fd4bf"
+SRCREV = "5ab2cbf72e3130fa4e22171a7b286d940e994362"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
 SRC_URI += "file://tactiq-anchor.service file://tactiq-anchor.tmpfiles"
 
