@@ -726,13 +726,14 @@ A verifier appraising a device against a RIM:
   an application-layer concern, restated from `THREAT_MODEL.md` § TCB.
 - **Device identity.** Which physical device holds which attestation
   key is an endorsement of the device, not of the build.
-- **Runtime measurements.** No IMA reference. Production images up to
-  v2.1.0-rc14 ship with IMA off (§5.2). From the next release they
-  measure into PCR 10, 11 and 12, but the attestation agent quotes PCR
-  0 to 9 only (`TACTIQ_PCR_SPEC` in `tactiq-agent.service`), so no
-  verifier sees those values. When a release quotes them, the RIM gains
-  a reference and the verifier replays the event log against it; the
-  form of that reference is specified then.
+- **Runtime measurements.** No reference value for any measured file.
+  Production images up to v2.1.0-rc14 ship with IMA off (§5.2);
+  v2.1.0-rc15 measures into PCR 10, 11 and 12, but its agent quotes PCR
+  0 to 9 only. From v2.1.0-rc16 the agent quotes PCR 0 to 12, the RIM
+  names 10 to 12 as log PCRs (`pcr.log`), and `verify-l3.sh` replays the
+  boot's IMA list, `ima-r<resetCount>.bin` in the evidence archive, up to
+  the quoted digest. That shows the list is the one the kernel extended.
+  It does not compare the files the list names with the release.
 
 ### 5.8 Current state (v2.1.0-rc11)
 
