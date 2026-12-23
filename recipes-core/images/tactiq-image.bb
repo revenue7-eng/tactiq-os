@@ -142,6 +142,18 @@ do_image[file-checksums] += "${@'${IMA_EVM_PRIVKEY}:%s' % os.path.exists('${IMA_
 # release slot finds it in the TPM, with the identity in /data.
 IMAGE_INSTALL:append = " agentgateway agentgateway-config tactiq-stop"
 
+# Service users have the numbers of conf/tactiq-service-ids.txt, in the image
+# too: files on /data keep a number, not a name (#376). A user of that list
+# with another number stops the build. "other" users are not judged: their
+# recipes are in another layer, which takes its number from the list.
+TACTIQ_SERVICE_IDS = "${LAYERDIR_tactiq-os}/conf/tactiq-service-ids.txt"
+ROOTFS_POSTPROCESS_COMMAND += "tactiq_check_service_ids"
+do_rootfs[file-checksums] += "${TACTIQ_SERVICE_IDS}:True ${LAYERDIR_tactiq-os}/scripts/check-service-ids.py:True"
+tactiq_check_service_ids() {
+    python3 -I ${LAYERDIR_tactiq-os}/scripts/check-service-ids.py --ids "${TACTIQ_SERVICE_IDS}" \
+        --etc "${IMAGE_ROOTFS}${sysconfdir}" || bbfatal "a service user has a number that is not its own"
+}
+
 # The journal anchor's peer table (tactiq-attest DDR-008): which uid may hand
 # a head for which journal, by uid, as the service reads it. uids are given
 # by useradd at build time, so the table is written from this rootfs's

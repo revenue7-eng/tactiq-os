@@ -47,8 +47,9 @@ hash; it is not something to be copied between machines by hand."
 
 # Unprivileged system user for the service (no home, no shell).
 USERADD_PACKAGES = "${PN}"
-USERADD_PARAM:${PN} = "--system --no-create-home --shell /sbin/nologin --gid agentgateway agentgateway"
-GROUPADD_PARAM:${PN} = "--system agentgateway"
+# Fixed number: conf/tactiq-service-ids.txt.
+USERADD_PARAM:${PN} = "--system --uid 91 --no-create-home --shell /sbin/nologin --gid agentgateway agentgateway"
+GROUPADD_PARAM:${PN} = "--system --gid 91 agentgateway"
 
 # The cargo_common class writes the base config (incl. [source.bitbake] ->
 # CARGO_VENDORING_DIRECTORY) into ${CARGO_HOME}/config.toml during

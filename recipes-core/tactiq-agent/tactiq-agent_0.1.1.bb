@@ -34,7 +34,7 @@ SPDX_PACKAGE_SUPPLIER_ref = "SPDX_SUPPLIER_tactiq"
 # 8d77e2ac) and a "must match" comment masked it. Version-parity is the real
 # invariant; a rev mismatch under one envelope version is expected.
 # Keep equal to tactiq-stop's and tactiq-anchor's SRCREV: one tree, one Cargo.lock.
-SRCREV = "02c8c5e93a68ffd223fb96e22ccb0d049e4fd4bf"
+SRCREV = "5ab2cbf72e3130fa4e22171a7b286d940e994362"
 SRC_URI = "git://github.com/revenue7-eng/tactiq-attest.git;protocol=https;branch=main"
 SRC_URI += "file://tactiq-agent.service file://tactiq-ima-log.service file://tactiq-ima-log.timer"
 
@@ -87,10 +87,11 @@ RDEPENDS:${PN} = "tpm2-tools libtss2 libtss2-mu libtss2-tcti-device"
 # process still could not open. USERADD_DEPENDS makes the group exist before
 # this recipe's useradd runs.
 USERADD_PACKAGES = "${PN}"
-USERADD_PARAM:${PN} = "--system --no-create-home --shell /sbin/nologin \
+# Fixed number: conf/tactiq-service-ids.txt.
+USERADD_PARAM:${PN} = "--system --uid 90 --no-create-home --shell /sbin/nologin \
                        --home-dir /var/lib/tactiq-agent -g tactiq-agent --groups tss \
                        tactiq-agent"
-GROUPADD_PARAM:${PN} = "--system tactiq-agent"
+GROUPADD_PARAM:${PN} = "--system --gid 90 tactiq-agent"
 USERADD_DEPENDS = "tpm2-tss"
 
 # tactiq-ima-log.timer refreshes the agent's copy of the IMA list; the
