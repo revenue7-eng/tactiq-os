@@ -58,7 +58,7 @@
 # values.
 #
 # Needs: bash, curl, OpenSSL 3.x, Python 3 (standard library), sha256sum,
-# tar, tpm2-tools (tpm2_checkquote, tpm2_print). No TPM is needed. A tool
+# tar, tpm2-tools (tpm2_checkquote). No TPM is needed. A tool
 # that cannot run stops the script with exit 3, at start-up or at the call.
 set -u
 
@@ -131,7 +131,7 @@ echo "python:            $(python3 --version 2>&1)"
 # the run stops here with exit 3 and says so.
 notrun() { echo "NOT ESTABLISHED  $1"; echo; echo "CHECK NOT PERFORMED: a tool or a download failed, not the evidence. This is neither a pass nor a failure."; exit 3; }
 pre=""
-for t in "openssl version" "tpm2_checkquote --version" "tpm2_print --version" "python3 --version" "sha256sum --version" "tar --version"; do
+for t in "openssl version" "tpm2_checkquote --version" "python3 --version" "sha256sum --version" "tar --version"; do
   $t >/dev/null 2>&1 || pre="$pre ${t%% *}"
 done
 if [ -z "$SRC" ]; then curl --version >/dev/null 2>&1 || pre="$pre curl"; fi
@@ -366,58 +366,186 @@ if [ -s rim-signer.pem ]; then
   [ "$eku" = "$RIM_EKU" ] || rimok=0
   chk "RIM signer EKU" "$eku" "$RIM_EKU"
 else bad "RIM signer EKU: could not run, no signer was extracted because the RIM signature did not verify"; fi
-# every composite the RIM allows: per slot, and per listed value of a PCR
-refs=$(python3 - "$RIM" <<'PY'
-import json, hashlib, itertools, sys
-p = json.load(open(sys.argv[1]))['pcr']
-sel, vals = p['selection'], p['values']
-slots = sorted({k for i in sel if isinstance(vals[str(i)], dict) for k in vals[str(i)]}) or ['-']
-for s in slots:
-    opts = []
-    for i in sel:
-        v = vals[str(i)]
-        opts.append([v[s]] if isinstance(v, dict) else list(v))
-    for combo in itertools.product(*opts):
-        print(s, hashlib.sha256(b''.join(bytes.fromhex(x) for x in combo)).hexdigest())
+# Every composite the RIM allows: per slot, and per listed value of a PCR.
+# From v2.1.0-rc16 the agent also quotes the PCRs IMA extends (pcr.log of the
+# RIM, 10 to 12). They have no reference value: the archive carries the
+# kernel's measurement list of the boot (ima-r<resetCount>.bin), which is not
+# signed itself. Its replay must give the quoted digest at some prefix;
+# entries after it were measured after the quote. A quote whose selection is
+# neither the RIM's nor the RIM's plus pcr.log fails. Same rules as
+# tools/envelope-verify in tactiq-attest.
+cat > "$W/bootstate.py" <<'PY'
+import hashlib, itertools, json, os, struct, sys
+h = lambda b: hashlib.sha256(b).digest()
+
+def quote(path):
+    """selection (SHA-256 bank), pcrDigest, resetCount of a TPMS_ATTEST"""
+    b = open(path, 'rb').read()
+    if struct.unpack('>IH', b[:6]) != (0xff544347, 0x8018):
+        raise ValueError('not a TPM quote')
+    o = 6
+    o += 2 + struct.unpack('>H', b[o:o+2])[0]      # qualifiedSigner
+    o += 2 + struct.unpack('>H', b[o:o+2])[0]      # extraData
+    reset = struct.unpack('>I', b[o+8:o+12])[0]
+    o += 17 + 8                                    # clockInfo, firmwareVersion
+    cnt = struct.unpack('>I', b[o:o+4])[0]; o += 4
+    sel = []
+    for _ in range(cnt):
+        alg, n = struct.unpack('>HB', b[o:o+3]); o += 3
+        bits = b[o:o+n]; o += n
+        if alg != 0x000b:
+            raise ValueError('a bank other than SHA-256 is quoted')
+        sel += [i * 8 + j for i in range(n) for j in range(8) if bits[i] >> j & 1]
+    n = struct.unpack('>H', b[o:o+2])[0]; o += 2
+    if n != 32 or len(b) != o + n:
+        raise ValueError('pcrDigest is not 32 bytes at the end of the quote')
+    return sorted(sel), b[o:], reset
+
+def entries(b, dlen):
+    """(pcr, extended value) per entry; each template digest is checked"""
+    out, at = [], 0
+    def take(n):
+        nonlocal at
+        if n < 0 or at + n > len(b):
+            raise ValueError(f'entry {len(out) + 1} is cut short')
+        at += n
+        return b[at - n:at]
+    while at < len(b):
+        pcr = struct.unpack('<I', take(4))[0]
+        if pcr > 23:
+            raise ValueError(f'entry {len(out) + 1} names PCR {pcr}')
+        dig = take(dlen)
+        name = take(struct.unpack('<I', take(4))[0])
+        if not 0 < len(name) < 256 or not all(32 < c < 127 for c in name):
+            raise ValueError(f'entry {len(out) + 1}: template name')
+        data = take(struct.unpack('<I', take(4))[0])
+        if dig == bytes(dlen):
+            ext = b'\xff' * 32                      # violation
+        elif (hashlib.sha1(data) if dlen == 20 else hashlib.sha256(data)).digest() != dig:
+            raise ValueError(f'entry {len(out) + 1}: digest is not that of its data')
+        else:
+            ext = h(data)
+        out.append((pcr, ext))
+    if not out:
+        raise ValueError('the list is empty')
+    return out
+
+def parse(b):
+    try:
+        return entries(b, 20)
+    except (ValueError, struct.error) as e:
+        first = e
+    try:
+        return entries(b, 32)
+    except (ValueError, struct.error):
+        raise ValueError(str(first))
+
+def replay(ents, pcrs):
+    """values of pcrs after each prefix, prefix 0 being the reset value"""
+    cur = {p: bytes(32) for p in pcrs}
+    out = [tuple(cur[p] for p in pcrs)]
+    for pcr, ext in ents:
+        if pcr in cur:
+            cur[pcr] = h(cur[pcr] + ext)
+        out.append(tuple(cur[p] for p in pcrs))
+    return out
+
+class Reference:
+    def __init__(self, rim):
+        p = json.load(open(rim))['pcr']
+        self.sel, self.vals = p['selection'], p['values']
+        self.log = p.get('log', {}).get('pcrs', [])
+        if set(self.log) & set(self.sel):
+            raise ValueError('a PCR is both fixed and taken from the list')
+        slots = sorted({k for i in self.sel if isinstance(self.vals[str(i)], dict) for k in self.vals[str(i)]}) or ['-']
+        self.static = []
+        for s in slots:
+            opts = [[self.vals[str(i)][s]] if isinstance(self.vals[str(i)], dict) else list(self.vals[str(i)]) for i in self.sel]
+            for combo in itertools.product(*opts):
+                self.static.append((s, dict(zip(self.sel, map(bytes.fromhex, combo)))))
+        self.lists = {}
+
+    def match(self, d, q):
+        """(status, text, prefix length, entries) for quote q in directory d"""
+        sel, digest, reset = quote(os.path.join(d, q + '.attest'))
+        if sel == sorted(self.sel):
+            for s, v in self.static:
+                if h(b''.join(v[i] for i in sel)) == digest:
+                    return 'ok', f'matches the RIM (slot {s})', 0, []
+            return 'bad', 'pcrDigest differs from every composite the RIM allows, so this boot is not the reference boot; why it differs is not established by this evidence', 0, []
+        if not self.log or sel != sorted(self.sel + self.log):
+            return 'bad', f'the quote selects PCR {sel}, the RIM covers {sorted(self.sel + self.log)}', 0, []
+        name = f'ima-r{reset:010d}.bin'
+        path = os.path.join(d, name)
+        if not os.path.exists(path):
+            return 'ne', f'the quote covers PCR {self.log} and the archive has no {name}, the measurement list of its boot, to replay them', 0, []
+        if name not in self.lists:
+            try:
+                ents = parse(open(path, 'rb').read())
+                self.lists[name] = (ents, replay(ents, self.log))
+            except (ValueError, struct.error) as e:
+                self.lists[name] = (None, str(e))
+        ents, steps = self.lists[name]
+        if ents is None:
+            return 'bad', f'{name}: {steps}', 0, []
+        for s, v in self.static:
+            for k, vals in enumerate(steps):
+                full = {**v, **dict(zip(self.log, vals))}
+                if h(b''.join(full[i] for i in sel)) == digest:
+                    return 'ok', f'matches the RIM (slot {s}) with {name} replayed to entry {k} of {len(ents)}', k, ents
+        return 'bad', f'no composite the RIM allows, with any prefix of {name}, gives the quoted pcrDigest: this boot is not the reference boot, or the list is not the list of this boot', 0, []
+
+if __name__ == '__main__':
+    try:
+        ref = Reference(sys.argv[1])
+    except Exception as e:
+        print(f'- bad no composite could be computed from {sys.argv[1]}: {e}')
+        sys.exit(0)
+    n = sum(1 for _ in ref.static)
+    print(f"- info {n} ({' '.join(sorted({s for s, _ in ref.static}))} slots)" + (f', PCR {ref.log} from the IMA list' if ref.log else ''))
+    for q in sys.argv[2:]:
+        try:
+            st, text, _, _ = ref.match('.', q)
+        except Exception as e:
+            st, text = 'bad', f'the quote could not be read: {e}'
+        print(f'{q} {st} {text}')
 PY
-)
-if [ -z "$refs" ]; then bad "RIM reference: no composite could be computed from $RIM"; rimok=0
-else echo "INFO             reference composites from the RIM: $(echo "$refs" | wc -l) ($(echo "$refs" | awk '{print $1}' | sort -u | tr '\n' ' ')slots)"; fi
-for q in $QUOTES; do
-  if [ "$rimok" -ne 1 ]; then ne "boot state of quote $q: the reference did not verify, so there is nothing to compare against"; boot_ne=1; continue; fi
-  pt=$(tpm2_print -t TPMS_ATTEST $q.attest 2>/dev/null); rc=$?
-  case "$rc" in 126|127) notrun "tpm2_print could not run (exit $rc) at quote $q";; esac
-  pd=$(printf '%s\n' "$pt" | sed -n 's/.*pcrDigest: //p')
-  slot=$(echo "$refs" | awk -v d="$pd" '$2==d {print $1; exit}')
-  if [ -z "$pd" ]; then bad "boot state of quote $q: pcrDigest could not be read (tpm2_print)"
-  elif [ -n "$slot" ]; then ok "pcrDigest $q matches the RIM (slot $slot)"
-  else bad "boot state of quote $q: pcrDigest differs from every composite the RIM allows, so this boot is not the reference boot; why it differs is not established by this evidence"; fi
-done
+if [ "$rimok" -ne 1 ]; then
+  for q in $QUOTES; do ne "boot state of quote $q: the reference did not verify, so there is nothing to compare against"; boot_ne=1; done
+else
+  bs=$(python3 "$W/bootstate.py" "$RIM" $QUOTES)
+  case "$bs" in
+    "- info "*) echo "INFO             reference composites from the RIM: $(printf '%s\n' "$bs" | sed -n '1s/^- info //p')" ;;
+    *) bad "RIM reference: $(printf '%s\n' "$bs" | sed -n '1s/^- bad //p')"; rimok=0; boot_ne=1 ;;
+  esac
+  if [ "$rimok" -eq 1 ]; then
+    for q in $QUOTES; do
+      line=$(printf '%s\n' "$bs" | awk -v q="$q" '$1==q {sub(/^[^ ]+ /, ""); print; exit}')
+      case "$line" in
+        "ok "*) ok "pcrDigest $q ${line#ok }" ;;
+        "ne "*) ne "boot state of quote $q: ${line#ne }"; boot_ne=1 ;;
+        "bad "*) bad "boot state of quote $q: ${line#bad }" ;;
+        *) bad "boot state of quote $q: the comparison printed nothing" ;;
+      esac
+    done
+  fi
+fi
 
 echo "== step 8: what the matching digest covers"
 FIRSTQ=$(printf '%s\n' $QUOTES | head -n 1)
 if [ "$rimok" -ne 1 ]; then s8="NOT ESTABLISHED  per-PCR coverage: the reference did not verify"; else
-s8=$(python3 - "$PWD" "$FIRSTQ" "$RIM" <<'PY'
-import hashlib, json, struct, sys, os
+s8=$(PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$W" python3 - "$PWD" "$FIRSTQ" "$RIM" <<'PY'
+import hashlib, os, sys
+from bootstate import Reference, quote
 d, q, rimf = sys.argv[1], sys.argv[2], sys.argv[3]
 h = lambda b: hashlib.sha256(b).digest()
 z = bytes(32)
 sep = {h(z + h(b'\x00' * 4)).hex(): "separator 0x00000000",
        h(z + h(b'\xff' * 4)).hex(): "separator 0xFFFFFFFF"}
-rim = json.load(open(os.path.join(d, rimf)))['pcr']['values']
-b = open(os.path.join(d, q + '.attest'), 'rb').read()
-o = 6
-o += 2 + struct.unpack('>H', b[o:o+2])[0]          # qualifiedSigner
-o += 2 + struct.unpack('>H', b[o:o+2])[0]          # extraData
-o += 17 + 8                                        # clockInfo, firmwareVersion
-cnt = struct.unpack('>I', b[o:o+4])[0]; o += 4
-sel = set()
-for _ in range(cnt):
-    alg, n = struct.unpack('>HB', b[o:o+3]); o += 3
-    bits = b[o:o+n]; o += n
-    if alg == 0x000b:
-        sel |= {i * 8 + j for i in range(n) for j in range(8) if bits[i] >> j & 1}
-for i in sorted(sel):
+ref = Reference(os.path.join(d, rimf))
+rim = ref.vals
+sel = set(quote(os.path.join(d, q + '.attest'))[0])
+for i in sorted(sel & set(ref.sel)):
     v = rim[str(i)]
     vals = list(v.values()) if isinstance(v, dict) else v
     kinds = {sep.get(x, "zero" if x == '0' * 64 else "measured") for x in vals}
@@ -427,9 +555,22 @@ for i in sorted(sel):
         print(f"NOT ESTABLISHED  PCR {i}: reference is the reset value, this layer was never extended")
     else:
         print(f"NOT ESTABLISHED  PCR {i}: reference holds a {', '.join(sorted(kinds))} only, nothing was measured at this layer; a match here confirms only that nothing was recorded")
+logged = sorted(sel & set(ref.log))
+if logged:
+    st, _, k, ents = ref.match(d, q)
+    for i in logged:
+        n = sum(1 for p, _ in ents[:k] if p == i)
+        if st != 'ok':
+            print(f"NOT ESTABLISHED  PCR {i}: quoted, but no measurement list explains it")
+        elif n:
+            print(f"PASS             PCR {i}: {n} entries of the IMA list, replayed to the quoted value")
+        else:
+            print(f"NOT ESTABLISHED  PCR {i}: at its reset value in quote {q}, IMA measured nothing into it")
+    print("NOT ESTABLISHED  files named in the IMA list: the replay shows that the list is the one the kernel extended; whether each measured file is the release's is not compared here")
 out = [i for i in range(24) if i not in sel]
 if out:
-    print(f"NOT ESTABLISHED  PCR {out[0]} to {out[-1]}: not in the quote's selection, including PCR 10 (IMA) and PCR 11; nothing is shown about them")
+    what = "" if 10 in sel else ", including PCR 10 (IMA) and PCR 11"
+    print(f"NOT ESTABLISHED  PCR {out[0]} to {out[-1]}: not in the quote's selection{what}; nothing is shown about them")
 PY
 ); fi
 if [ -z "$s8" ]; then bad "per-PCR coverage: step 8 printed nothing, so its NOT ESTABLISHED lines are missing"

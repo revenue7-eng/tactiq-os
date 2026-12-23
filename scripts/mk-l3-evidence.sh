@@ -5,8 +5,10 @@
 # Usage: mk-l3-evidence.sh <release-tag> <evidence-dir> <output-dir>
 #
 # <evidence-dir> holds the files taken from the reference device running the
-# release (envelopes NNN.msg, .attest, .sig; ak.pub; ek.der; the registration
-# record and its .p7s; reg-signer.pem; signing-ca.pem; the two Infineon
+# release (envelopes NNN.msg, .attest, .sig and, where the agent wrote one,
+# .bundle; from v2.1.0-rc16 the IMA list of each boot the envelopes come from,
+# ima-r<resetCount>.bin, copied after its last envelope; ak.pub; ek.der; the
+# registration record and its .p7s; reg-signer.pem; signing-ca.pem; the two Infineon
 # certificates). Nothing else may be in it: every file goes into the list.
 #
 # The script writes SHA256SUMS over those files, signs it with the Evidence
