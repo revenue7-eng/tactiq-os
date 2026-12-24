@@ -119,7 +119,29 @@ class ImaLoadableTest(unittest.TestCase):
     def test_trusted_keys_unreadable(self):
         p, ok = self.run_check(signed_fs(), self.kconfig(CONFIG_SYSTEM_TRUSTED_KEYS='"/mnt/k/none.pem"'))
         self.assertFalse(ok)
-        self.assertTrue(any('is K: mounted' in x for x in p), p)
+        self.assertTrue(any('not readable here' in x for x in p), p)
+
+    def test_trusted_keys_relative_to_the_kernel_build(self):
+        k = self.kconfig(CONFIG_SYSTEM_TRUSTED_KEYS='"system-trusted-bundle.pem"')
+        with mock.patch.object(nd, 'evm_verify', return_value=None), \
+             mock.patch.object(nd, 'cert_trusted', return_value=None) as t:
+            self.assertEqual(nd.check_ima_loadable(signed_fs(), k), ([], True))
+        self.assertEqual(t.call_args[0][1], self.bundle)
+
+    def test_trusted_keys_relative_not_taken_from_cwd(self):
+        k = self.kconfig(CONFIG_SYSTEM_TRUSTED_KEYS='"certs/other.pem"')
+        with tempfile.TemporaryDirectory() as cwd:
+            os.mkdir(os.path.join(cwd, 'certs'))
+            with open(os.path.join(cwd, 'certs', 'other.pem'), 'w') as f:
+                f.write('pem')
+            old = os.getcwd()
+            os.chdir(cwd)
+            try:
+                p, ok = self.run_check(signed_fs(), k)
+            finally:
+                os.chdir(old)
+        self.assertFalse(ok)
+        self.assertTrue(any('not readable here' in x for x in p), p)
 
     def test_signature_not_extractable(self):
         fs = signed_fs()
