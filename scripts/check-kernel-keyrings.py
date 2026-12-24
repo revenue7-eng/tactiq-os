@@ -28,6 +28,7 @@ Usage:
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -49,6 +50,14 @@ def kernel_config_values(path):
     return vals
 
 
+def trusted_keys_path(kernel_config, value):
+    """The file CONFIG_SYSTEM_TRUSTED_KEYS names. The kernel build takes a
+    relative name from its build directory, the one .config is in (#355)."""
+    if not value or os.path.isabs(value):
+        return value
+    return os.path.join(os.path.dirname(os.path.abspath(kernel_config)), value)
+
+
 def openssl(*args, data=None):
     return subprocess.run(['openssl'] + list(args), input=data,
                           capture_output=True, text=True)
@@ -67,7 +76,7 @@ def check(kernel_config, ima_ca_fp=None):
     if cfg.get('CONFIG_SYSTEM_EXTRA_CERTIFICATE') == 'y':
         structure.append('CONFIG_SYSTEM_EXTRA_CERTIFICATE=y: the kernel image has room '
                          'for a certificate inserted after the build')
-    bundle = cfg.get('CONFIG_SYSTEM_TRUSTED_KEYS', '')
+    bundle = trusted_keys_path(kernel_config, cfg.get('CONFIG_SYSTEM_TRUSTED_KEYS', ''))
     if not bundle:
         return structure + ['CONFIG_SYSTEM_TRUSTED_KEYS is empty: no IMA CA in the '
                             'builtin keyring, .ima cannot take x509_ima.der'], pin, None
@@ -76,7 +85,7 @@ def check(kernel_config, ima_ca_fp=None):
             text = f.read()
     except OSError as e:
         return structure + ['the trusted keys %s (CONFIG_SYSTEM_TRUSTED_KEYS) are not '
-                            'readable here (is K: mounted?): %s' % (bundle, e)], pin, None
+                            'readable here: %s' % (bundle, e)], pin, None
     n = text.count(BEGIN)
     if n != 1:
         return structure + ['%s holds %d certificates; the builtin keyring takes the IMA '

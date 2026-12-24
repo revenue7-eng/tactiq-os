@@ -274,6 +274,14 @@ def kernel_config_values(path):
     return vals
 
 
+def trusted_keys_path(kernel_config, value):
+    """The file CONFIG_SYSTEM_TRUSTED_KEYS names. The kernel build takes a
+    relative name from its build directory, the one .config is in (#355)."""
+    if not value or os.path.isabs(value):
+        return value
+    return os.path.join(os.path.dirname(os.path.abspath(kernel_config)), value)
+
+
 def evm_verify(path, cert):
     """None when the IMA signature in path.sig verifies with cert, else why not."""
     r = subprocess.run(['evmctl', 'ima_verify', '--sigfile', '--key', cert, path],
@@ -338,10 +346,11 @@ def check_ima_loadable(fs, kernel_config):
     if cfg.get('CONFIG_IMA_X509_PATH') != IMA_KEY:
         problems.append('the kernel loads its IMA key from %r (CONFIG_IMA_X509_PATH), '
                         'the image has it at %s' % (cfg.get('CONFIG_IMA_X509_PATH'), IMA_KEY))
-    bundle = cfg.get('CONFIG_SYSTEM_TRUSTED_KEYS', '')
+    bundle = trusted_keys_path(kernel_config, cfg.get('CONFIG_SYSTEM_TRUSTED_KEYS', ''))
     if not bundle or not os.path.isfile(bundle):
         problems.append('the kernel trusted keys %r (CONFIG_SYSTEM_TRUSTED_KEYS) are not '
-                        'readable here (is K: mounted?)' % bundle)
+                        'readable here (a file of the kernel build directory, or of K: if '
+                        'that is where it points)' % bundle)
         bundle = None
     with tempfile.TemporaryDirectory() as tmp:
         cert = os.path.join(tmp, 'x509_ima.der')

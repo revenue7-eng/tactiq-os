@@ -131,6 +131,24 @@ class KernelKeyrings(unittest.TestCase):
         cfg = self.config(GOOD_CONFIG % os.path.join(self.d, 'absent.pem'))
         self.assertTrue(any('not readable' in p for p in kk.check(cfg)[0]))
 
+    def test_relative_name_is_from_the_kernel_build(self):
+        # Since #355 .config names the file relative to its own directory.
+        cfg = self.config(GOOD_CONFIG % 'imaca.pem')
+        self.assertEqual(kk.main(['--kernel-config', cfg, '--ima-ca-fp', self.fp]), 0)
+
+    def test_relative_name_not_taken_from_cwd(self):
+        with tempfile.TemporaryDirectory() as other:
+            cfg = os.path.join(other, '.config')
+            with open(cfg, 'w') as f:
+                f.write(GOOD_CONFIG % 'imaca.pem')
+            old = os.getcwd()
+            os.chdir(self.d)
+            try:
+                structure = kk.check(cfg, self.fp)[0]
+            finally:
+                os.chdir(old)
+        self.assertTrue(any('not readable' in p for p in structure), structure)
+
     def test_empty_trusted_keys_refused(self):
         cfg = self.config(GOOD_CONFIG % '')
         self.assertTrue(any('empty' in p for p in kk.check(cfg)[0]))

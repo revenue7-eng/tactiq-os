@@ -394,9 +394,20 @@ echo "==> image identity: ${ID_REV} ${ID_IMAGE} ${ID_MACHINE} ${ID_DATE}"
 # (--static): a dev addition with no release check fails there.
 # The same run checks that the kernel can load the IMA policy the image
 # carries: it reads the .config of the kernel this build produced, whose
-# CONFIG_SYSTEM_TRUSTED_KEYS must be readable here (K: mounted).
+# CONFIG_SYSTEM_TRUSTED_KEYS must be readable here. Since #355 that is a file
+# of the kernel's own build directory, so the .config is read there and not
+# from the shared copy kernel-build-artifacts, which does not carry the file;
+# the two .config files must be the same.
 # ---------------------------------------------------------------------------
 if [[ "$IMAGE" == "tactiq-image" ]]; then
+    shopt -s nullglob
+    kcfg=( "${BUILDDIR}/tmp/work/${MACHINE//-/_}"-*/linux-yocto/*/"linux-${MACHINE//-/_}-standard-build/.config" )
+    shopt -u nullglob
+    [[ ${#kcfg[@]} -eq 1 ]] \
+        || { echo "::error:: expected one linux-yocto build directory with a .config under ${BUILDDIR}/tmp/work, found ${#kcfg[@]}." >&2; exit 1; }
+    KERNEL_CONFIG="${kcfg[0]}"
+    cmp -s "$KERNEL_CONFIG" "${BUILDDIR}/tmp/work-shared/${MACHINE}/kernel-build-artifacts/.config" \
+        || { echo "::error:: ${KERNEL_CONFIG} is not the .config of kernel-build-artifacts; the build directory is not that of this kernel." >&2; exit 1; }
     echo "==> no development content"
     # Exit status of the check: 1 development content, 4 an IMA policy the
     # kernel will not load (the boot freezes), 5 both; anything else is an
@@ -407,7 +418,7 @@ if [[ "$IMAGE" == "tactiq-image" ]]; then
     python3 "${SCRIPT_DIR}/check-release-no-dev.py" \
             --dev-recipe "${SCRIPT_DIR}/../recipes-core/images/tactiq-image-dev.bb" \
             --manifest "${DEPLOY}/${PREFIX}.manifest" --rootfs "$ROOTFS_EXT4" \
-            --kernel-config "${BUILDDIR}/tmp/work-shared/${MACHINE}/kernel-build-artifacts/.config" \
+            --kernel-config "$KERNEL_CONFIG" \
         || nodev_rc=$?
     case "$nodev_rc" in
         0|1|4|5) ;;
@@ -694,7 +705,7 @@ if [[ "$IMAGE" == "tactiq-image" ]]; then
     echo "    kernel modules: ${nmod}, all signed by the release module key"
     kk_rc=0
     python3 "${SCRIPT_DIR}/check-kernel-keyrings.py" \
-            --kernel-config "${BUILDDIR}/tmp/work-shared/${MACHINE}/kernel-build-artifacts/.config" \
+            --kernel-config "$KERNEL_CONFIG" \
             --ima-ca-fp "$RELEASE_IMA_CA_FP" \
         || kk_rc=$?
     case "$kk_rc" in
