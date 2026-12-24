@@ -320,11 +320,11 @@ case "$rc" in 126|127) notrun "tpm2_checkquote could not run (exit $rc) on the t
 if [ "$rc" -ne 0 ] && case "$out" in *"Error validating nonce"*) true;; *) false;; esac; then ok "tampered record rejected"
 else bad "tampered record not rejected for the expected reason (tpm2_checkquote exit $rc: $(why "$out"))"; fi
 if [ "$BOARD" = rock5a ]; then
-  ne "origin of the TPM reset before this boot: resetCount is signed, but SPL drives the TPM reset line and the running system can drive it too, so a reset is not by itself evidence of a reboot (revenue7-eng/tactiq-os#224)"
+  ne "origin of the TPM reset before this boot: resetCount is signed, but SPL drives the TPM reset line, and up to v2.1.0-rc15 the running system can drive it too, so a reset is not by itself evidence of a reboot (revenue7-eng/tactiq-os#224, #347)"
 else
   ne "origin of the TPM reset before this boot: resetCount is signed, but whether a TPM reset implies a reboot depends on how board $BOARD drives the TPM reset line; this evidence does not show it"
 fi
-ne "freshness: qualifying data is the hash of the agent's own record, not a challenge chosen by the reviewer"
+ne "freshness: qualifying data is the hash of the agent's own record; a verifier's challenge, where the agent answered one, is in the .bundle file the record names, and this script does not check it"
 
 echo "== step 6a: TPM firmware"
 if [ -z "$TPM_FW_MIN" ]; then
