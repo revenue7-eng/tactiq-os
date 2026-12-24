@@ -115,8 +115,11 @@ Controls on the PC, each of which must be refused for its own reason:
   another build; with one bit changed; two stopped receipts from both sides of
   a power cycle offered as one unbroken interval.
 
-If a press is missed, or the board does not start, the record is kept and
-reported, and a new run starts with a new block. If the input is pressed and
+If a press is missed, or a boot is cut short after the kernel has started, the
+record is kept and reported, and a new run starts with a new block. A start
+that stops in the loader is repeated: the kernel never ran, so it leaves
+nothing on the data partition and moves no counter of the agent. Every such
+start is counted and reported with its console log. If the input is pressed and
 the counter does not move, that is the result: it is not repeated until it
 does. If the counter before boot 1 is not C, the kit does not fit and the run
 does not start.
@@ -156,3 +159,13 @@ with these services has been started yet.
   joined by hand.
 - Anything about another board. The board, the drive and the input are ours,
   and we make the run. A reader checks the evidence, not our presence.
+
+## Changed before the run
+
+The first power-on of the release, meant as boot 0, stopped in the loader. The
+console ends at the hash of the kernel (`Verifying Hash Integrity ... sha256`),
+after the signature and the rollback index were accepted; the kernel did not
+start. The cause is not known. The rule for a board that does not start was
+"a new run starts with a new block"; it now tells a stop in the loader from a
+boot cut short later, as above. The block is the one named before, not mined
+when this is committed, so no challenge exists yet. Nothing else changed.
