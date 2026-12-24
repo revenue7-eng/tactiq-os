@@ -66,7 +66,11 @@ for p in rec:
 
 STOP, SERVICE, RUN = 0, 3, 2          # exit statuses of tactiq-stop-verify check
 WORD = {STOP: "stopped, on the TPM's word", SERVICE: "stopped, on the service's word", RUN: "running"}
-want = {(1, "boot"): (C, SERVICE), (1, "input"): (C + 1, STOP),
+# The start made without the drive between boot 0 and boot 1 (see the registration):
+# its press, if it took, is a receipt without a challenge, and boot 1 finds C+1.
+pressed = (0, "input") in by
+print("note the press made without the drive " + ("moved" if pressed else "did not move") + " the counter")
+want = {(1, "boot"): (C + 1, STOP) if pressed else (C, SERVICE), (1, "input"): (C + 1, STOP),
         (2, "recover"): (C + 2, RUN), (2, "boot"): (C + 2, RUN), (2, "input"): (C + 3, STOP),
         (3, "boot"): (C + 3, STOP), (4, "boot"): (C + 3, STOP), (5, "boot"): (C + 3, STOP),
         (6, "recover"): (C + 4, RUN), (6, "boot"): (C + 4, RUN)}
@@ -79,8 +83,11 @@ for k, (count, rc) in want.items():
 for c, p in by.get((0, "boot"), []):
     s, out = run(a.stop_verify, "check", p, *common(), "--no-nonce")
     ck(f"boot 0, no drive: stopped, no challenge, counter {C}", s in (3, 4) and c == C, f"exit {s}, counter {c}")
-ck("boot 0: a receipt", (0, "boot") in by)
-extra = sorted(k for k in by if k not in want and k != (0, "boot"))
+ck("boot 0 and the start without the drive: a receipt each", len(by.get((0, "boot"), [])) == 2, len(by.get((0, "boot"), [])))
+for c, p in by.get((0, "input"), []):
+    s, out = run(a.stop_verify, "check", p, *common(), "--no-nonce")
+    ck(f"the start without the drive: stopped, no challenge, counter {C + 1}", s in (3, 4) and c == C + 1, f"exit {s}, counter {c}")
+extra = sorted(k for k in by if k not in want and k[0] != 0)
 ck("no other receipt", not extra, extra or "")
 
 # --- envelopes -------------------------------------------------------------
@@ -120,9 +127,9 @@ for i, stems in env.items():
     no = [(s.name, last(o)) for s, (rc, o) in zip(stems, r) if rc]
     ck(f"boot {i}: every envelope accepted{', no challenge asked' if i == 0 else ''}", bool(stems) and not no, no[:2] or "")
     resets[i] = {reset_count(s.with_suffix(".attest")) for s in stems}
-flat = [min(resets[i]) for i in range(7) if resets[i]]
-ck("each boot has its own TPM reset count, in order",
-   all(len(v) == 1 for v in resets.values()) and flat == sorted(set(flat)) and len(flat) == 7, flat)
+flat = sorted(resets[0]) + [min(resets[i]) for i in range(1, 7) if resets[i]]
+ck("each start has its own TPM reset count, in order; two without a challenge",
+   len(resets[0]) == 2 and all(len(resets[i]) == 1 for i in range(1, 7)) and flat == sorted(set(flat)) and len(flat) == 8, flat)
 
 # --- what must be refused --------------------------------------------------
 def refused(name, res, why):

@@ -169,3 +169,27 @@ start. The cause is not known. The rule for a board that does not start was
 "a new run starts with a new block"; it now tells a stop in the loader from a
 boot cut short later, as above. The block is the one named before, not mined
 when this is committed, so no challenge exists yet. Nothing else changed.
+
+## Changed after boot 0: a start without the drive
+
+After boot 0 the board was started once more, meant as boot 1, with the drive
+left in the PC. The input was pressed in that start. No challenge reached the
+board, so it is not boot 1. It is an extra start, reported as such. Whether
+the press moved the counter is not known when this is committed: the image
+gives no way to look.
+
+Boot 1 is therefore made again, now with the drive, with the same steps. If
+the press took, the counter is C+1 and boot 1 starts stopped on the TPM's
+word instead of the service's; a press on a stopped agent moves nothing and
+writes a receipt. If it did not take, boot 1 is as registered. Boots 2 to 6
+and the operator's releases do not depend on which of the two it was.
+
+This departs from two sentences above. "If the counter before boot 1 is not C,
+the run does not start": the kit fits C+1 as well, for the reason given. And
+no new block is named: block 981433 exists since before the extra start, but
+no challenge made from it has been on the board. What the challenges show is
+unchanged: the evidence was signed after that block. That it was signed after
+this change is shown by the commit alone.
+
+`check.py` now expects two starts without a challenge, says whether the extra
+press moved the counter, and holds boot 1 to the state that press left.
