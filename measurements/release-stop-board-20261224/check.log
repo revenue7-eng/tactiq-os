@@ -1,0 +1,111 @@
+== everything on the partition
+ok   challenges come from the block hash  [0000000000000000]
+note the press made without the drive moved the counter
+ok   boot 1, boot: a receipt  [1]
+ok   boot 1, boot: stopped, on the TPM's word, counter 8161  [exit 0, counter 8161]
+ok   boot 1, input: a receipt  [1]
+ok   boot 1, input: stopped, on the TPM's word, counter 8161  [exit 0, counter 8161]
+ok   boot 2, recover: a receipt  [1]
+ok   boot 2, recover: running, counter 8162  [exit 2, counter 8162]
+ok   boot 2, boot: a receipt  [1]
+ok   boot 2, boot: running, counter 8162  [exit 2, counter 8162]
+ok   boot 2, input: a receipt  [1]
+ok   boot 2, input: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 3, boot: a receipt  [1]
+ok   boot 3, boot: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 4, boot: a receipt  [1]
+ok   boot 4, boot: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 5, boot: a receipt  [1]
+ok   boot 5, boot: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 6, recover: a receipt  [1]
+ok   boot 6, recover: running, counter 8164  [exit 2, counter 8164]
+ok   boot 6, boot: a receipt  [1]
+ok   boot 6, boot: running, counter 8164  [exit 2, counter 8164]
+ok   boot 0, no drive: stopped, no challenge, counter 8160  [exit 4, counter 8160]
+ok   boot 0, no drive: stopped, no challenge, counter 8160  [exit 4, counter 8160]
+ok   boot 0, no drive: stopped, no challenge, counter 8160  [exit 4, counter 8160]
+FAIL boot 0 and the start without the drive: a receipt each  [3]
+ok   the start without the drive: stopped, no challenge, counter 8161  [exit 4, counter 8161]
+ok   no other receipt
+ok   boot 0: at least 3 envelopes  [114]
+FAIL boot 0: every envelope accepted, no challenge asked  [[('139770986496', 'tactiq-envelope-verify: read records/tactiq/audit/ima-r0000000697.bin: No such file or directory (os error 2)'), ('139770986497', 'tactiq-envelope-verify: read records/tactiq/audit/ima-r0000000697.bin: No such file or directory (os error 2)')]]
+ok   boot 1: at least 3 envelopes  [40]
+ok   boot 1: every envelope accepted
+ok   boot 2: at least 3 envelopes  [14]
+ok   boot 2: every envelope accepted
+ok   boot 3: at least 3 envelopes  [11]
+ok   boot 3: every envelope accepted
+ok   boot 4: at least 3 envelopes  [16]
+ok   boot 4: every envelope accepted
+ok   boot 5: at least 3 envelopes  [9]
+ok   boot 5: every envelope accepted
+ok   boot 6: at least 3 envelopes  [10]
+ok   boot 6: every envelope accepted
+FAIL each start has its own TPM reset count, in order; two without a challenge  [[697, 704, 707, 710, 713, 714, 715, 716, 717]]
+ok   refused: an envelope against another challenge  [exit 1, refused at  challenge: the envelope answers another challenge (bd99c556139ee7cc985b834b6838ccd6ec747fc18ecc66c4868ef4fa31dde815)]
+FAIL refused: an envelope without a challenge  [exit 1, tactiq-envelope-verify: read records/tactiq/audit/ima-r0000000697.bin: No such file or directory (os error 2)]
+ok   refused: an envelope against the other slot  [exit 1, VERDICT     REJECT UnrecognizedState]
+ok   refused: an envelope against another build  [exit 1, VERDICT     REJECT UnrecognizedState]
+ok   refused: an envelope with one bit of the signature changed  [exit 1, refused at  signature, quote and bundle checks: signature verification failed]
+ok   refused: an envelope with the IMA list cut to 10 entries  [exit 1, VERDICT     REJECT UnrecognizedState]
+ok   refused: a stop receipt against another challenge  [exit 1, tactiq-stop-verify: nonce: the receipt answers another challenge]
+ok   refused: a stop receipt against the other slot  [exit 1, tactiq-stop-verify: quote: the boot PCRs are not the reference build's]
+ok   refused: a stop receipt against another build  [exit 1, tactiq-stop-verify: quote: the boot PCRs are not the reference build's]
+ok   refused: a stop receipt with one bit changed  [exit 1, tactiq-stop-verify: quote: signature does not verify under the AK]
+ok   refused: two stopped receipts across a power cycle as one interval  [exit 1, tactiq-stop-verify: interval: the TPM was reset in between (resetCount 713 then 714): a reboot, after which any build may have run]
+4 CHECKS FAILED
+== without the start of reset 697
+ok   challenges come from the block hash  [0000000000000000]
+note the press made without the drive moved the counter
+ok   boot 1, boot: a receipt  [1]
+ok   boot 1, boot: stopped, on the TPM's word, counter 8161  [exit 0, counter 8161]
+ok   boot 1, input: a receipt  [1]
+ok   boot 1, input: stopped, on the TPM's word, counter 8161  [exit 0, counter 8161]
+ok   boot 2, recover: a receipt  [1]
+ok   boot 2, recover: running, counter 8162  [exit 2, counter 8162]
+ok   boot 2, boot: a receipt  [1]
+ok   boot 2, boot: running, counter 8162  [exit 2, counter 8162]
+ok   boot 2, input: a receipt  [1]
+ok   boot 2, input: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 3, boot: a receipt  [1]
+ok   boot 3, boot: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 4, boot: a receipt  [1]
+ok   boot 4, boot: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 5, boot: a receipt  [1]
+ok   boot 5, boot: stopped, on the TPM's word, counter 8163  [exit 0, counter 8163]
+ok   boot 6, recover: a receipt  [1]
+ok   boot 6, recover: running, counter 8164  [exit 2, counter 8164]
+ok   boot 6, boot: a receipt  [1]
+ok   boot 6, boot: running, counter 8164  [exit 2, counter 8164]
+ok   boot 0, no drive: stopped, no challenge, counter 8160  [exit 4, counter 8160]
+ok   boot 0, no drive: stopped, no challenge, counter 8160  [exit 4, counter 8160]
+ok   boot 0 and the start without the drive: a receipt each  [2]
+ok   the start without the drive: stopped, no challenge, counter 8161  [exit 4, counter 8161]
+ok   no other receipt
+ok   boot 0: at least 3 envelopes  [61]
+ok   boot 0: every envelope accepted, no challenge asked
+ok   boot 1: at least 3 envelopes  [40]
+ok   boot 1: every envelope accepted
+ok   boot 2: at least 3 envelopes  [14]
+ok   boot 2: every envelope accepted
+ok   boot 3: at least 3 envelopes  [11]
+ok   boot 3: every envelope accepted
+ok   boot 4: at least 3 envelopes  [16]
+ok   boot 4: every envelope accepted
+ok   boot 5: at least 3 envelopes  [9]
+ok   boot 5: every envelope accepted
+ok   boot 6: at least 3 envelopes  [10]
+ok   boot 6: every envelope accepted
+ok   each start has its own TPM reset count, in order; two without a challenge  [[704, 707, 710, 713, 714, 715, 716, 717]]
+ok   refused: an envelope against another challenge  [exit 1, refused at  challenge: the envelope answers another challenge (bd99c556139ee7cc985b834b6838ccd6ec747fc18ecc66c4868ef4fa31dde815)]
+ok   refused: an envelope without a challenge  [exit 1, refused at  challenge: the envelope carries no nonce; it is not an answer to this challenge]
+ok   refused: an envelope against the other slot  [exit 1, VERDICT     REJECT UnrecognizedState]
+ok   refused: an envelope against another build  [exit 1, VERDICT     REJECT UnrecognizedState]
+ok   refused: an envelope with one bit of the signature changed  [exit 1, refused at  signature, quote and bundle checks: signature verification failed]
+ok   refused: an envelope with the IMA list cut to 10 entries  [exit 1, VERDICT     REJECT UnrecognizedState]
+ok   refused: a stop receipt against another challenge  [exit 1, tactiq-stop-verify: nonce: the receipt answers another challenge]
+ok   refused: a stop receipt against the other slot  [exit 1, tactiq-stop-verify: quote: the boot PCRs are not the reference build's]
+ok   refused: a stop receipt against another build  [exit 1, tactiq-stop-verify: quote: the boot PCRs are not the reference build's]
+ok   refused: a stop receipt with one bit changed  [exit 1, tactiq-stop-verify: quote: signature does not verify under the AK]
+ok   refused: two stopped receipts across a power cycle as one interval  [exit 1, tactiq-stop-verify: interval: the TPM was reset in between (resetCount 713 then 714): a reboot, after which any build may have run]
+ALL CHECKS PASSED

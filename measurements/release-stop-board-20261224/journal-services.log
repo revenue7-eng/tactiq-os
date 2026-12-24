@@ -1,0 +1,383 @@
+=== _BOOT_ID=39de21f2c1b3468aa178c096b2de967b
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.238759] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    3.999701] tactiq-rock5a kernel: sysrq: This sysrq operation is disabled.
+[    4.771037] tactiq-rock5a kernel: sysrq: This sysrq operation is disabled.
+[    5.300968] tactiq-rock5a kernel: sysrq: This sysrq operation is disabled.
+sysrq help lines: 197
+last line: [    7.003852] tactiq-rock5a kernel[342]: [    7.011186] sysrq: HELP : loglevel(0-9) reboo
+=== _BOOT_ID=20f70adee2f242c297b934cedf2e5488
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.185156] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[   16.888223] tactiq-rock5a tactiq-operator-media[352]: tactiq-operator-media: no drive labelled TQ-OPERATOR
+[   17.299187] tactiq-rock5a tactiq-agent[425]: tactiq-agent: no nonce file at /run/tactiq-operator/nonce; envelopes carry no nonce
+[   17.312456] tactiq-rock5a tactiq-agent[425]: tactiq-agent: boot event log saved as /data/tactiq/audit/boot-5c425ac51de150a05d07d286fdfb4de0b648f264f226f97a9036707e2b686cee.bios.log
+[   18.685514] tactiq-rock5a tactiq-stop[428]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8160, Stopped: release: signature does not verify against the operator key
+[   19.310376] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986496 -> /data/tactiq/audit/139770986496.msg
+[   19.331172] tactiq-rock5a tactiq-agent[425]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000697.bin
+[   21.110649] tactiq-rock5a tactiq-stop[427]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008160-boot-2.tqsr
+[   21.110649] tactiq-rock5a tactiq-stop[427]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   47.979510] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986497 -> /data/tactiq/audit/139770986497.msg
+[   48.000222] tactiq-rock5a tactiq-agent[425]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000697.bin
+[   77.979109] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986498 -> /data/tactiq/audit/139770986498.msg
+[   78.000086] tactiq-rock5a tactiq-agent[425]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000697.bin
+[  107.952356] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986499 -> /data/tactiq/audit/139770986499.msg
+[  137.960022] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986500 -> /data/tactiq/audit/139770986500.msg
+[  167.968022] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986501 -> /data/tactiq/audit/139770986501.msg
+[  197.979305] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986502 -> /data/tactiq/audit/139770986502.msg
+[  227.982810] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986503 -> /data/tactiq/audit/139770986503.msg
+[  257.978647] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986504 -> /data/tactiq/audit/139770986504.msg
+[  287.979031] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986505 -> /data/tactiq/audit/139770986505.msg
+[  317.980314] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986506 -> /data/tactiq/audit/139770986506.msg
+[  347.980383] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986507 -> /data/tactiq/audit/139770986507.msg
+[  377.956013] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986508 -> /data/tactiq/audit/139770986508.msg
+[  407.984034] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986509 -> /data/tactiq/audit/139770986509.msg
+[  437.956398] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986510 -> /data/tactiq/audit/139770986510.msg
+[  467.984314] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986511 -> /data/tactiq/audit/139770986511.msg
+[  497.981815] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986512 -> /data/tactiq/audit/139770986512.msg
+[  527.983364] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986513 -> /data/tactiq/audit/139770986513.msg
+[  557.982989] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986514 -> /data/tactiq/audit/139770986514.msg
+[  587.978760] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986515 -> /data/tactiq/audit/139770986515.msg
+[  617.989722] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986516 -> /data/tactiq/audit/139770986516.msg
+[  647.955412] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986517 -> /data/tactiq/audit/139770986517.msg
+[  677.983467] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986518 -> /data/tactiq/audit/139770986518.msg
+[  707.979771] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986519 -> /data/tactiq/audit/139770986519.msg
+[  737.971966] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986520 -> /data/tactiq/audit/139770986520.msg
+[  767.966320] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986521 -> /data/tactiq/audit/139770986521.msg
+[  797.959392] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986522 -> /data/tactiq/audit/139770986522.msg
+[  827.959570] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986523 -> /data/tactiq/audit/139770986523.msg
+[  857.959983] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986524 -> /data/tactiq/audit/139770986524.msg
+[  887.982466] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986525 -> /data/tactiq/audit/139770986525.msg
+[  917.982917] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986526 -> /data/tactiq/audit/139770986526.msg
+[  947.959421] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986527 -> /data/tactiq/audit/139770986527.msg
+[  977.962479] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986528 -> /data/tactiq/audit/139770986528.msg
+[ 1007.981868] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986529 -> /data/tactiq/audit/139770986529.msg
+[ 1037.961975] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986530 -> /data/tactiq/audit/139770986530.msg
+[ 1067.983904] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986531 -> /data/tactiq/audit/139770986531.msg
+[ 1097.962371] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986532 -> /data/tactiq/audit/139770986532.msg
+[ 1127.978462] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986533 -> /data/tactiq/audit/139770986533.msg
+[ 1157.984744] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986534 -> /data/tactiq/audit/139770986534.msg
+[ 1187.963405] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986535 -> /data/tactiq/audit/139770986535.msg
+[ 1217.980616] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986536 -> /data/tactiq/audit/139770986536.msg
+[ 1247.958156] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986537 -> /data/tactiq/audit/139770986537.msg
+[ 1277.958567] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986538 -> /data/tactiq/audit/139770986538.msg
+[ 1307.976317] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986539 -> /data/tactiq/audit/139770986539.msg
+[ 1337.977899] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986540 -> /data/tactiq/audit/139770986540.msg
+[ 1367.958946] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986541 -> /data/tactiq/audit/139770986541.msg
+[ 1397.970491] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986542 -> /data/tactiq/audit/139770986542.msg
+[ 1427.967617] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986543 -> /data/tactiq/audit/139770986543.msg
+[ 1457.988094] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986544 -> /data/tactiq/audit/139770986544.msg
+[ 1487.996035] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986545 -> /data/tactiq/audit/139770986545.msg
+[ 1517.976022] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986546 -> /data/tactiq/audit/139770986546.msg
+[ 1547.985635] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=139770986547 -> /data/tactiq/audit/139770986547.msg
+sysrq help lines: 1
+last line: [ 1547.985635] tactiq-rock5a tactiq-agent[425]: attested TACTIQ-BENCH-001 counter=13977098
+=== _BOOT_ID=06f1a64a637c478baed07a80ae096ea7
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.225503] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[   17.036453] tactiq-rock5a tactiq-operator-media[352]: tactiq-operator-media: no drive labelled TQ-OPERATOR
+[   17.423981] tactiq-rock5a tactiq-agent[427]: tactiq-agent: no nonce file at /run/tactiq-operator/nonce; envelopes carry no nonce
+[   18.786199] tactiq-rock5a tactiq-stop[430]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8160, Stopped: release: signature does not verify against the operator key
+[   19.402418] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763712 -> /data/tactiq/audit/139787763712.msg
+[   19.422997] tactiq-rock5a tactiq-agent[427]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000704.bin
+[   21.210592] tactiq-rock5a tactiq-stop[429]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008160-boot-3.tqsr
+[   21.211117] tactiq-rock5a tactiq-stop[429]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   48.073170] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763713 -> /data/tactiq/audit/139787763713.msg
+[   48.094206] tactiq-rock5a tactiq-agent[427]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000704.bin
+[   78.077504] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763714 -> /data/tactiq/audit/139787763714.msg
+[   78.098620] tactiq-rock5a tactiq-agent[427]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000704.bin
+[  108.070431] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763715 -> /data/tactiq/audit/139787763715.msg
+[  138.088035] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763716 -> /data/tactiq/audit/139787763716.msg
+[  168.080036] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763717 -> /data/tactiq/audit/139787763717.msg
+[  198.092024] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763718 -> /data/tactiq/audit/139787763718.msg
+[  228.076041] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763719 -> /data/tactiq/audit/139787763719.msg
+[  258.084022] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763720 -> /data/tactiq/audit/139787763720.msg
+[  288.088034] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763721 -> /data/tactiq/audit/139787763721.msg
+[  318.088033] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=139787763722 -> /data/tactiq/audit/139787763722.msg
+sysrq help lines: 1
+last line: [  318.088033] tactiq-rock5a tactiq-agent[427]: attested TACTIQ-BENCH-001 counter=13978776
+=== _BOOT_ID=c66382eef69c447f8fd24f62afd84693
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.213418] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[   16.526249] tactiq-rock5a tactiq-operator-media[350]: tactiq-operator-media: no drive labelled TQ-OPERATOR
+[   16.912406] tactiq-rock5a tactiq-agent[426]: tactiq-agent: no nonce file at /run/tactiq-operator/nonce; envelopes carry no nonce
+[   18.030085] tactiq-rock5a tactiq-stop[429]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8160, Stopped: release: signature does not verify against the operator key
+[   19.091970] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540928 -> /data/tactiq/audit/139804540928.msg
+[   19.112080] tactiq-rock5a tactiq-agent[426]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000707.bin
+[   20.668998] tactiq-rock5a tactiq-stop[428]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008160-boot-4.tqsr
+[   20.668998] tactiq-rock5a tactiq-stop[428]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   47.567431] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540929 -> /data/tactiq/audit/139804540929.msg
+[   47.588317] tactiq-rock5a tactiq-agent[426]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000707.bin
+[   77.581688] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540930 -> /data/tactiq/audit/139804540930.msg
+[   77.603274] tactiq-rock5a tactiq-agent[426]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000707.bin
+[  107.566614] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540931 -> /data/tactiq/audit/139804540931.msg
+[  137.575446] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540932 -> /data/tactiq/audit/139804540932.msg
+[  167.569345] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540933 -> /data/tactiq/audit/139804540933.msg
+[  197.572450] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540934 -> /data/tactiq/audit/139804540934.msg
+[  227.567916] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540935 -> /data/tactiq/audit/139804540935.msg
+[  257.567415] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540936 -> /data/tactiq/audit/139804540936.msg
+[  287.576021] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540937 -> /data/tactiq/audit/139804540937.msg
+[  317.579276] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540938 -> /data/tactiq/audit/139804540938.msg
+[  347.568919] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540939 -> /data/tactiq/audit/139804540939.msg
+[  377.559990] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540940 -> /data/tactiq/audit/139804540940.msg
+[  407.575465] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540941 -> /data/tactiq/audit/139804540941.msg
+[  437.571781] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540942 -> /data/tactiq/audit/139804540942.msg
+[  467.567287] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540943 -> /data/tactiq/audit/139804540943.msg
+[  497.579539] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540944 -> /data/tactiq/audit/139804540944.msg
+[  527.597235] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540945 -> /data/tactiq/audit/139804540945.msg
+[  557.571581] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540946 -> /data/tactiq/audit/139804540946.msg
+[  587.574238] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540947 -> /data/tactiq/audit/139804540947.msg
+[  617.568992] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540948 -> /data/tactiq/audit/139804540948.msg
+[  647.567383] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540949 -> /data/tactiq/audit/139804540949.msg
+[  677.570994] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540950 -> /data/tactiq/audit/139804540950.msg
+[  707.581938] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540951 -> /data/tactiq/audit/139804540951.msg
+[  737.576994] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540952 -> /data/tactiq/audit/139804540952.msg
+[  767.572564] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540953 -> /data/tactiq/audit/139804540953.msg
+[  797.575782] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540954 -> /data/tactiq/audit/139804540954.msg
+[  827.571057] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540955 -> /data/tactiq/audit/139804540955.msg
+[  857.573122] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540956 -> /data/tactiq/audit/139804540956.msg
+[  887.567206] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540957 -> /data/tactiq/audit/139804540957.msg
+[  917.577291] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540958 -> /data/tactiq/audit/139804540958.msg
+[  947.576533] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540959 -> /data/tactiq/audit/139804540959.msg
+[  977.579494] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540960 -> /data/tactiq/audit/139804540960.msg
+[ 1007.578743] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540961 -> /data/tactiq/audit/139804540961.msg
+[ 1037.577183] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540962 -> /data/tactiq/audit/139804540962.msg
+[ 1067.584029] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540963 -> /data/tactiq/audit/139804540963.msg
+[ 1097.580030] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540964 -> /data/tactiq/audit/139804540964.msg
+[ 1127.575761] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540965 -> /data/tactiq/audit/139804540965.msg
+[ 1157.572425] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540966 -> /data/tactiq/audit/139804540966.msg
+[ 1187.574519] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540967 -> /data/tactiq/audit/139804540967.msg
+[ 1217.571695] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540968 -> /data/tactiq/audit/139804540968.msg
+[ 1247.581341] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540969 -> /data/tactiq/audit/139804540969.msg
+[ 1257.585247] tactiq-rock5a tactiq-stop[428]: stop counter 8160 -> 8161: Stopped
+[ 1259.472343] tactiq-rock5a tactiq-stop[428]: service confirms: calls are refused
+[ 1259.472343] tactiq-rock5a tactiq-stop[428]: tactiq-stop: stopped (stop input pressed)
+[ 1261.482458] tactiq-rock5a tactiq-stop[428]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008161-input.tqsr
+[ 1277.577182] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540970 -> /data/tactiq/audit/139804540970.msg
+[ 1307.573091] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540971 -> /data/tactiq/audit/139804540971.msg
+[ 1337.579253] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540972 -> /data/tactiq/audit/139804540972.msg
+[ 1367.583662] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540973 -> /data/tactiq/audit/139804540973.msg
+[ 1397.575758] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540974 -> /data/tactiq/audit/139804540974.msg
+[ 1427.575839] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540975 -> /data/tactiq/audit/139804540975.msg
+[ 1457.577075] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=139804540976 -> /data/tactiq/audit/139804540976.msg
+sysrq help lines: 0
+last line: [ 1457.577075] tactiq-rock5a tactiq-agent[426]: attested TACTIQ-BENCH-001 counter=13980454
+=== _BOOT_ID=48253712349a43ec8ccd22de5b26c117
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.207642] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    6.833231] tactiq-rock5a tactiq-operator-media[356]: tactiq-operator-media: nonce: 65 bytes
+[    7.597311] tactiq-rock5a tactiq-agent[431]: tactiq-agent: verifier nonce from /run/tactiq-operator/nonce: 32 bytes
+[    8.953983] tactiq-rock5a tactiq-stop[435]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8161, Stopped
+[    9.557038] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318144, bound to the given nonce -> /data/tactiq/audit/139821318144.msg
+[    9.581098] tactiq-rock5a tactiq-agent[431]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000710.bin
+[   11.374658] tactiq-rock5a tactiq-stop[433]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008161-boot.tqsr
+[   11.374658] tactiq-rock5a tactiq-stop[433]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   38.255293] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318145, bound to the given nonce -> /data/tactiq/audit/139821318145.msg
+[   38.273191] tactiq-rock5a tactiq-agent[431]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000710.bin
+[   68.237048] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318146, bound to the given nonce -> /data/tactiq/audit/139821318146.msg
+[   98.250491] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318147, bound to the given nonce -> /data/tactiq/audit/139821318147.msg
+[  128.258423] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318148, bound to the given nonce -> /data/tactiq/audit/139821318148.msg
+[  158.242290] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318149, bound to the given nonce -> /data/tactiq/audit/139821318149.msg
+[  188.249511] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318150, bound to the given nonce -> /data/tactiq/audit/139821318150.msg
+[  218.252264] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318151, bound to the given nonce -> /data/tactiq/audit/139821318151.msg
+[  248.259512] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318152, bound to the given nonce -> /data/tactiq/audit/139821318152.msg
+[  278.247567] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318153, bound to the given nonce -> /data/tactiq/audit/139821318153.msg
+[  308.246384] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318154, bound to the given nonce -> /data/tactiq/audit/139821318154.msg
+[  338.258857] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318155, bound to the given nonce -> /data/tactiq/audit/139821318155.msg
+[  368.243004] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318156, bound to the given nonce -> /data/tactiq/audit/139821318156.msg
+[  390.983047] tactiq-rock5a tactiq-stop[433]: stop counter 8161: already Stopped, nothing done
+[  392.915182] tactiq-rock5a tactiq-stop[433]: service confirms: calls are refused
+[  392.915182] tactiq-rock5a tactiq-stop[433]: tactiq-stop: stopped (stop input pressed)
+[  394.915792] tactiq-rock5a tactiq-stop[433]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008161-input-1.tqsr
+[  398.247477] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318157, bound to the given nonce -> /data/tactiq/audit/139821318157.msg
+[  428.249848] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318158, bound to the given nonce -> /data/tactiq/audit/139821318158.msg
+[  458.249578] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318159, bound to the given nonce -> /data/tactiq/audit/139821318159.msg
+[  488.250479] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318160, bound to the given nonce -> /data/tactiq/audit/139821318160.msg
+[  518.254459] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318161, bound to the given nonce -> /data/tactiq/audit/139821318161.msg
+[  548.259112] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318162, bound to the given nonce -> /data/tactiq/audit/139821318162.msg
+[  578.254033] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318163, bound to the given nonce -> /data/tactiq/audit/139821318163.msg
+[  608.247761] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318164, bound to the given nonce -> /data/tactiq/audit/139821318164.msg
+[  638.263023] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318165, bound to the given nonce -> /data/tactiq/audit/139821318165.msg
+[  668.247592] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318166, bound to the given nonce -> /data/tactiq/audit/139821318166.msg
+[  698.247706] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318167, bound to the given nonce -> /data/tactiq/audit/139821318167.msg
+[  728.245933] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318168, bound to the given nonce -> /data/tactiq/audit/139821318168.msg
+[  758.255049] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318169, bound to the given nonce -> /data/tactiq/audit/139821318169.msg
+[  788.258808] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318170, bound to the given nonce -> /data/tactiq/audit/139821318170.msg
+[  818.250597] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318171, bound to the given nonce -> /data/tactiq/audit/139821318171.msg
+[  848.250070] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318172, bound to the given nonce -> /data/tactiq/audit/139821318172.msg
+[  878.260022] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318173, bound to the given nonce -> /data/tactiq/audit/139821318173.msg
+[  908.252145] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318174, bound to the given nonce -> /data/tactiq/audit/139821318174.msg
+[  938.256037] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318175, bound to the given nonce -> /data/tactiq/audit/139821318175.msg
+[  968.256038] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318176, bound to the given nonce -> /data/tactiq/audit/139821318176.msg
+[  998.258645] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318177, bound to the given nonce -> /data/tactiq/audit/139821318177.msg
+[ 1028.264026] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318178, bound to the given nonce -> /data/tactiq/audit/139821318178.msg
+[ 1058.239816] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318179, bound to the given nonce -> /data/tactiq/audit/139821318179.msg
+[ 1088.264088] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318180, bound to the given nonce -> /data/tactiq/audit/139821318180.msg
+[ 1118.264046] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318181, bound to the given nonce -> /data/tactiq/audit/139821318181.msg
+[ 1148.272038] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318182, bound to the given nonce -> /data/tactiq/audit/139821318182.msg
+[ 1178.264105] tactiq-rock5a tactiq-agent[431]: attested TACTIQ-BENCH-001 counter=139821318183, bound to the given nonce -> /data/tactiq/audit/139821318183.msg
+sysrq help lines: 0
+last line: [ 1179.024208] tactiq-rock5a audit: BPF prog-id=66 op=UNLOAD
+=== _BOOT_ID=ec95fa168430483bb16d1dfa8627f6c9
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.217396] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    6.891176] tactiq-rock5a tactiq-operator-media[358]: tactiq-operator-media: nonce: 65 bytes
+[    6.903484] tactiq-rock5a tactiq-operator-media[358]: tactiq-operator-media: stop/release: 35 bytes
+[    6.917456] tactiq-rock5a tactiq-operator-media[358]: tactiq-operator-media: stop/release.sig: 70 bytes
+[    7.836294] tactiq-rock5a tactiq-agent[442]: tactiq-agent: verifier nonce from /run/tactiq-operator/nonce: 32 bytes
+[    9.122263] tactiq-rock5a tactiq-stop[445]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8161, Stopped
+[    9.901671] tactiq-rock5a tactiq-stop[444]: stop counter 8161 -> 8162: Running
+[   10.158228] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095360, bound to the given nonce -> /data/tactiq/audit/139838095360.msg
+[   10.178668] tactiq-rock5a tactiq-agent[442]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000713.bin
+[   10.216470] tactiq-rock5a tactiq-stop[444]: service confirms: calls pass
+[   12.236994] tactiq-rock5a tactiq-stop[444]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008162-recover.tqsr
+[   12.242655] tactiq-rock5a audit[1]: SERVICE_START pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-stop-recover comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   14.385074] tactiq-rock5a tactiq-stop[480]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008162-boot.tqsr
+[   14.385074] tactiq-rock5a tactiq-stop[480]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   38.496023] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095361, bound to the given nonce -> /data/tactiq/audit/139838095361.msg
+[   38.512899] tactiq-rock5a tactiq-agent[442]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000713.bin
+[   68.504021] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095362, bound to the given nonce -> /data/tactiq/audit/139838095362.msg
+[   98.520093] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095363, bound to the given nonce -> /data/tactiq/audit/139838095363.msg
+[  128.495319] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095364, bound to the given nonce -> /data/tactiq/audit/139838095364.msg
+[  158.487485] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095365, bound to the given nonce -> /data/tactiq/audit/139838095365.msg
+[  188.511675] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095366, bound to the given nonce -> /data/tactiq/audit/139838095366.msg
+[  218.488179] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095367, bound to the given nonce -> /data/tactiq/audit/139838095367.msg
+[  248.515327] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095368, bound to the given nonce -> /data/tactiq/audit/139838095368.msg
+[  278.495408] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095369, bound to the given nonce -> /data/tactiq/audit/139838095369.msg
+[  308.484773] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095370, bound to the given nonce -> /data/tactiq/audit/139838095370.msg
+[  312.662374] tactiq-rock5a tactiq-stop[480]: stop counter 8162 -> 8163: Stopped
+[  314.594099] tactiq-rock5a tactiq-stop[480]: service confirms: calls are refused
+[  314.594662] tactiq-rock5a tactiq-stop[480]: tactiq-stop: stopped (stop input pressed)
+[  316.585832] tactiq-rock5a tactiq-stop[480]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008163-input.tqsr
+[  338.494568] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095371, bound to the given nonce -> /data/tactiq/audit/139838095371.msg
+[  368.487179] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095372, bound to the given nonce -> /data/tactiq/audit/139838095372.msg
+[  398.487667] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139838095373, bound to the given nonce -> /data/tactiq/audit/139838095373.msg
+sysrq help lines: 0
+last line: [  408.000274] tactiq-rock5a audit: BPF prog-id=44 op=UNLOAD
+=== _BOOT_ID=d23f697ab7f641098fd7b728441ffe8a
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.188811] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    6.642018] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: nonce: 65 bytes
+[    6.655309] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: stop/release: 35 bytes
+[    6.666728] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: stop/release.sig: 70 bytes
+[    7.510026] tactiq-rock5a tactiq-agent[444]: tactiq-agent: verifier nonce from /run/tactiq-operator/nonce: 32 bytes
+[    7.741815] tactiq-rock5a tactiq-stop[445]: tactiq-stop: release names epoch 8162, the epoch needed is 8164 (counter 8163, next running epoch 8164); nothing was changed
+[    7.745206] tactiq-rock5a systemd[1]: tactiq-stop-recover.service: Main process exited, code=exited, status=1/FAILURE
+[    7.745672] tactiq-rock5a systemd[1]: tactiq-stop-recover.service: Failed with result 'exit-code'.
+[    7.760060] tactiq-rock5a audit[1]: SERVICE_START pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-stop-recover comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=failed'
+[    8.688155] tactiq-rock5a tactiq-stop[447]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8163, Stopped
+[    9.495726] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872576, bound to the given nonce -> /data/tactiq/audit/139854872576.msg
+[    9.516354] tactiq-rock5a tactiq-agent[444]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000714.bin
+[   11.322737] tactiq-rock5a tactiq-stop[458]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008163-boot.tqsr
+[   11.322737] tactiq-rock5a tactiq-stop[458]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   38.186077] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872577, bound to the given nonce -> /data/tactiq/audit/139854872577.msg
+[   38.207459] tactiq-rock5a tactiq-agent[444]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000714.bin
+[   68.184436] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872578, bound to the given nonce -> /data/tactiq/audit/139854872578.msg
+[   98.185355] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872579, bound to the given nonce -> /data/tactiq/audit/139854872579.msg
+[  128.187847] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872580, bound to the given nonce -> /data/tactiq/audit/139854872580.msg
+[  158.184498] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872581, bound to the given nonce -> /data/tactiq/audit/139854872581.msg
+[  188.165401] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872582, bound to the given nonce -> /data/tactiq/audit/139854872582.msg
+[  218.182545] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872583, bound to the given nonce -> /data/tactiq/audit/139854872583.msg
+[  248.166666] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872584, bound to the given nonce -> /data/tactiq/audit/139854872584.msg
+[  278.165022] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872585, bound to the given nonce -> /data/tactiq/audit/139854872585.msg
+[  308.188138] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=139854872586, bound to the given nonce -> /data/tactiq/audit/139854872586.msg
+sysrq help lines: 0
+last line: [  308.188138] tactiq-rock5a tactiq-agent[444]: attested TACTIQ-BENCH-001 counter=13985487
+=== _BOOT_ID=87eb3423d2c945cc8ca86c270f0b2e7f
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.221362] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    6.693264] tactiq-rock5a tactiq-operator-media[354]: tactiq-operator-media: nonce: 65 bytes
+[    6.708577] tactiq-rock5a tactiq-operator-media[354]: tactiq-operator-media: stop/release: 35 bytes
+[    7.548110] tactiq-rock5a tactiq-agent[435]: tactiq-agent: verifier nonce from /run/tactiq-operator/nonce: 32 bytes
+[    7.670734] tactiq-rock5a tactiq-stop[437]: tactiq-stop: no /run/tactiq-operator/stop/release.sig on the operator media; nothing was changed
+[    7.673302] tactiq-rock5a systemd[1]: tactiq-stop-recover.service: Main process exited, code=exited, status=1/FAILURE
+[    7.673502] tactiq-rock5a systemd[1]: tactiq-stop-recover.service: Failed with result 'exit-code'.
+[    7.681152] tactiq-rock5a audit[1]: SERVICE_START pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-stop-recover comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=failed'
+[    8.782519] tactiq-rock5a tactiq-stop[438]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8163, Stopped
+[    9.472897] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649792, bound to the given nonce -> /data/tactiq/audit/139871649792.msg
+[    9.493564] tactiq-rock5a tactiq-agent[435]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000715.bin
+[   11.289278] tactiq-rock5a tactiq-stop[446]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008163-boot-1.tqsr
+[   11.289278] tactiq-rock5a tactiq-stop[446]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   38.196744] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649793, bound to the given nonce -> /data/tactiq/audit/139871649793.msg
+[   38.217548] tactiq-rock5a tactiq-agent[435]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000715.bin
+[   68.193502] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649794, bound to the given nonce -> /data/tactiq/audit/139871649794.msg
+[   98.206831] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649795, bound to the given nonce -> /data/tactiq/audit/139871649795.msg
+[  128.195683] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649796, bound to the given nonce -> /data/tactiq/audit/139871649796.msg
+[  158.207346] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649797, bound to the given nonce -> /data/tactiq/audit/139871649797.msg
+[  188.199781] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649798, bound to the given nonce -> /data/tactiq/audit/139871649798.msg
+[  218.209222] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649799, bound to the given nonce -> /data/tactiq/audit/139871649799.msg
+[  248.201756] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649800, bound to the given nonce -> /data/tactiq/audit/139871649800.msg
+[  278.208093] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649801, bound to the given nonce -> /data/tactiq/audit/139871649801.msg
+[  308.204027] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649802, bound to the given nonce -> /data/tactiq/audit/139871649802.msg
+[  338.204022] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649803, bound to the given nonce -> /data/tactiq/audit/139871649803.msg
+[  368.208098] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649804, bound to the given nonce -> /data/tactiq/audit/139871649804.msg
+[  398.208027] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649805, bound to the given nonce -> /data/tactiq/audit/139871649805.msg
+[  428.208025] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649806, bound to the given nonce -> /data/tactiq/audit/139871649806.msg
+[  458.208092] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=139871649807, bound to the given nonce -> /data/tactiq/audit/139871649807.msg
+sysrq help lines: 0
+last line: [  458.208092] tactiq-rock5a tactiq-agent[435]: attested TACTIQ-BENCH-001 counter=13987164
+=== _BOOT_ID=f0fde64b35dd46899dc804dd0a3bea4a
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.217938] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    6.681006] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: nonce: 65 bytes
+[    6.696964] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: stop/release: 35 bytes
+[    6.709443] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: stop/release.sig: 71 bytes
+[    7.547550] tactiq-rock5a tactiq-agent[442]: tactiq-agent: verifier nonce from /run/tactiq-operator/nonce: 32 bytes
+[    8.002456] tactiq-rock5a tactiq-stop[443]: tactiq-stop: release: signature does not verify against the operator key (counter 8163, next running epoch 8164); nothing was changed
+[    8.005249] tactiq-rock5a systemd[1]: tactiq-stop-recover.service: Main process exited, code=exited, status=1/FAILURE
+[    8.005455] tactiq-rock5a systemd[1]: tactiq-stop-recover.service: Failed with result 'exit-code'.
+[    8.024585] tactiq-rock5a audit[1]: SERVICE_START pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-stop-recover comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=failed'
+[    8.711754] tactiq-rock5a tactiq-stop[445]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8163, Stopped
+[    9.496024] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427008, bound to the given nonce -> /data/tactiq/audit/139888427008.msg
+[    9.510294] tactiq-rock5a tactiq-agent[442]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000716.bin
+[   11.344468] tactiq-rock5a tactiq-stop[457]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008163-boot-2.tqsr
+[   11.344468] tactiq-rock5a tactiq-stop[457]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   38.196222] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427009, bound to the given nonce -> /data/tactiq/audit/139888427009.msg
+[   38.217811] tactiq-rock5a tactiq-agent[442]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000716.bin
+[   68.195757] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427010, bound to the given nonce -> /data/tactiq/audit/139888427010.msg
+[   98.205174] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427011, bound to the given nonce -> /data/tactiq/audit/139888427011.msg
+[  128.205664] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427012, bound to the given nonce -> /data/tactiq/audit/139888427012.msg
+[  158.204479] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427013, bound to the given nonce -> /data/tactiq/audit/139888427013.msg
+[  188.207296] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427014, bound to the given nonce -> /data/tactiq/audit/139888427014.msg
+[  218.208341] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427015, bound to the given nonce -> /data/tactiq/audit/139888427015.msg
+[  248.206259] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139888427016, bound to the given nonce -> /data/tactiq/audit/139888427016.msg
+sysrq help lines: 0
+last line: [  248.206259] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=13988842
+=== _BOOT_ID=703ffe96cc4b4b57b3de0eeaa74d97cc
+[    0.000000] tactiq-rock5a kernel: Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+[    0.000000] tactiq-rock5a kernel: Kernel command line: dm-mod.create="rootfs,,,ro,0 917504 verity 1 /dev/mmcblk0p4 /dev/mmcblk0p4 4096 4096 114688 114688 sha256 4eea4f69eef1308cc2c46d735e737ac5f40d73f7b99cd759dfff2e8bbe629458 8a7b98d830ac3bf9daa968b9c322bc1e6d9300c632f8f610be59dd67d2c4d797 1 ignore_zero_blocks" root=/dev/dm-0 ro rootwait rootfstype=ext4 earlycon panic=5 console=tty1 console=ttyS2,1500000n8 systemd.machine_id=firmware lockdown=confidentiality module.sig_enforce=1 sysctl.kernel.io_uring_disabled=2 rauc.slot=B
+[    2.193520] tactiq-rock5a systemd[1]: Successfully loaded the IMA custom policy /etc/ima/ima-policy.
+[    6.406900] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: nonce: 65 bytes
+[    6.421448] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: stop/release: 35 bytes
+[    6.434785] tactiq-rock5a tactiq-operator-media[355]: tactiq-operator-media: stop/release.sig: 72 bytes
+[    7.280021] tactiq-rock5a tactiq-agent[442]: tactiq-agent: verifier nonce from /run/tactiq-operator/nonce: 32 bytes
+[    8.021011] tactiq-rock5a tactiq-stop[444]: tactiq-stop: serving on /run/tactiq-stop-authz.sock, counter 8163, Stopped
+[    9.007083] tactiq-rock5a tactiq-stop[443]: stop counter 8163 -> 8164: Running
+[    9.578169] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204224, bound to the given nonce -> /data/tactiq/audit/139905204224.msg
+[    9.598452] tactiq-rock5a tactiq-agent[442]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000717.bin
+[    9.601156] tactiq-rock5a tactiq-stop[443]: service confirms: calls pass
+[   11.661098] tactiq-rock5a tactiq-stop[443]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008164-recover.tqsr
+[   11.664872] tactiq-rock5a audit[1]: SERVICE_START pid=1 uid=0 auid=4294967295 ses=4294967295 subj=system_u:system_r:init_t:s0 msg='unit=tactiq-stop-recover comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[   13.792444] tactiq-rock5a tactiq-stop[480]: tactiq-stop: status receipt /data/tactiq/stop/receipts/00000000000000008164-boot.tqsr
+[   13.792444] tactiq-rock5a tactiq-stop[480]: tactiq-stop: watching /dev/input/event0 (tactiq-stop-input)
+[   37.964023] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204225, bound to the given nonce -> /data/tactiq/audit/139905204225.msg
+[   37.981800] tactiq-rock5a tactiq-agent[442]: tactiq-agent: IMA list saved as /data/tactiq/audit/ima-r0000000717.bin
+[   67.960019] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204226, bound to the given nonce -> /data/tactiq/audit/139905204226.msg
+[   97.956285] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204227, bound to the given nonce -> /data/tactiq/audit/139905204227.msg
+[  127.955208] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204228, bound to the given nonce -> /data/tactiq/audit/139905204228.msg
+[  157.955065] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204229, bound to the given nonce -> /data/tactiq/audit/139905204229.msg
+[  187.949955] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204230, bound to the given nonce -> /data/tactiq/audit/139905204230.msg
+[  217.964031] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204231, bound to the given nonce -> /data/tactiq/audit/139905204231.msg
+[  247.964081] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204232, bound to the given nonce -> /data/tactiq/audit/139905204232.msg
+[  277.950839] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=139905204233, bound to the given nonce -> /data/tactiq/audit/139905204233.msg
+sysrq help lines: 0
+last line: [  277.950839] tactiq-rock5a tactiq-agent[442]: attested TACTIQ-BENCH-001 counter=13990520
