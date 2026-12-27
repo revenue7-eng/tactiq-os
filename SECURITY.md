@@ -13,7 +13,8 @@ and are not maintained.
 
 | Version        | Supported          |
 |----------------|--------------------|
-| v2.1.0-rc15    | :white_check_mark: (canonical; see [errata](docs/release-notes/v2.1.0-rc15-errata.md)) |
+| v2.1.0-rc16    | :white_check_mark: (canonical) |
+| v2.1.0-rc15    | :warning: superseded by rc16 (see [errata](docs/release-notes/v2.1.0-rc15-errata.md)) |
 | v2.1.0-rc14    | :warning: superseded by rc15 (see [errata](docs/release-notes/v2.1.0-rc14-errata.md)) |
 | v2.1.0-rc13    | :warning: superseded by rc15 (see [errata](docs/release-notes/v2.1.0-rc13-errata.md)) |
 | v2.1.0-rc12    | :x: skipped, not a supported release |
@@ -165,7 +166,7 @@ inspectable through <https://search.sigstore.dev>.
 
 The integrity binding consumers should rely on is the workflow-identity
 Sigstore signature over `SHA256SUMS`. For the canonical release
-`v2.1.0-rc15` the corresponding Rekor index is `4189093446`. The full
+`v2.1.0-rc16` the corresponding Rekor index is `4583095768`. The full
 consumer-side verification procedure is documented in
 [`VERIFY.md`](VERIFY.md).
 
