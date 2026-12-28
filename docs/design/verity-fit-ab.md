@@ -633,7 +633,7 @@ or `preboot`.
 
 ### 13.4 Limits
 
-- Development build. [KEY SENTENCE: to be settled before commit, see note.]
+- Development build, signed with the development keys. Not a release.
 - No release has shipped with rootfs dm-verity. The release loader will be
   built from this tree before one does.
 - On the reference board SPL is neither verified by the boot ROM (OTP not
