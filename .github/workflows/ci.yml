@@ -297,6 +297,19 @@ jobs:
       - name: Compare the two policies
         run: python3 tests/ima/test_ima_policies.py
 
+  agent-reach-tests:
+    name: agent reach tests
+    runs-on: ubuntu-24.04
+    # scripts/check-agent-reach.py lists what the policy of a board lets an AI
+    # agent act on. The test adds one rule at a time to a real policy and
+    # expects each to be named. The distribution's python: setools is its.
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install setools and checkpolicy
+        run: sudo apt-get update && sudo apt-get install -y python3-setools checkpolicy
+      - name: Run agent reach tests
+        run: /usr/bin/python3 tests/agentreach/test_check_agent_reach.py
+
   rim-tests:
     name: RIM generator tests
     runs-on: ubuntu-24.04

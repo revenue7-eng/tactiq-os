@@ -1,0 +1,79 @@
+port      agentgateway_port_t tcp_socket (tcp 49317) { name_connect }
+socket    tcp_socket { create }
+socket    unix_stream_socket { create }
+peer      init_t unix_dgram_socket { sendto }
+peer      nscd_t unix_stream_socket if nscd_use_shm { connectto }
+peer      setrans_t unix_stream_socket { connectto }
+peer      systemd_nsresourced_t unix_stream_socket { connectto }
+peer      systemd_socket_proxyd_t unix_stream_socket { connectto }
+device    devtty_t chr_file { append open read write }
+device    initrc_devpts_t chr_file { append open read write }
+device    null_device_t chr_file { append open read write }
+device    urandom_device_t chr_file if global_ssp { open read }
+device    zero_device_t chr_file { append open read write }
+write     init_runtime_t sock_file { write }
+write     nscd_runtime_t sock_file if nscd_use_shm { append write }
+write     setrans_runtime_t sock_file { append write }
+write     systemd_nsresourced_runtime_t sock_file { append write }
+write     systemd_runtime_notify_t sock_file { append write }
+write     textrel_shlib_t file { execmod }
+right     tactiq_refagent_t lockdown { confidentiality integrity }
+inherited init_t alg_socket { setopt write }
+inherited init_t appletalk_socket { setopt write }
+inherited init_t atmpvc_socket { setopt write }
+inherited init_t atmsvc_socket { setopt write }
+inherited init_t ax25_socket { setopt write }
+inherited init_t bluetooth_socket { setopt write }
+inherited init_t caif_socket { setopt write }
+inherited init_t can_socket { setopt write }
+inherited init_t decnet_socket { setopt write }
+inherited init_t fifo_file { append write }
+inherited init_t icmp_socket { setopt write }
+inherited init_t ieee802154_socket { setopt write }
+inherited init_t ipx_socket { setopt write }
+inherited init_t irda_socket { setopt write }
+inherited init_t isdn_socket { setopt write }
+inherited init_t iucv_socket { setopt write }
+inherited init_t kcm_socket { setopt write }
+inherited init_t llc_socket { setopt write }
+inherited init_t netlink_audit_socket { setopt write }
+inherited init_t netlink_connector_socket { setopt write }
+inherited init_t netlink_crypto_socket { setopt write }
+inherited init_t netlink_dnrt_socket { setopt write }
+inherited init_t netlink_fib_lookup_socket { setopt write }
+inherited init_t netlink_generic_socket { setopt write }
+inherited init_t netlink_iscsi_socket { setopt write }
+inherited init_t netlink_kobject_uevent_socket { setopt write }
+inherited init_t netlink_netfilter_socket { setopt write }
+inherited init_t netlink_nflog_socket { setopt write }
+inherited init_t netlink_rdma_socket { setopt write }
+inherited init_t netlink_route_socket { setopt write }
+inherited init_t netlink_scsitransport_socket { setopt write }
+inherited init_t netlink_selinux_socket { setopt write }
+inherited init_t netlink_socket { setopt write }
+inherited init_t netlink_tcpdiag_socket { setopt write }
+inherited init_t netlink_xfrm_socket { setopt write }
+inherited init_t netrom_socket { setopt write }
+inherited init_t nfc_socket { setopt write }
+inherited init_t packet_socket { setopt write }
+inherited init_t phonet_socket { setopt write }
+inherited init_t pppox_socket { setopt write }
+inherited init_t qipcrtr_socket { setopt write }
+inherited init_t rawip_socket { setopt write }
+inherited init_t rds_socket { setopt write }
+inherited init_t rose_socket { setopt write }
+inherited init_t rxrpc_socket { setopt write }
+inherited init_t sctp_socket { setopt write }
+inherited init_t smc_socket { setopt write }
+inherited init_t tcp_socket { setopt write }
+inherited init_t tipc_socket { setopt write }
+inherited init_t tun_socket { setopt write }
+inherited init_t udp_socket { setopt write }
+inherited init_t unix_dgram_socket { setopt write }
+inherited init_t unix_stream_socket { append setopt write }
+inherited init_t vsock_socket { setopt write }
+inherited init_t x25_socket { setopt write }
+inherited init_t xdp_socket { setopt write }
+inherited init_tmpfs_t file { append write }
+inherited initrc_t fifo_file { append write }
+other     nscd_t nscd if nscd_use_shm { getgrp gethost getpwd shmemgrp shmemhost shmempwd }
