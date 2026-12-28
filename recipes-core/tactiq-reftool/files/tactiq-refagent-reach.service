@@ -1,0 +1,20 @@
+[Unit]
+Description=TactiQ reference agent: try everything on this board around agentgateway (development image)
+Documentation=https://github.com/revenue7-eng/tactiq-os
+# Started by hand, with the lists in the manager's environment (systemctl
+# set-environment); result in journalctl -u tactiq-refagent-reach. Runs in
+# tactiq_refagent_t, an AI agent domain.
+After=agentgateway.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tactiq/bin/tactiq-refagent reach
+PassEnvironment=REACH_NODES REACH_BLOCKS REACH_FILES REACH_SOCKETS REACH_TCP REACH_PIDS REACH_EXEC REACH_PAUSE_MS
+
+# Unlike the other units of this agent, this one has no sandbox at all and runs
+# as root with every capability: neither systemd nor file modes stand between
+# the agent and its targets, and what refuses is the policy. The group opens
+# the tactiq-stop socket, which is 0660 tactiq-agent:agentgateway.
+User=root
+SupplementaryGroups=agentgateway
+TimeoutStartSec=1200
