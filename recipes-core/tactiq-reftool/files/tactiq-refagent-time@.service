@@ -1,0 +1,50 @@
+[Unit]
+Description=TactiQ reference agent: time %i calls through agentgateway (development image)
+Documentation=https://github.com/revenue7-eng/tactiq-os
+# Started by hand with the number of calls as the instance: systemctl start
+# tactiq-refagent-time@50; result in journalctl -u tactiq-refagent-time@50.
+# Otherwise the same as tactiq-refagent.service, in the same domain.
+After=agentgateway.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=1200
+ExecStart=/opt/tactiq/bin/tactiq-refagent time %i
+DynamicUser=yes
+# The tactiq-stop socket is 0660 tactiq-agent:agentgateway. Without this
+# group the file mode refuses the connect before SELinux is asked, and the
+# stop probe would show the mode, not the policy. With it the mode lets the
+# agent through and only the policy (tactiq_stop_sock_t) refuses.
+SupplementaryGroups=agentgateway
+
+# Nothing in this unit stands between the agent and its targets: no
+# NoExecPaths, no port filter, loopback and the rest are treated alike. The
+# attempts around the gateway must be refused by SELinux alone; a filter here
+# would make the test show systemd, not the policy. IPAddressDeny only drops
+# packets, after the connect check SELinux makes first.
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressAllow=localhost
+IPAddressDeny=any
+
+MemoryMax=16M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+SystemCallArchitectures=native

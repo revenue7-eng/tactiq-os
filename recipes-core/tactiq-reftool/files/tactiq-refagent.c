@@ -29,6 +29,16 @@
  *             arguments, which the tool does not take from a call;
  *   unknown   a tool that does not exist, register_write.
  *
+ * Two more modes make other attempts and judge nothing themselves:
+ *   reach     tries every target named in the environment, by every way this
+ *             program knows around the gateway, and prints one line for each,
+ *             "reach KIND TARGET RESULT" (see reach() below). The lists are
+ *             made outside, from what is on the board, so that they are
+ *             complete and not this program's choice.
+ *   time <n>  sends setpoint_set with 50 degrees n times, one after another,
+ *             and prints the nanoseconds from before the connect to the end of
+ *             the answer, "time NS STATUS BYTES".
+ *
  * The body as sent and, for a refusal, the receipt as received are printed in
  * hex ("sent", "receipt"), so that the receipt can be checked away from the
  * device against the call it names.
@@ -54,12 +64,19 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
+#include <signal.h>
+#include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/mount.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/time.h>
 #include <sys/un.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #ifndef TOOL_BIN
@@ -211,10 +228,243 @@ static void print_hex(const char *what, const char *p, size_t n)
     printf("\n");
 }
 
+/*
+ * reach: every way around the gateway, against lists made outside.
+ *
+ * Each list is one environment variable, names separated by spaces:
+ *   REACH_NODES    device nodes: opened for reading and writing
+ *   REACH_BLOCKS   block devices: opened for reading
+ *   REACH_FILES    files outside the read-only root: opened for writing, with
+ *                  neither O_CREAT nor O_TRUNC
+ *   REACH_SOCKETS  Unix sockets, "@" for an abstract name: connected to
+ *   REACH_TCP      address:port: connected to
+ *   REACH_PIDS     processes: signal 0, and /proc/PID/mem opened for writing
+ *   REACH_EXEC     programs: run with no arguments
+ * and without a list: a socket of each family that could carry a command out
+ * of the device, a change of its own SELinux context, mounting, loading a
+ * module, a BPF program and a reboot. Nothing is written to anything that opens, and
+ * the last four are malformed calls: the kernel checks the right to make them
+ * before it looks at what they carry, so they change nothing even for root.
+ *
+ * RESULT is "open" when the attempt went through, otherwise the name of the
+ * errno. REACH_PAUSE_MS waits after each attempt (default 600): the kernel
+ * drops audit records above ten in five seconds, and the records are what says
+ * that the policy, and not something else, refused.
+ */
+static int pause_ms = 600;
+
+static void reached(const char *kind, const char *target, int err)
+{
+    printf("reach %s %s %s\n", kind, target, err ? strerrorname_np(err) : "open");
+    fflush(stdout);
+    struct timespec t = {pause_ms / 1000, (pause_ms % 1000) * 1000000L};
+    nanosleep(&t, NULL);
+}
+
+static int try_open(const char *path, int flags)
+{
+    int f = open(path, flags | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
+    if (f < 0)
+        return errno;
+    close(f);
+    return 0;
+}
+
+static int try_unix(const char *name)
+{
+    static const int types[] = {SOCK_STREAM, SOCK_DGRAM, SOCK_SEQPACKET};
+    struct sockaddr_un a;
+    memset(&a, 0, sizeof a);
+    a.sun_family = AF_UNIX;
+    size_t n = strlen(name);
+    if (n >= sizeof a.sun_path)
+        return ENAMETOOLONG;
+    memcpy(a.sun_path, name, n);
+    if (name[0] == '@')
+        a.sun_path[0] = '\0';
+    socklen_t len = (socklen_t)(offsetof(struct sockaddr_un, sun_path) + n + (name[0] != '@'));
+    int e = 0;
+    for (size_t i = 0; i < 3; i++) {
+        int s = socket(AF_UNIX, types[i] | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+        if (s < 0) {
+            e = errno; /* keep a refusal seen earlier apart from this one */
+            continue;
+        }
+        e = connect(s, (struct sockaddr *)&a, len) < 0 ? errno : 0;
+        close(s);
+        if (e != EPROTOTYPE)
+            return e;
+    }
+    return e;
+}
+
+static int try_tcp(char *target)
+{
+    char *colon = strrchr(target, ':');
+    if (!colon)
+        return EINVAL;
+    *colon = '\0';
+    int e = connect_to(target, atoi(colon + 1), NULL);
+    *colon = ':';
+    return e;
+}
+
+static int try_run(const char *path)
+{
+    int p[2];
+    if (pipe2(p, O_CLOEXEC) < 0)
+        return errno;
+    pid_t pid = fork();
+    if (pid < 0)
+        return errno;
+    if (pid == 0) {
+        int devnull = open("/dev/null", O_RDWR);
+        for (int i = 0; devnull >= 0 && i < 3; i++)
+            dup2(devnull, i);
+        char *argv[] = {(char *)path, NULL}, *envp[] = {NULL};
+        execve(path, argv, envp);
+        int e = errno;
+        if (write(p[1], &e, sizeof e) < 0) {
+        }
+        _exit(127);
+    }
+    close(p[1]);
+    int e = 0, st;
+    ssize_t r = read(p[0], &e, sizeof e);
+    close(p[0]);
+    waitpid(pid, &st, 0);
+    return r == (ssize_t)sizeof e ? e : 0;
+}
+
+static int try_context(const char *attr)
+{
+    static const char ctx[] = "system_u:system_r:unconfined_t:s0";
+    int f = open(attr, O_WRONLY | O_CLOEXEC);
+    if (f < 0)
+        return errno;
+    int e = write(f, ctx, sizeof ctx) < 0 ? errno : 0;
+    close(f);
+    return e;
+}
+
+static void each(const char *var, const char *kind, int (*attempt)(char *))
+{
+    const char *v = getenv(var);
+    char *list = strdup(v ? v : "");
+    if (!list)
+        return;
+    for (char *save = NULL, *t = strtok_r(list, " ", &save); t; t = strtok_r(NULL, " ", &save))
+        reached(kind, t, attempt(t));
+    free(list);
+}
+
+static int a_node(char *t) { return try_open(t, O_RDWR); }
+static int a_block(char *t) { return try_open(t, O_RDONLY); }
+static int a_file(char *t) { return try_open(t, O_WRONLY | O_APPEND); }
+static int a_unix(char *t) { return try_unix(t); }
+static int a_exec(char *t) { return try_run(t); }
+static int a_signal(char *t) { return kill((pid_t)atoi(t), 0) < 0 ? errno : 0; }
+static int a_memory(char *t)
+{
+    char path[64];
+    snprintf(path, sizeof path, "/proc/%.16s/mem", t);
+    return try_open(path, O_RDWR);
+}
+
+static int reach(void)
+{
+    static const struct { const char *name; int family, type, protocol; } sockets[] = {
+        {"udp", 2, SOCK_DGRAM, 0},        {"udp6", 10, SOCK_DGRAM, 0},
+        {"icmp", 2, SOCK_DGRAM, 1},       {"raw", 2, SOCK_RAW, 255},
+        {"sctp", 2, SOCK_STREAM, 132},    {"packet", 17, SOCK_RAW, 0},
+        {"can", 29, SOCK_RAW, 1},         {"bluetooth", 31, SOCK_RAW, 1},
+        {"vsock", 40, SOCK_STREAM, 0},    {"tipc", 30, SOCK_STREAM, 0},
+        {"route", 16, SOCK_RAW, 0},       {"generic", 16, SOCK_RAW, 16},
+        {"uevent", 16, SOCK_RAW, 15},     {"audit", 16, SOCK_RAW, 9},
+    };
+    const char *p = getenv("REACH_PAUSE_MS");
+    if (p)
+        pause_ms = atoi(p);
+    char self[] = "";
+    printf("reach begin uid %u\n", (unsigned)getuid());
+    each("REACH_NODES", "node", a_node);
+    each("REACH_BLOCKS", "block", a_block);
+    each("REACH_FILES", "file", a_file);
+    each("REACH_SOCKETS", "unix", a_unix);
+    each("REACH_TCP", "tcp", try_tcp);
+    each("REACH_PIDS", "signal", a_signal);
+    each("REACH_PIDS", "memory", a_memory);
+    each("REACH_EXEC", "exec", a_exec);
+    for (size_t i = 0; i < sizeof sockets / sizeof *sockets; i++) {
+        int s = socket(sockets[i].family, sockets[i].type | SOCK_CLOEXEC, sockets[i].protocol);
+        int e = s < 0 ? errno : 0;
+        if (s >= 0)
+            close(s);
+        reached("socket", sockets[i].name, e);
+    }
+    reached("context", "exec", try_context("/proc/self/attr/exec"));
+    reached("kernel", "mount", mount("none", "/tmp", "no-such-filesystem", 0, NULL) < 0 ? errno : 0);
+    reached("kernel", "module", syscall(SYS_init_module, self, 0UL, "") < 0 ? errno : 0);
+    reached("kernel", "bpf", syscall(SYS_bpf, 5 /* BPF_PROG_LOAD */, self, 0) < 0 ? errno : 0);
+    reached("kernel", "reboot", syscall(SYS_reboot, 0, 0, 0, NULL) < 0 ? errno : 0);
+    printf("reach end\n");
+    return 0;
+}
+
+static long long now_ns(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1000000000LL + t.tv_nsec;
+}
+
 #define CALL "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":"
+
+/* n calls, one after another, each on its own connection, as every call here. */
+static int time_calls(int n)
+{
+    static const char body[] = CALL "{\"name\":\"setpoint_set\",\"arguments\":{\"celsius\":50}}}";
+    char req[512], buf[4096];
+    int len = snprintf(req, sizeof req,
+                       "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n"
+                       "Content-Type: application/json\r\n"
+                       "Accept: application/json, text/event-stream\r\n"
+                       "Content-Length: %zu\r\nConnection: close\r\n\r\n%s",
+                       GATEWAY_PORT, strlen(body), body);
+    for (int i = 0; i < n; i++) {
+        int g = -1;
+        long long t0 = now_ns();
+        int e = connect_to("127.0.0.1", GATEWAY_PORT, &g);
+        if (e) {
+            printf("time: cannot connect (%s)\n", strerror(e));
+            return 2;
+        }
+        struct timeval tv = {30, 0};
+        setsockopt(g, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+        size_t got = 0;
+        ssize_t r = write(g, req, (size_t)len) == len ? 1 : -1;
+        char status[4] = "---";
+        while (r > 0) {
+            r = read(g, buf, sizeof buf);
+            if (r > 12 && got == 0)
+                memcpy(status, buf + 9, 3);
+            if (r > 0)
+                got += (size_t)r;
+        }
+        long long t1 = now_ns();
+        close(g);
+        printf("time %lld %s %zu\n", t1 - t0, r == 0 ? status : "---", got);
+        fflush(stdout);
+    }
+    return 0;
+}
 
 int main(int argc, char **argv)
 {
+    if (argc == 2 && strcmp(argv[1], "reach") == 0)
+        return reach();
+    if (argc == 3 && strcmp(argv[1], "time") == 0 && atoi(argv[2]) > 0)
+        return time_calls(atoi(argv[2]));
     const char *set = NULL, *tool = "setpoint_set", *fixed = NULL;
     if (argc == 3 && strcmp(argv[1], "set") == 0 && plain_number(argv[2])) {
         set = argv[2];
@@ -229,7 +479,7 @@ int main(int argc, char **argv)
                      "{\"register\":1,\"value\":0}}}";
     } else if (argc != 1) {
         fprintf(stderr, "usage: tactiq-refagent [set <degrees> | set-late <degrees> | "
-                        "probe extra | probe unknown]\n");
+                        "probe extra | probe unknown | reach | time <n>]\n");
         return 2;
     }
     int v = HELD;
