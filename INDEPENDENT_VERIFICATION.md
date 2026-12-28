@@ -335,6 +335,16 @@ against `3915f5f` itself.
   useradd -m -s /bin/bash builder
   su - builder
   ```
+- Ubuntu 23.10 and later forbid unprivileged user namespaces through
+  AppArmor, and bitbake stops with `User namespaces are not usable by
+  BitBake`. On such a host, as root, until the next reboot:
+
+  ```
+  sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+  ```
+
+  The recorded passes ran in containers where the restriction was not in
+  force, so they did not meet it.
 
 ### 5.2. Sources
 
@@ -442,7 +452,27 @@ in any artifact is a finding: report it as in §4, with the output of
 `cmp -l` between the two files where you have both, and the build
 directory kept.
 
-### 5.7. What a match shows
+### 5.7. Short form: boot loader and kernel only
+
+`scripts/rebuild-boot.sh` runs the steps above for three of the six files,
+`Image`, `u-boot.itb` and `idbloader.img`: 875 build tasks instead of 6075,
+and no agentgateway crate tree. It checks the host first and says what is
+missing.
+
+```
+curl -fLO https://raw.githubusercontent.com/revenue7-eng/tactiq-os/main/scripts/rebuild-boot.sh
+bash rebuild-boot.sh
+```
+
+It ends with `match` or `DIFFERS` for each file and leaves a `report.txt`
+to send, whichever way it went. All three matched on a home machine (Ubuntu
+24.04 under WSL2, 4 threads, 11 GB of RAM) in a new directory with nothing
+reused from other builds: about five hours with most of the downloads, 35 GB
+on disk. That run was started with a larger set of tasks and finished with
+the present one, so it is an upper figure. It does not cover the root file system,
+the FIT image or the PCR reference.
+
+### 5.8. What a match shows
 
 That `pcr-ref.json`, the reference a board running this image is checked
 against, is what this source state builds, on the verifier's own host,
