@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import tarfile
 import tempfile
@@ -55,6 +56,27 @@ class BootState(unittest.TestCase):
     def sign(self, name, path):
         sh("openssl", "cms", "-sign", "-binary", "-noattr", "-md", "sha256", "-in", path, "-signer",
            name + ".pem", "-inkey", name + ".key", "-outform", "DER", "-out", path + ".p7s", cwd=self.pki)
+
+    def made_quote(self, pcrs):
+        """a quote over `pcrs` with slot A values, under a key made here"""
+        ref = json.loads(read(os.path.join(BOARD, "pcr-ref.json")))["pcr"]
+        vals = [ref[str(i)]["A"] if isinstance(ref[str(i)], dict) else ref[str(i)] for i in range(10)]
+        vals += ["00" * 32] * 14
+        mask = sum(1 << i for i in pcrs).to_bytes(3, "little")
+        digest = hashlib.sha256(b"".join(bytes.fromhex(vals[i]) for i in sorted(pcrs))).digest()
+        name, extra = b"\x00\x0b" + bytes(32), hashlib.sha256(read(os.path.join(BOARD, Q + ".msg"))).digest()
+        attest = (struct.pack(">IH", 0xff544347, 0x8018) + struct.pack(">H", len(name)) + name
+                  + struct.pack(">H", len(extra)) + extra + struct.pack(">QIIB", 1, 548, 0, 1)
+                  + struct.pack(">Q", 0x000700574ceb0200) + struct.pack(">IHB", 1, 0x000b, 3) + mask
+                  + struct.pack(">H", 32) + digest)
+        with open(os.path.join(self.pki, "att"), "wb") as f:
+            f.write(attest)
+        sh("openssl", "genrsa", "-out", "ak.key", "2048", cwd=self.pki)
+        sh("openssl", "rsa", "-in", "ak.key", "-pubout", "-out", "ak.pem", cwd=self.pki)
+        sh("openssl", "dgst", "-sha256", "-sign", "ak.key", "-out", "att.sig", "att", cwd=self.pki)
+        sig = read(os.path.join(self.pki, "att.sig"))
+        return {Q + ".attest": attest, Q + ".sig": struct.pack(">HHH", 0x0014, 0x000b, len(sig)) + sig,
+                "ak.pub": read(os.path.join(self.pki, "ak.pem")), LIST: read(os.path.join(BOARD, LIST))}
 
     def run_script(self, files=None, log=(10, 11, 12), change=None):
         """lines of steps 6 to 8, for the evidence plus `files` {name: bytes}"""
@@ -138,6 +160,15 @@ class BootState(unittest.TestCase):
 
     def test_reference_that_does_not_cover_the_log_pcrs(self):
         self.refused(self.run_script(log=()), "the RIM covers")
+
+    def test_quote_without_the_log_pcrs(self):
+        quote = self.made_quote(range(10))
+        self.refused(self.run_script(quote), "leaves out PCR [10, 11, 12]")
+        # the same quote is a match for a RIM that names no log (up to rc15)
+        self.assertIn(f"PASS             pcrDigest {Q} matches the RIM (slot A)", self.run_script(quote, log=()))
+
+    def test_quote_with_a_part_of_the_log_pcrs(self):
+        self.refused(self.run_script(self.made_quote(range(11))), "the RIM covers")
 
     def test_another_build(self):
         def other(vals):

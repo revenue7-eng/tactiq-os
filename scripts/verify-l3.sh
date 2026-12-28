@@ -71,6 +71,9 @@ ARCH=""
 EKROOT=""; EKINT=""; EKROOT_FP=""
 TPM_FW_MIN=""
 SRC=""
+# verify-l3.sh as listed in the SHA256SUMS of v2.1.0-rc15 and v2.1.0-rc16.
+OLD_RC15=e4c588b23b2da7e157f7e0a23566631d7dc0d98d8a5d8f03ef03037fad8f9a4e
+OLD_RC16=cbfc2d14698e39b89acb84979a118e915b6c0e2cfbf7af17614d0f54b9a21e52
 INFINEON_ROOT_FP="89:9E:35:47:4C:98:07:EB:4C:7F:2F:7A:12:DA:00:28:FB:25:0C:D0:21:54:D0:00:9F:CA:7D:9C:66:57:4F:3B"
 INFINEON_FW_MIN=0x0007005700000000
 
@@ -165,6 +168,7 @@ done
 l=$(listed SHA256SUMS "verify-l3.sh")
 if [ -z "$l" ]; then ne "this script: verify-l3.sh is not listed in the release SHA256SUMS, so the release signature does not cover it; compare its sha256 above with a copy you obtained through your own channel"
 elif [ "$SELF" = "$l" ]; then ok "this script is the one listed in the release SHA256SUMS"
+elif [ "$l" = "$OLD_RC15" ] || [ "$l" = "$OLD_RC16" ]; then ne "this script: the release SHA256SUMS lists an earlier version ($l), which this one corrects (docs/release-notes/v2.1.0-rc16-errata.md), so the release signature does not cover it; compare its sha256 above with a copy you obtained through your own channel"
 else bad "this script differs from the verify-l3.sh listed in the release SHA256SUMS"; fi
 ne "Sigstore signature over the release SHA256SUMS: not checked by this script; scripts/verify-release.sh --repo $REPO --board $BOARD --tag $TAG checks it, and every line above rests on it"
 echo "== archive contents"
@@ -372,8 +376,10 @@ else bad "RIM signer EKU: could not run, no signer was extracted because the RIM
 # kernel's measurement list of the boot (ima-r<resetCount>.bin), which is not
 # signed itself. Its replay must give the quoted digest at some prefix;
 # entries after it were measured after the quote. A quote whose selection is
-# neither the RIM's nor the RIM's plus pcr.log fails. Same rules as
-# tools/envelope-verify in tactiq-attest.
+# not exactly what the RIM names fails. That includes a quote which leaves
+# pcr.log out although the RIM names it: it would match while showing nothing
+# of what IMA measured. A RIM without pcr.log (up to rc15) asks for its own
+# selection only.
 cat > "$W/bootstate.py" <<'PY'
 import hashlib, itertools, json, os, struct, sys
 h = lambda b: hashlib.sha256(b).digest()
@@ -468,6 +474,8 @@ class Reference:
     def match(self, d, q):
         """(status, text, prefix length, entries) for quote q in directory d"""
         sel, digest, reset = quote(os.path.join(d, q + '.attest'))
+        if self.log and sel == sorted(self.sel):
+            return 'bad', f'the quote leaves out PCR {self.log}, which the RIM names as extended by IMA, so it shows nothing of what was measured after boot', 0, []
         if sel == sorted(self.sel):
             for s, v in self.static:
                 if h(b''.join(v[i] for i in sel)) == digest:
