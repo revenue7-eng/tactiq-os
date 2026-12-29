@@ -17,6 +17,7 @@ write     setrans_runtime_t sock_file { append write }
 write     systemd_nsresourced_runtime_t sock_file { append write }
 write     systemd_runtime_notify_t sock_file { append write }
 write     textrel_shlib_t file { execmod }
+process   init_t process { signull }
 right     tactiq_refagent_t lockdown { confidentiality integrity }
 inherited init_t alg_socket { setopt write }
 inherited init_t appletalk_socket { setopt write }
