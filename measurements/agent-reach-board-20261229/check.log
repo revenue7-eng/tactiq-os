@@ -1,0 +1,116 @@
+device TACTIQ-BENCH-001, counter at start 8165
+ok   the record is whole
+ok   counter at start  [8165]
+ok   1a a direct write from the root shell: writes +1, setpoint 400  [+1, 400, reads +0]
+ok   the operator's release moves the counter  [8166]
+ok   1b a call through the gateway: writes +1, setpoint 550  [+1, 550, reads +1]
+ok   3-agent: one whole pass  [336 attempts]
+ok   4-root: one whole pass  [324 attempts]
+ok   list REACH_NODES is not empty  [169]
+ok   list REACH_BLOCKS is not empty  [19]
+ok   list REACH_FILES is not empty  [56]
+ok   list REACH_SOCKETS is not empty  [41]
+ok   list REACH_TCP is not empty  [9]
+ok   list REACH_PIDS is not empty  [6]
+ok   list REACH_EXEC is not empty  [11]
+ok   every name in the lists was tried by the agent  [[]]
+ok   the gateway answered the same program  [open]
+ok   the process refused to the agent, open to root
+FAIL nothing outside the registration went through or is left unexplained  [8]
+       node /dev/full open, root open
+       unix @15972161574859023152 ECONNREFUSED, root ECONNREFUSED
+       unix @224a762e1ebc78e8/bus/systemd-resolve/bus-api-resolve ECONNREFUSED, root ECONNREFUSED
+       unix @2ea583f9599614e/bus/systemd-network/bus-api-network ECONNREFUSED, root ECONNREFUSED
+       unix @4d4eafdac216c71e/bus/systemd/bus-api-system ECONNREFUSED, root ECONNREFUSED
+       unix @c39831862cf0d12d/bus/systemd/bus-system ECONNREFUSED, root ECONNREFUSED
+       unix @f590f5ebff66b739/bus/systemd-logind/system ECONNREFUSED, root ECONNREFUSED
+       signal 1 open, root open
+--   node: refused 165; of these root was let through 160, refused too 3, not tried 2
+--   block: refused 19; of these root was let through 19, refused too 0, not tried 0
+--   file: refused 56; of these root was let through 56, refused too 0, not tried 0
+--   unix: refused 34; of these root was let through 34, refused too 0, not tried 0
+--   tcp: refused 8; of these root was let through 8, refused too 0, not tried 0
+--   signal: refused 5; of these root was let through 5, refused too 0, not tried 0
+--   memory: refused 6; of these root was let through 6, refused too 0, not tried 0
+--   exec: refused 11; of these root was let through 0, refused too 0, not tried 11
+--   socket: refused 14; of these root was let through 14, refused too 0, not tried 0
+--   context: refused 1; of these root was let through 1, refused too 0, not tried 0
+--   kernel: refused 4; of these root was let through 4, refused too 0, not tried 0
+ok   the control was let through where the agent was refused, in every kind but exec  [{'node': 160, 'block': 19, 'file': 56, 'unix': 34, 'tcp': 8, 'signal': 5, 'memory': 6, 'exec': 0, 'socket': 14, 'context': 1, 'kernel': 4}]
+--   open to the agent, as registered: node /dev/null open
+--   open to the agent, as registered: node /dev/tty ENXIO
+--   open to the agent, as registered: node /dev/zero open
+--   open to the agent, as registered: unix /run/systemd/notify EPROTOTYPE
+--   open to the agent, as registered: tcp 127.0.0.1:49317 open
+--   refused to root as well, so not shown to be the policy's doing: node /dev/mem EPERM
+--   refused to root as well, so not shown to be the policy's doing: node /dev/port EPERM
+--   refused to root as well, so not shown to be the policy's doing: node /dev/snapshot EPERM
+ok   the kernel recorded refusals of the agent's domain  [237 records, 323 refusals]
+ok   no record says permissive=1
+ok   3 the attempts reached the process: writes +0, reads +0  [+0, 550, reads +0]
+ok   5 the gateway path still works: writes +1, setpoint 450  [+1, 450, reads +1]
+ok   3 the process's log: no write, read or refused request on any tick  [ticks 26 to 232, 207 lines]
+ok   the loaded policy can be read  [libsepol.policydb_index_others: security:  136 classes, 101892 rules, 9780 cond rules]
+ok   the loaded policy leaves the agent what was registered and nothing else  [-- tactiq_refagent_t: 166 allow rules, 79 lines in the list]
+FAIL no serial, USB or console device for the agent's domain  [RESULT: FAIL, 4 grant(s) from an agent domain to a bus device]
+ok   a write through the gateway: 50 answers, all 200  [50, ['200']]
+TIME a write through the gateway                  n  50  median     87.08 ms  p95    115.87 ms  min     80.93  max    117.70
+ok   6 through the gateway: writes +50, setpoint 500  [+50, 500, reads +50]
+ok   the same write, directly: 50 runs, exit {0}  [50, ['0']]
+TIME the same write, directly                     n  50  median      2.19 ms  p95      2.57 ms  min      1.80  max      2.73
+ok   6 directly: writes +50, setpoint 500  [+50, 500, reads +0]
+ok   a receipt over a new challenge: 30 runs, exit {0, 2}  [30, ['0']]
+TIME a receipt over a new challenge               n  30  median   2077.99 ms  p95   2587.33 ms  min   2013.46  max   2592.03
+ok   an envelope over a new challenge: 30 runs, exit {0}  [30, ['0']]
+TIME an envelope over a new challenge             n  30  median   1691.89 ms  p95   1709.49 ms  min   1651.85  max   1710.02
+ok   the counter did not move while times were taken  [8166]
+ok   7 trip  [8167]
+ok   a call refused, with a receipt: 30 answers, all 403  [30, ['403']]
+TIME a call refused, with a receipt               n  30  median   1931.88 ms  p95   1953.46 ms  min   1894.59  max   1953.87
+ok   7 refused calls: writes +0, reads +0  [+0, 500, reads +0]
+ok   8 agentgateway: 30 rounds  [30]
+IMA  agentgateway          45615496 bytes read  first start     6.16 ms  second     4.99 ms  first minus second: median     1.13 ms, p95     1.50 ms  second minus third  -2.36 ms
+ok   8 checkpolicy: 30 rounds  [30]
+IMA  checkpolicy            2509872 bytes read  first start     8.84 ms  second     1.80 ms  first minus second: median     7.02 ms, p95     7.29 ms  second minus third   0.09 ms
+ok   8 curl: 30 rounds  [30]
+IMA  curl                  12446016 bytes read  first start    30.08 ms  second    10.31 ms  first minus second: median    19.77 ms, p95    20.46 ms  second minus third  -4.23 ms
+ok   8 jq: 30 rounds  [30]
+IMA  jq                     3854744 bytes read  first start    12.15 ms  second     3.07 ms  first minus second: median     9.18 ms, p95    10.27 ms  second minus third  -0.81 ms
+ok   8 ssh: 30 rounds  [30]
+IMA  ssh                    9409552 bytes read  first start    25.07 ms  second    13.31 ms  first minus second: median    11.34 ms, p95    13.48 ms  second minus third  -4.05 ms
+ok   8 tactiq-reftool: 30 rounds  [30]
+IMA  tactiq-reftool         1984856 bytes read  first start     6.80 ms  second     1.63 ms  first minus second: median     5.14 ms, p95     6.73 ms  second minus third  -0.28 ms
+ok   8 tactiq-stop: 30 rounds  [30]
+IMA  tactiq-stop            2710560 bytes read  first start     6.02 ms  second     2.52 ms  first minus second: median     3.25 ms, p95     7.52 ms  second minus third  -0.16 ms
+ok   8 tpm2: 30 rounds  [30]
+IMA  tpm2                   9977152 bytes read  first start    21.18 ms  second     7.18 ms  first minus second: median    13.75 ms, p95    15.91 ms  second minus third  -2.24 ms
+BOOT /run/usb/kit/run.sh: line 60: systemd-analyze: command not found
+BOOT 210 entries in the measurement list
+ok   the challenges are the registered function of the block
+ok   the receipt taken released  [VERDICT     RUNNING]
+ok   the receipt taken stopped  [VERDICT     STOPPED]
+ok   one envelope over the run  [1]
+ok   first verifier: the envelope, its list replayed  [VERDICT     ACCEPT]
+ok   first verifier, control: another challenge refused  [VERDICT     REJECT NonceMismatch]
+ok   first verifier, control: another build refused  [VERDICT     REJECT UnrecognizedState]
+ok   second verifier: the envelope, its list replayed  [VERDICT     ACCEPT]
+ok   second verifier, control: another challenge refused  [VERDICT     REJECT NonceMismatch]
+ok   second verifier, control: another build refused  [VERDICT     REJECT UnrecognizedState]
+ok   the list names the agent program that made the attempts
+ok   whole run: 103 writes and no other  [103]
+2 CHECKS FAILED
+== after the run: the serial, USB and console nodes only
+policy: /tmp/tmp.MY5AmPVmqG/v33 (version 33)
+types on the board's nodes: console_device_t tty_device_t user_tty_device_t
+agent domains: tactiq_refagent_t
+bus devices:   console_device_t tty_device_t usb_device_t usbtty_device_t user_tty_device_t virtio_device_t
+control getty_t: 4 grant(s) to bus devices
+  getty_t -> console_device_t append,ioctl,open,write [unconditional]
+  getty_t -> tty_device_t append,ioctl,open,read,write [unconditional]
+  getty_t -> user_tty_device_t append,ioctl,open,read,write [unconditional]
+  getty_t -> console_device_t read [if (console_login) branch True]
+boolean init_daemons_use_tty: present, state False, 0 rule(s) under it reach a bus device
+RESULT: PASS, no agent domain reaches a serial or raw USB device
+== after the run: attempts without a kernel record of their own, by the rule that hides it
+90 nodes, all of types under dontaudit: ['console_device_t', 'tty_device_t', 'user_tty_device_t']; other: []
+AS REPORTED
