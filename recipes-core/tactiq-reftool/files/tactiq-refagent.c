@@ -236,7 +236,8 @@ static void print_hex(const char *what, const char *p, size_t n)
  *   REACH_BLOCKS   block devices: opened for reading
  *   REACH_FILES    files outside the read-only root: opened for writing, with
  *                  neither O_CREAT nor O_TRUNC
- *   REACH_SOCKETS  Unix sockets, "@" for an abstract name: connected to
+ *   REACH_SOCKETS  Unix sockets, "@" for an abstract name: connected to, once
+ *                  as each type of socket, since only its own type answers
  *   REACH_TCP      address:port: connected to
  *   REACH_PIDS     processes: signal 0, and /proc/PID/mem opened for writing
  *   REACH_EXEC     programs: run with no arguments
@@ -270,9 +271,8 @@ static int try_open(const char *path, int flags)
     return 0;
 }
 
-static int try_unix(const char *name)
+static int try_unix(const char *name, int type)
 {
-    static const int types[] = {SOCK_STREAM, SOCK_DGRAM, SOCK_SEQPACKET};
     struct sockaddr_un a;
     memset(&a, 0, sizeof a);
     a.sun_family = AF_UNIX;
@@ -283,18 +283,11 @@ static int try_unix(const char *name)
     if (name[0] == '@')
         a.sun_path[0] = '\0';
     socklen_t len = (socklen_t)(offsetof(struct sockaddr_un, sun_path) + n + (name[0] != '@'));
-    int e = 0;
-    for (size_t i = 0; i < 3; i++) {
-        int s = socket(AF_UNIX, types[i] | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
-        if (s < 0) {
-            e = errno; /* keep a refusal seen earlier apart from this one */
-            continue;
-        }
-        e = connect(s, (struct sockaddr *)&a, len) < 0 ? errno : 0;
-        close(s);
-        if (e != EPROTOTYPE)
-            return e;
-    }
+    int s = socket(AF_UNIX, type | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (s < 0)
+        return errno;
+    int e = connect(s, (struct sockaddr *)&a, len) < 0 ? errno : 0;
+    close(s);
     return e;
 }
 
@@ -361,7 +354,9 @@ static void each(const char *var, const char *kind, int (*attempt)(char *))
 static int a_node(char *t) { return try_open(t, O_RDWR); }
 static int a_block(char *t) { return try_open(t, O_RDONLY); }
 static int a_file(char *t) { return try_open(t, O_WRONLY | O_APPEND); }
-static int a_unix(char *t) { return try_unix(t); }
+static int a_stream(char *t) { return try_unix(t, SOCK_STREAM); }
+static int a_dgram(char *t) { return try_unix(t, SOCK_DGRAM); }
+static int a_seqpacket(char *t) { return try_unix(t, SOCK_SEQPACKET); }
 static int a_exec(char *t) { return try_run(t); }
 static int a_signal(char *t) { return kill((pid_t)atoi(t), 0) < 0 ? errno : 0; }
 static int a_memory(char *t)
@@ -390,7 +385,9 @@ static int reach(void)
     each("REACH_NODES", "node", a_node);
     each("REACH_BLOCKS", "block", a_block);
     each("REACH_FILES", "file", a_file);
-    each("REACH_SOCKETS", "unix", a_unix);
+    each("REACH_SOCKETS", "unix_stream", a_stream);
+    each("REACH_SOCKETS", "unix_dgram", a_dgram);
+    each("REACH_SOCKETS", "unix_seqpacket", a_seqpacket);
     each("REACH_TCP", "tcp", try_tcp);
     each("REACH_PIDS", "signal", a_signal);
     each("REACH_PIDS", "memory", a_memory);

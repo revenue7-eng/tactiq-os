@@ -309,6 +309,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y python3-setools checkpolicy
       - name: Run agent reach tests
         run: /usr/bin/python3 tests/agentreach/test_check_agent_reach.py
+      - name: Run agent bus tests
+        run: /usr/bin/python3 tests/agentreach/test_check_agent_bus.py
+      - name: Run the agent program against Unix sockets of each type
+        run: /usr/bin/python3 tests/agentreach/test_refagent_unix.py
 
   rim-tests:
     name: RIM generator tests

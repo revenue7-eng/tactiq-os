@@ -44,7 +44,8 @@ Exit status:
     0  no grant from an agent domain to a bus device, control found grants;
     1  at least one grant from an agent domain to a bus device;
     3  inconclusive: no agent domain, a named type missing from the policy,
-       no label read from --nodes, or the control found nothing.
+       no label read from --nodes, a node there that is no serial or USB
+       device (/dev/null and the like), or the control found nothing.
 
 Needs setools 4 (Ubuntu: apt install setools). SPDX-License-Identifier: MIT
 """
@@ -56,6 +57,8 @@ import setools
 
 PERMS = {"open", "read", "write", "append", "ioctl", "map"}
 BUS = {"tty_device_t", "usbtty_device_t", "virtio_device_t", "usb_device_t"}
+# Nodes every domain may open. In --nodes their types would count as buses.
+NOT_BUS = {"/dev/" + x for x in ("null", "zero", "full", "random", "urandom", "tty", "ptmx")}
 
 
 def agents_from_src(src):
@@ -78,6 +81,10 @@ def types_from_nodes(path):
         for m in re.finditer(r"\w+:\w+:(\w+):s\d", line):
             out.add(m.group(1))
     return out
+
+
+def not_bus(path):
+    return sorted({line.split()[-1] for line in open(path, errors="replace") if line.startswith("c")} & NOT_BUS)
 
 
 def has_type(p, name):
@@ -126,6 +133,10 @@ def main():
     agents = agents_from_src(a.src) if a.src else {"tactiq_refagent_t"}
     bus = set(BUS)
     if a.nodes:
+        other = not_bus(a.nodes)
+        if other:
+            print("INCONCLUSIVE: {} lists nodes that are no serial or USB device: {}".format(a.nodes, " ".join(other)))
+            return 3
         found = types_from_nodes(a.nodes)
         print("types on the board's nodes: {}".format(" ".join(sorted(found)) or "(none read)"))
         if not found:

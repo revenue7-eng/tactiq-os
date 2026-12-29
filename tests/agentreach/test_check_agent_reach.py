@@ -66,6 +66,7 @@ class Reach(unittest.TestCase):
             "allow tactiq_refagent_t agentgateway_conf_t:file { open write };": "NEW  write     agentgateway_conf_t",
             "allow tactiq_refagent_t agentgateway_log_t:file { append };": "NEW  inherited agentgateway_log_t",
             "allow tactiq_refagent_t tactiq_reftool_t:process { transition };": "NEW  process   tactiq_reftool_t",
+            "allow tactiq_refagent_t tactiq_stop_t:process { signull };": "NEW  process   tactiq_stop_t",
             "allow tactiq_refagent_t self:process { execmem };": "NEW  process   itself",
             "allow tactiq_refagent_t self:capability { sys_rawio };": "NEW  right     tactiq_refagent_t capability",
             "allow tactiq_refagent_t init_t:system { reboot };": "NEW  right     init_t system",

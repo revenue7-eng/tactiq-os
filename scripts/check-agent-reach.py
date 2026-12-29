@@ -21,7 +21,8 @@ know are printed, not skipped, so the list is complete for the policy given.
   device    open a device node
   write     change a file, directory or other object
   process   act on another process, enter another domain, or have memory that
-            is both writable and executable
+            is both writable and executable; signull alone only asks whether a
+            process exists
   inherited use a descriptor another domain opened and handed over; the domain
             cannot open or connect one by these rules
   right     a capability or a right over the kernel, systemd or the bus
@@ -46,11 +47,11 @@ import setools
 # Permissions that neither change nor contact anything.
 PASSIVE = {
     "getattr", "read", "ioctl", "lock", "open", "map", "search", "execute", "execute_no_trans", "entrypoint",
-    "use", "getopt", "watch", "recvfrom", "recv", "sigchld", "signull", "getsched", "view", "compute_av", "status",
+    "use", "getopt", "watch", "recvfrom", "recv", "sigchld", "getsched", "view", "compute_av", "status",
     "quotaget", "audit_access",
 }
 # What every program does to itself.
-OWN = {"fork", "signal", "sigkill", "sigstop", "setrlimit", "setsched", "getpgid", "getsession", "getcap", "setpgid"}
+OWN = {"fork", "signal", "signull", "sigkill", "sigstop", "setrlimit", "setsched", "getpgid", "getsession", "getcap", "setpgid"}
 FILES = {"file", "dir", "lnk_file", "chr_file", "blk_file", "sock_file", "fifo_file", "anon_inode", "filesystem"}
 RIGHTS = {"capability", "capability2", "cap_userns", "cap2_userns", "system", "security", "service", "dbus", "bpf",
           "perf_event", "io_uring", "lockdown", "kernel_service", "user_namespace"}
